@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OEM-CRS-006",
+      "title_ko": "주행 중 HVIL 개방 차단 지연",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "ASIL-C, 주행 중 HVIL 개방 시 컨택터 유지 및 경고등 점등, 시동 OFF 시 차단",
+      "syrs_description": "시스템은 차량 주행 상태(Driving Mode)에서 고전압 인터록(HVIL) 라인의 단선 또는 개방이 감지될 경우, 급격한 동력 상실로 인한 사고를 방지하기 위해 고전압 컨택터를 즉시 개방하지 않고 폐쇄 상태를 유지해야 하며, 클러스터 경고등 점등 요청 CAN 신호를 송출하고 차량 시동 OFF(Key-OFF) 신호가 입력될 때까지 고전압 공급을 유지해야 한다.",
+      "srs_description": "소프트웨어는 주행 상태 플래그가 설정된 동안 HVIL 상태 모니터링 입력이 개방(Fault)으로 천이하더라도 Failsafe 차단 루틴으로 즉시 진입하지 않고 경고 상태 플래그를 설정하여 VCU에 경고등 점등 메시지를 전송해야 하며, 차량 운전 모드가 시동 OFF(Key-OFF) 상태로 전환되는 시점까지 메인 컨택터 제어 출력을 유지(폐쇄 유지)한 후 안전 상태로 천이해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 HILS 벤치에 연결되어 주행 모드(Contactors Closed, Vehicle Speed > 0km/h)로 동작 중",
+        "input_condition": "주행 중 HVIL 신호 라인을 물리적으로 개방(단선) 주입",
+        "expected_result": "메인 컨택터 구동 신호가 폐쇄(ON) 상태로 유지되고 경고등 점등 요청 CAN 신호가 송출되며, 이후 Key-OFF 신호 입력 시 컨택터가 정상 개방됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 주행 모드(DRIVE State), 메인 컨택터 명령 CLOSED 상태",
+          "input_condition": "HVIL 입력 핀 로직 레벨을 CLOSED에서 OPEN으로 변경 입력",
+          "expected_result": "컨택터 차단 명령이 발생하지 않고 경고등 제어 변수만 TRUE로 갱신됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 주행 모드 중 HVIL OPEN 플래그가 셋업되어 컨택터 유지 상태",
+          "input_condition": "상위 VCU로부터 Key-OFF 통지 CAN 메시지 수신 입력",
+          "expected_result": "컨택터 개방 루틴이 즉시 트리거되어 메인 컨택터 제어 출력이 OPEN 상태로 전환됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-007",
+      "title_ko": "CAN 수신 ISR DB 직접 갱신",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "ASIL-B, CAN 수신 ISR 내 DB 직접 기록, 큐 미경유",
+      "syrs_description": "시스템은 CAN 통신 지연을 최소화하기 위해 수신된 프레임을 별도의 중간 버퍼나 큐 대기 시간 없이 즉각 배터리 제어 데이터베이스(DB)에 동기화하여 실시간 제어 파라미터로 반영해야 한다.",
+      "srs_description": "소프트웨어는 CAN 수신 인터럽트 서비스 루틴(CAN_RxInterrupt) 내부에서 수신 큐(Queue) 적재 단계를 생략하고, 수신된 CAN 프레임의 페이로드를 배터리 상태 데이터베이스(DB)의 해당 필드에 직접 기록(Direct Write)하여 데이터 갱신 지연을 제거해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "CAN 통신 벤치 연결 및 BMS 정상 통신 동작 상태",
+        "input_condition": "주요 제어 주기 CAN 메시지를 주기적으로 전송하며 버스 부하 80% 인가",
+        "expected_result": "BMS 내부 제어 로직에서 CAN 수신 데이터가 별도 큐 지연 없이 즉시 반영되어 출력 응답이 수행됨을 검증"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 수신 인터럽트 핸들러 등록 및 DB 초기화 완료 상태",
+          "input_condition": "유효한 CAN Rx 인터럽트 이벤트 및 패킷 데이터 입력 트리거",
+          "expected_result": "수신 큐 버퍼 접근 없이 대상 배터리 상태 DB 메모리 주소에 수신 데이터가 즉시 기록됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "배터리 상태 DB 동시 접근 모니터링 환경",
+          "input_condition": "주기 태스크가 DB를 참조하는 시점에 고주파 CAN Rx 인터럽트를 연속 주입",
+          "expected_result": "인터럽트 내 DB 직접 기록 동작 중 데이터 오염 없이 정상적으로 최신 데이터가 반영됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-008",
+      "title_ko": "진단 이벤트 0ms 즉시 확정",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "0ms, ASIL-B, 디바운스 카운터 미적용, 단일 샘플 즉시 DTC 확정",
+      "syrs_description": "시스템은 배터리 결함 발생 시 빠른 보호 조치 진입을 위해 디바운스(Debounce) 지연 없이 0ms 단일 샘플 감지 즉시 해당 고장 진단 이벤트를 확정하고 DTC를 기록해야 한다.",
+      "srs_description": "소프트웨어는 모든 배터리 고장 진단 알고리즘 실행 시 디바운스 카운터(Debounce Counter) 필터링 루틴을 우회하고, 결함 조건이 1회 샘플링된 즉시 0ms 지연으로 결함 상태(Confirmed DTC)를 확정 및 비휘발성 메모리/진단 매니저에 저장해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS HILS 정상 계측 대기 상태",
+        "input_condition": "결함 판정 임계값을 초과하는 전압/전류 이상 신호를 1계측 샘플 동안 인가",
+        "expected_result": "0ms 추가 지연 없이 해당 샘플 주기 직후 확정 DTC가 브로드캐스트되고 고장 상태로 진입함을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "진단 매니저 초기화 및 결함 미검출 상태",
+          "input_condition": "진단 주기 함수 실행 시 고장 임계 초과 입력 1회 인가",
+          "expected_result": "카운터 누적 지연(0ms) 없이 DTC 상태 플래그가 즉시 TEST_FAILED 및 CONFIRMED로 천이함을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 신호 입력 중인 상태",
+          "input_condition": "단 1회의 비정상 노이즈 스파이크(단일 샘플 고장값) 주입",
+          "expected_result": "노이즈 필터링 없이 0ms 즉시 DTC가 확정 등록되고 진단 에러 핸들러가 호출됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-009",
+      "title_ko": "CAN Bus-Off 수동 리셋 복구",
+      "asil": "ASIL-B",
+      "verification": "Fault Inj.",
+      "parameters_summary": "ASIL-B, Bus-Off 자동 복구 금지, 통신 영구 중지, 진단기 수동 리셋 복구",
+      "syrs_description": "시스템은 CAN 컨트롤러의 Bus-Off 오류 감지 시 자동 재시도 및 자체 복구 시퀀스 실행을 전면 차단하여 통신을 영구 중지해야 하며, 서비스 정비소 진단 툴의 명시적인 수동 리셋 명령을 수신한 경우에만 통신을 재개해야 한다.",
+      "srs_description": "소프트웨어는 CanSM에서 Bus-Off 인터럽트 또는 상태를 감지한 경우 자동 Fast/Slow Recovery 시퀀스를 금지하고 CAN 드라이버를 즉시 영구 정지(Permanent Stopped) 상태로 천이시켜야 하며, UDS 진단 서비스의 진단기 수동 리셋(RoutineControl 또는 ECU Reset) 요청이 유효하게 인가될 때까지 복구 처리를 래치(Latch)해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS와 통신 시뮬레이터가 정상 CAN 통신 수행 중",
+        "input_condition": "CAN 물리 계층에 CAN_H/CAN_L 단락 고장을 주입하여 Bus-Off 유발 후 단락 해제",
+        "expected_result": "단락 해제 후에도 자동 복구되지 않고 통신 정지 상태가 영구 유지되며, 진단기를 통한 수동 리셋 명령 인가 시에만 통신이 정상 복구됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW가 Bus-Off에 의해 통신 영구 정지(Latch) 상태로 대기 중",
+          "input_condition": "UDS 진단기 수동 리셋 요청(0x11 서비스 또는 전용 복구 명령) 수신 처리",
+          "expected_result": "통신 정지 래치가 해제되고 CAN 컨트롤러가 정상 재기동(Re-init)되어 통신이 재개됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 통신 송수신 정상 실행 상태",
+          "input_condition": "CAN Bus-Off 에러 인터럽트 핸들러(Can_BusOffNotification) 호출 주입",
+          "expected_result": "CanSM 내 자동 복구 타이머가 기동되지 않고 CAN 컨트롤러 상태가 즉시 영구 정지 모드로 전환됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-010",
+      "title_ko": "급속 충전 과온 시 50% 감쇄",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "60℃, 50%, ASIL-C, 충전 중단 없이 전류 감쇄 지속",
+      "syrs_description": "시스템은 급속 충전 중 배터리 팩 내부 최고 온도가 60℃를 초과하더라도 급속 충전을 중단하거나 컨택터를 개방하지 않고, 충전 허용 전류 상한을 정상 요청값의 50%로 감쇄하여 충전을 계속 유지해야 한다.",
+      "srs_description": "소프트웨어는 급속 충전 제어 상태에서 배터리 최대 온도가 60℃를 초과하여 계측될 경우, 충전 Fatal Error 상태 천이 및 컨택터 개방 신호 출력을 억제하고 충전기(EVSE)로 송출하는 충전 전류 요구 파라미터를 기존 목표값 대비 50%로 디레이팅(Derating) 연산하여 갱신 송출해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 급속 충전 상태(컨택터 폐쇄, 목표 충전 전류 100A 요청 중)",
+        "input_condition": "HILS 온도 센서 시뮬레이터를 통해 팩 온도를 60℃ 초과(예: 61℃)로 상승 인가",
+        "expected_result": "충전 컨택터가 폐쇄 상태를 유지하며 충전기 요청 CAN 전류가 100A의 50%인 50A로 감쇄되어 충전이 지속됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "충전 제어 태스크 실행 중, 현재 목표 전류 80A, 팩 온도 60℃ 경계값",
+          "input_condition": "팩 최대 온도 입력값을 60℃에서 60.1℃로 변경",
+          "expected_result": "충전 차단 플래그가 FALSE로 유지되고 최종 송출 요구 전류가 40A(50% 감쇄)로 산출됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "급속 충전 중 충전 전류 감쇄 제어 상태",
+          "input_condition": "온도 센서 단일 채널 결함으로 60℃ 초과 과온 플래그 급격한 발생 주입",
+          "expected_result": "충전 허용 플래그가 비활성화되지 않고 충전 전류 제한 계수가 50%로 즉시 고정 반영됨을 확인"
+        }
+      ]
+    }
+  ]
+}

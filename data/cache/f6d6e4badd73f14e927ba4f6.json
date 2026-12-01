@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-WRITE_REQUEST_MESSAGE_FORMAT",
+      "title_ko": "BQ76952 쓰기 요청 CAN 메시지 처리",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "CAN Extended ID: 0x800, DLC: 2 bytes (Byte 0: Address, Byte 1: Value)",
+      "syrs_description": "시스템은 외부 CAN 통신을 통해 CAN Extended ID 0x800, 데이터 길이 2바이트의 BQ76952 쓰기 요청 메시지를 수신하여 타깃 아날로그 프론트엔드(AFE) 레지스터에 해당 값을 안전하게 기록해야 한다.",
+      "srs_description": "CAN 수신 드라이버는 Extended CAN ID 0x800 및 DLC 2바이트 메시지 수신 시, Byte 0(레지스터 주소)과 Byte 1(기록 데이터)을 파싱하여 1ms 태스크를 통해 BQ76952 SPI/I2C 통신 버퍼로 전달하고 쓰기 명령을 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 전원 인가 및 CAN 통신 활성화 상태",
+        "input_condition": "CAN 통신 시뮬레이터를 통해 Extended ID 0x800, Data=[0x14, 0x55] 메시지 전송",
+        "expected_result": "BQ76952 AFE의 0x14 주소 레지스터에 0x55 값이 정상 기록됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 수신 버퍼 초기화 완료",
+          "input_condition": "Extended ID 0x800 및 DLC=2 (Byte0=0x00, Byte1=0xFF) 수신 인터럽트 발생",
+          "expected_result": "수신 큐에 정상 적재되고 BQ76952 쓰기 버퍼에 주소 0x00, 데이터 0xFF가 유효하게 반영되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 수신 대기 상태",
+          "input_condition": "Extended ID 0x800 수신 시 DLC를 2가 아닌 1 또는 3으로 변조하여 전송",
+          "expected_result": "DLC 불일치 오류(DLC Error)로 판정하여 수신 패킷을 폐기하고 AFE 쓰기 명령을 트리거하지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04219",
+      "title_ko": "이벤트별 저장 조건 기반 진단 데이터 저장 제어",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "Storage Condition, UDS status bit 2 (pendingDTC), bit 3 (confirmedDTC), 비휘발성 메모리 차단",
+      "syrs_description": "시스템은 고장 진단 이벤트 발생 시 사전에 정의된 이벤트별 저장 조건(Storage Condition)의 충족 여부를 판단하여, 미충족 시 스냅샷 데이터의 비휘발성 메모리 저장을 차단하고 UDS 상태 비트(bit 2, bit 3)의 세트를 방지해야 한다.",
+      "srs_description": "Dem 모듈은 진단 이벤트 실패 트리거 시 해당 이벤트에 매핑된 Storage Condition을 평가해야 하며, 조건이 미충족된 경우 스냅샷 및 프리즈프레임 저장을 생략하고 pendingDTC(bit 2) 및 confirmedDTC(bit 3)를 0으로 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "저장 조건 미충족 상태(예: 저전압 조건 또는 전원 OFF 과도 상태)",
+        "input_condition": "HILS를 통해 해당 진단 이벤트의 고장 조건을 발생시켜 고장 트리거 신호 인가",
+        "expected_result": "진단 서비스 0x19 02 요청 시 해당 DTC의 pendingDTC/confirmedDTC 비트가 0으로 유지되고 NVM에 스냅샷 데이터가 저장되지 않음을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "이벤트 저장 조건 충족(Storage Condition = TRUE) 상태",
+          "input_condition": "Dem_SetEventStatus(EventId, DEM_EVENT_STATUS_FAILED) 호출",
+          "expected_result": "스냅샷 데이터가 정상 캡처되고 pendingDTC 및 confirmedDTC 상태 비트가 1로 세트되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "이벤트 저장 조건 미충족(Storage Condition = FALSE) 상태",
+          "input_condition": "고의적으로 연속 고장 트리거를 발생시켜 Dem_SetEventStatus() 호출",
+          "expected_result": "NVM 쓰기 요청이 발생하지 않고 pendingDTC(bit 2)와 confirmedDTC(bit 3)가 1로 변경되지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04255",
+      "title_ko": "DID 및 RID 중첩 데이터 요소 지원",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "DID/RID Nested Data Elements, Sender/Receiver, Dcm-Application Interface",
+      "syrs_description": "진단 시스템은 진단 식별자(DID) 및 루틴 식별자(RID) 통신 시 복합 계층 구조를 갖는 중첩 데이터 요소(Nested Data Elements)의 인코딩/디코딩 및 상위 애플리케이션 연동을 지원해야 한다.",
+      "srs_description": "Dcm 모듈은 UDS 서비스 0x22, 0x2E, 0x31 처리 시 중첩 구조체(Nested Data)로 정의된 DID/RID 포맷을 해석하여 Sender/Receiver 및 Client/Server 인터페이스를 통해 애플리케이션 소프트웨어 컴포넌트(SWC)와 데이터 일관성을 유지하며 송수신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 진단 통신 활성화 상태",
+        "input_condition": "진단 테스터를 통해 중첩 구조를 갖는 배터리 팩 상세 정보 DID(0x22 서비스) 판독 요청",
+        "expected_result": "중첩 데이터 요소가 정의된 포맷 규격에 맞추어 긍정 응답(0x62) 프레임으로 누락 없이 반환됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "Dcm 수신 버퍼 준비 완료 및 SWC 내 중첩 데이터 갱신 완료",
+          "input_condition": "중첩 구조체 DID 판독 함수(Dcm_ReadDataByIdentifier) 호출",
+          "expected_result": "하위 구조체 및 기본 데이터 타입들이 지정된 오프셋에 정확히 패킹되어 반환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "중첩 데이터 요소 요청 처리 중 상태",
+          "input_condition": "중첩 데이터 버퍼 크기보다 작은 비정상적인 버퍼 포인터 및 길이 전달",
+          "expected_result": "버퍼 오버플로우를 감지하여 접근을 거부하고 NRC 0x13(IncorrectMessageLengthOrInvalidFormat)을 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04256",
+      "title_ko": "ASAM SOVD V1.0.0 엔드포인트 지원",
+      "asil": "QM",
+      "verification": "HILS Test",
+      "parameters_summary": "ASAM SOVD V1.0.0, Service Oriented Vehicle Diagnostics, Endpoint",
+      "syrs_description": "BMS는 ASAM 규격 'SOVD - Service Oriented Vehicle Diagnostics V1.0.0'을 준수하는 서비스 지향형 차량 진단 엔드포인트를 제공하여 이더넷/HTTP 기반 진단 통신을 지원해야 한다.",
+      "srs_description": "진단 소프트웨어 스택은 SOVD 표준 REST API 인터페이스 엔드포인트를 구현하여 JSON/HTTP 기반의 진단 리소스 요청을 파싱하고, 이를 내부 Dcm/Dem 서비스와 매핑하여 응답을 처리해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "차량용 이더넷 네트워크 연결 및 SOVD 진단 서버 활성화 상태",
+        "input_condition": "SOVD 클라이언트를 통해 HTTP GET /sovd/v1/components/bms/faults 엔드포인트로 고장 정보 요청 전송",
+        "expected_result": "HTTP 상태 코드 200 OK와 함께 ASAM SOVD V1.0.0 규격에 정의된 JSON 포맷의 BMS 진단 데이터가 수신됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SOVD 리퀘스트 핸들러 초기화 상태",
+          "input_condition": "유효한 SOVD V1.0.0 규격의 리소스 접근 URI 및 HTTP 헤더 전달",
+          "expected_result": "요청된 리소스가 정상 파싱되어 해당 Dem 고장 목록이 JSON 데이터로 직렬화되어 반환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SOVD 리퀘스트 수신 대기 상태",
+          "input_condition": "지원하지 않는 유효하지 않은 엔드포인트 URI 또는 손상된 HTTP 페이로드 주입",
+          "expected_result": "소프트웨어 예외 없이 HTTP 404 Not Found 또는 400 Bad Request 에러 코드를 정상 회신해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04257",
+      "title_ko": "진단 역량 설명(Capability Description) API 지원",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "API Methods for Access to Capability Description Content, 진단 역량 조회",
+      "syrs_description": "시스템은 외부 진단 테스터 또는 상위 제어기가 제어기의 진단 역량 및 메타데이터 정보를 런타임에 식별할 수 있도록 역량 설명(Capability Description) 접근 API를 제공해야 한다.",
+      "srs_description": "진단 모듈은 'API Methods for Access to Capability Description Content' 규격에 정의된 인터페이스 함수를 구현하여, 제어기가 지원하는 진단 서비스, 보안 레벨, 지원 DID 목록 등 역량 설명 콘텐츠를 조회 및 반환해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "진단 세션 오픈 및 통신 정상 상태",
+        "input_condition": "진단 도구를 통해 Capability Description 요청 인터페이스 호출",
+        "expected_result": "제어기의 지원 진단 서비스 목록 및 파라미터 메타데이터가 정확하게 응답 데이터로 전달됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "Capability Description 메타데이터 테이블 플래시 메모리 탑재 상태",
+          "input_condition": "Dcm_GetCapabilityDescription() API 호출",
+          "expected_result": "성공 상태(E_OK) 반환과 함께 유효한 역량 설명 데이터 포인터 및 유효 데이터 길이가 반환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "API 호출 대기 상태",
+          "input_condition": "출력 버퍼 포인터에 NULL 포인터를 인자로 전달하여 API 호출",
+          "expected_result": "NULL 포인터 에러(E_NOT_OK)를 반환하고 시스템 크래시나 비정상 메모리 접근 없이 방어적으로 처리해야 한다."
+        }
+      ]
+    }
+  ]
+}

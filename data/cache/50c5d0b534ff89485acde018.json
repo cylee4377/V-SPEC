@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "RIT-MEMORY_CONSTRAINTS",
+      "id_b": "RS_Diag_04150",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "하드웨어 플래시 메모리 제약(64KB)과 ISO 14229-1 기본 고장 메모리 기능 지원 요구는 서로 다른 수준의 사양이며 직접적인 모순이 아닙니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL",
+      "id_b": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항 모두 결함 발생 시 에러 상태 진입 후 외부 CAN 메시지/요청을 통해 복구하도록 정의하고 있어 상호 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "id_b": "RS_Diag_04005",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "특정 하드웨어 레지스터 조회를 위한 개별 CAN 메시지 포맷과 UDS 표준 진단 보안 접근(0x27) 레벨 관리는 별개의 통신/진단 계층 사양입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-001",
+      "id_b": "FOX-BMS-SAFETY_BEHAVIOR",
+      "is_conflict": true,
+      "conflict_type": "안전 로직 충돌",
+      "severity": "Critical",
+      "summary": "OEM 요구사항은 과전류 시 퓨즈 용단 여부와 무관하게 5ms 이내 즉시 메인 컨택터를 강제 개방하도록 요구하나, foxBMS 사양은 컨택터 융착 방지를 위해 반드시 퓨즈가 용단되어 전류가 차단된 후에만 컨택터를 개방하도록 명시하여 상호 배타적입니다.",
+      "customer_qa_draft": "[Q&A 요청] OEM-CRS-001은 과전류 감지 시 퓨즈 용단 여부와 무관하게 5ms 이내 즉시 컨택터를 개방하도록 규정하고 있으나, 기존 BMS 안전 사양(FOX-BMS-SAFETY_BEHAVIOR)은 아크 및 접점 융착 방지를 위해 퓨즈 용단 후 전류 차단 확인 후 개방하도록 되어 있습니다. 과전류 차단 시 퓨즈 우선 차단 정책을 적용할지, 5ms 이내 강제 개방할지 동작 시퀀스 명확화를 요청드립니다."
+    },
+    {
+      "pair_index": 4,
+      "id_a": "OEM-CRS-002",
+      "id_b": "FOX-CAN-MESSAGES_TO_SEND",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Major",
+      "summary": "OEM 요구사항은 CPU 부하 절감을 위해 모든 CAN 주기 송신 태스크 실행 주기를 최소 20ms 간격(20ms 미만 금지)으로 제한하나, foxBMS 아키텍처는 CAN_PeriodicTransmit() 함수가 10ms 태스크 주기로 호출되도록 고정되어 있어 주기 제약이 충돌합니다.",
+      "customer_qa_draft": "[Q&A 요청] OEM-CRS-002에서 BMS의 모든 CAN 주기 송신 태스크 주기를 최소 20ms 이상으로 제한하였으나, 기존 베이스라인 아키텍처(FOX-CAN-MESSAGES_TO_SEND)는 10ms 주기 태스크 기반으로 송신 스케줄링을 수행합니다. CAN 송신 태스크 베이스 타이머 주기를 20ms로 재설계해야 하는지 확인 부탁드립니다."
+    },
+    {
+      "pair_index": 5,
+      "id_a": "OEM-CRS-003",
+      "id_b": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "is_conflict": true,
+      "conflict_type": "복구 조건 충돌",
+      "severity": "Major",
+      "summary": "OEM 요구사항은 결함 해소 500ms 후 상위 제어기 요청 없이 자동으로 ERROR에서 STANDBY 상태로 복구하도록 규정하나, foxBMS 상태 머신 사양은 결함 원인 제거 후 외부 CAN을 통한 STANDBY 요청이 수신되어야만 ERROR 상태를 벗어날 수 있도록 규정하여 충돌합니다.",
+      "customer_qa_draft": "[Q&A 요청] OEM-CRS-003은 결함 해소 시 외부 요청 없이 500ms 후 STANDBY로 자동 복귀하도록 요구하고 있으나, 기존 사양(FOX-BMS-STATE_MACHINE_BEHAVIOR)은 외부 STANDBY 요청 수신을 필수 복구 조건으로 정의하고 있습니다. 에러 상태 복귀 메커니즘을 자동 복구로 변경할 것인지 확인 및 승인을 요청드립니다."
+    },
+    {
+      "pair_index": 6,
+      "id_a": "OEM-CRS-004",
+      "id_b": "OEM-CRS-011",
+      "is_conflict": true,
+      "conflict_type": "임계값 역전",
+      "severity": "Critical",
+      "summary": "치명 결함(Fatal Error) 및 컨택터 차단 임계값(4.20V)이 사전 경고(Warning) 임계값(4.25V)보다 낮게 설정되어 계층적 임계값 역전 현상이 발생합니다.",
+      "customer_qa_draft": "[Q&A 요청] 셀 과전압 사전 경고 임계값(OEM-CRS-011)이 4.25V로 설정되어 있으나, 즉시 고전압을 차단하는 치명 결함 임계값(OEM-CRS-004)은 4.20V로 더 낮게 설정되어 사전 경고가 작동하지 못하고 즉시 차단되는 모순이 발생합니다. 각 임계값의 정상 계층 재설정(경고 임계값 < 차단 임계값)을 요청드립니다."
+    },
+    {
+      "pair_index": 7,
+      "id_a": "OEM-CRS-005",
+      "id_b": "RIT-MEMORY_CONSTRAINTS",
+      "is_conflict": true,
+      "conflict_type": "하드웨어 제약 충돌",
+      "severity": "Critical",
+      "summary": "OEM 요구사항은 고장 메모리에 최소 128KB 이상의 Freeze-frame 데이터를 비휘발 메모리에 상시 저장하도록 요구하나, 타깃 MCU(STM32F334r8)의 전체 내장 플래시 메모리 용량은 64KB에 불과하여 물리적 한계를 초과합니다.",
+      "customer_qa_draft": "[Q&A 요청] OEM-CRS-005에서 요구하는 최소 128KB의 Freeze-frame 비휘발 메모리 저장 사양은 타깃 하드웨어(STM32F334r8)의 전체 온칩 플래시 용량(64KB, RIT-MEMORY_CONSTRAINTS)을 물리적으로 초과합니다. 외부 비휘발 메모리(EEPROM/Flash) 추가 여부 또는 저장 건수 축소 조정을 요청드립니다."
+    }
+  ]
+}

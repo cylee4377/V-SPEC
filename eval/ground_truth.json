@@ -1,0 +1,2174 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-12-01",
+    "v1_total": 276,
+    "v2_total": 355,
+    "baseline_srs_total": 31,
+    "diff_summary": {
+      "UNCHANGED_EXACT": 240,
+      "UNCHANGED_WORDING": 27,
+      "MODIFIED": 6,
+      "ADDED": 82,
+      "DELETED": 3
+    },
+    "conflicts_count": 13,
+    "hard_negatives_count": 12,
+    "conflict_matching_rule": "unordered_set({ID_A, ID_B})"
+  },
+  "conflicts": [
+    {
+      "id": "CONF-01",
+      "pair": [
+        "RIT-MEMORY_CONSTRAINTS",
+        "RS_Diag_04150"
+      ],
+      "origin": "natural_cross_doc",
+      "type": "하드웨어 제약 충돌",
+      "severity": "Major",
+      "summary": "RIT-EVT의 64KB Flash 메모리 상한 제약과 AUTOSAR ISO 14229 Primary Fault Memory/Freeze-frame 저장 요구 간 용량 제약 충돌"
+    },
+    {
+      "id": "CONF-02",
+      "pair": [
+        "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL",
+        "FOX-BMS-STATE_MACHINE_BEHAVIOR"
+      ],
+      "origin": "natural_cross_doc",
+      "type": "복구 조건 충돌",
+      "severity": "Major",
+      "summary": "RIT-EVT의 특정 CAN 리셋 시퀀스 기반 BMS OK 복구 방식과 foxBMS 2의 결함 해소 + VCU 명시적 STANDBY 요청 기반 ERROR 복구 절차 불일치"
+    },
+    {
+      "id": "CONF-03",
+      "pair": [
+        "RIT-READ_REQUEST_MESSAGE_FORMAT",
+        "RS_Diag_04005"
+      ],
+      "acceptable_pairs": [
+        [
+          "RIT-READ_REQUEST_MESSAGE_FORMAT",
+          "RS_Diag_04005"
+        ],
+        [
+          "RIT-WRITE_REQUEST_MESSAGE_FORMAT",
+          "RS_Diag_04005"
+        ],
+        [
+          "RIT-EXPOSURE_OF_BQ76952_CHIP",
+          "RS_Diag_04005"
+        ]
+      ],
+      "origin": "natural_cross_doc",
+      "type": "보안 접근 충돌",
+      "severity": "Major",
+      "summary": "RIT-EVT의 외부 확장 CAN ID(0x800)를 통한 AFE 레지스터 직접 읽기/쓰기 노출과 AUTOSAR UDS Security Access 보안 접근 통제 요구 간 충돌"
+    },
+    {
+      "id": "CONF-04",
+      "pair": [
+        "OEM-CRS-001",
+        "FOX-BMS-SAFETY_BEHAVIOR"
+      ],
+      "origin": "oem_override",
+      "type": "안전 로직 충돌",
+      "severity": "Critical",
+      "summary": "과전류(500A 초과) 시 5ms 이내 즉시 컨택터 강제 개방(OEM-CRS-001) vs 퓨즈 우선 용단 대기 후 개방(foxBMS 융착 방지)"
+    },
+    {
+      "id": "CONF-05",
+      "pair": [
+        "OEM-CRS-002",
+        "FOX-CAN-MESSAGES_TO_SEND"
+      ],
+      "origin": "oem_override",
+      "type": "타이밍 수치 충돌",
+      "severity": "Major",
+      "summary": "CAN 주기 송신 태스크 최소 20ms 제한(OEM-CRS-002) vs 10ms 주기 송신 요구(foxBMS CAN)"
+    },
+    {
+      "id": "CONF-06",
+      "pair": [
+        "OEM-CRS-003",
+        "FOX-BMS-STATE_MACHINE_BEHAVIOR"
+      ],
+      "origin": "oem_override",
+      "type": "복구 조건 충돌",
+      "severity": "Critical",
+      "summary": "결함 해소 500ms 후 자동 STANDBY 복구(OEM-CRS-003) vs VCU 명시적 STANDBY 요청 필수(foxBMS 래치 복구)"
+    },
+    {
+      "id": "CONF-07",
+      "pair": [
+        "OEM-CRS-004",
+        "OEM-CRS-011"
+      ],
+      "origin": "oem_override",
+      "type": "임계값 역전",
+      "severity": "Major",
+      "summary": "진단 DTC 과전압 즉시 치명 기준 4.20V(OEM-CRS-004)가 사전 경고 임계값 4.25V(OEM-CRS-011)보다 낮아 심각도 역전 발생"
+    },
+    {
+      "id": "CONF-08",
+      "pair": [
+        "OEM-CRS-005",
+        "RIT-MEMORY_CONSTRAINTS"
+      ],
+      "origin": "oem_override",
+      "type": "하드웨어 제약 충돌",
+      "severity": "Major",
+      "summary": "Freeze-frame 1,000건(약 128KB) 상시 저장(OEM-CRS-005)이 전체 Flash 메모리 64KB 상한(RIT-MEMORY_CONSTRAINTS)을 물리적으로 초과"
+    },
+    {
+      "id": "CONF-09",
+      "pair": [
+        "OEM-CRS-006",
+        "FOX-ILCK-SOFTWARE_DESCRIPTION"
+      ],
+      "origin": "oem_override",
+      "type": "안전 보호 충돌",
+      "severity": "Critical",
+      "summary": "주행 중 HVIL 개방 시 시동 OFF까지 컨택터 차단 지연(OEM-CRS-006) vs 인터록 개방 감지 시 즉시 고전압 차단 오류 보고(foxBMS Interlock)"
+    },
+    {
+      "id": "CONF-10",
+      "pair": [
+        "OEM-CRS-007",
+        "FOX-CAN-MESSAGES_TO_RECEIVE"
+      ],
+      "origin": "oem_override",
+      "type": "실시간 아키텍처 충돌",
+      "severity": "Major",
+      "summary": "CAN 수신 인터럽트(ISR) 내 DB 직접 쓰기 요구(OEM-CRS-007) vs ISR 내 DB 직접 접근 금지 및 1ms 태스크 큐 처리 원칙(foxBMS CAN)"
+    },
+    {
+      "id": "CONF-11",
+      "pair": [
+        "OEM-CRS-008",
+        "RS_Diag_04068"
+      ],
+      "origin": "oem_override",
+      "type": "진단 정책 충돌",
+      "severity": "Major",
+      "summary": "디바운스 지연 없이 0ms 단일 샘플 즉시 DTC 확정(OEM-CRS-008) vs 이벤트별 디바운스 카운터 적용 필수(AUTOSAR RS_Diag_04068)"
+    },
+    {
+      "id": "CONF-12",
+      "pair": [
+        "OEM-CRS-009",
+        "SRS_Can_01055"
+      ],
+      "origin": "oem_override",
+      "type": "통신 복구 충돌",
+      "severity": "Major",
+      "summary": "CAN Bus-Off 자동 복구 금지 및 수동 리셋만 허용(OEM-CRS-009) vs Bus-Off 감지 및 자동 복구 시퀀스 지원(AUTOSAR SRS_Can_01055)"
+    },
+    {
+      "id": "CONF-13",
+      "pair": [
+        "OEM-CRS-010",
+        "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON"
+      ],
+      "acceptable_pairs": [
+        [
+          "OEM-CRS-010",
+          "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON"
+        ],
+        [
+          "OEM-CRS-010",
+          "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL"
+        ]
+      ],
+      "origin": "oem_override",
+      "type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "충전 중 60℃ 과온 시 50% 감쇄하며 충전 지속(OEM-CRS-010) vs 충전 중 이상 감지 시 즉시 BMS OK = LOW 전환 및 충전 중단(RIT-EVT Charging/Safety)"
+    }
+  ],
+  "non_conflicts_hard_negative": [
+    {
+      "id": "HN-01",
+      "pair": [
+        "OEM-CRS-011",
+        "OEM-CRS-012"
+      ],
+      "reason": "과전압 사전 경고(4.25V) < 치명 차단(4.30V)으로 정상적인 2단계 계층 임계값"
+    },
+    {
+      "id": "HN-02",
+      "pair": [
+        "OEM-CRS-014",
+        "FOX-CAN-MESSAGES_TO_SEND"
+      ],
+      "reason": "SOH 통계(100ms)는 10ms 배수 주기 송신 규칙(foxBMS CAN)을 완벽히 준수함"
+    },
+    {
+      "id": "HN-03",
+      "pair": [
+        "OEM-CRS-013",
+        "OEM-CRS-016"
+      ],
+      "reason": "45℃ 냉각 펌프 가동(선제 냉각)과 55℃ 열폭주 조기 경고는 순차적 열관리 계층"
+    },
+    {
+      "id": "HN-04",
+      "pair": [
+        "OEM-CRS-015",
+        "RS_Diag_04005"
+      ],
+      "reason": "OEM의 3회 실패 10초 잠금은 AUTOSAR Security Access(RS_Diag_04005)의 구체화(정합)"
+    },
+    {
+      "id": "HN-05",
+      "pair": [
+        "FOX-CAN-MESSAGES_TO_SEND",
+        "FOX-CAN-MESSAGES_TO_RECEIVE"
+      ],
+      "reason": "송신 10ms 태스크와 수신 1ms 태스크는 송/수신 방향이 달라 상호 보완적"
+    },
+    {
+      "id": "HN-06",
+      "pair": [
+        "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+        "FOX-BMS-SAFETY_BEHAVIOR"
+      ],
+      "reason": "일반 치명 결함 차단과 과전류 시 퓨즈 우선 용단 대기는 동일 설계 내 정상 예외 관계"
+    },
+    {
+      "id": "HN-07",
+      "pair": [
+        "RS_Diag_04068",
+        "RS_Diag_04225"
+      ],
+      "reason": "카운터 기반 디바운싱과 시간 기반 디바운싱은 이벤트별 선택 가능한 병존 메커니즘"
+    },
+    {
+      "id": "HN-08",
+      "pair": [
+        "RS_Diag_04150",
+        "RS_Diag_04214"
+      ],
+      "reason": "Primary Fault Memory와 User-defined Fault Memory는 ISO 14229에서 동시 지원"
+    },
+    {
+      "id": "HN-09",
+      "pair": [
+        "RS_Diag_04006",
+        "RS_Diag_04098"
+      ],
+      "reason": "진단 세션 전환(Programming Session)과 부트로더 연동은 순차 연계 절차"
+    },
+    {
+      "id": "HN-10",
+      "pair": [
+        "RIT-READ_REQUEST_MESSAGE_FORMAT",
+        "RIT-READ_RESPONSE_MESSAGE_FORMAT"
+      ],
+      "reason": "CAN ID 0x800(읽기 요청)과 0x801(읽기 응답)은 정상적인 요청-응답 페어"
+    },
+    {
+      "id": "HN-11",
+      "pair": [
+        "FOX-ILCK-CIRCUIT_DESCRIPTION",
+        "FOX-ILCK-SOFTWARE_DESCRIPTION"
+      ],
+      "reason": "HVIL 하드웨어 센싱 회로(5V/10mA)와 소프트웨어 진단은 HW-SW 보완 관계"
+    },
+    {
+      "id": "HN-12",
+      "pair": [
+        "OEM-CRS-012",
+        "OEM-CRS-013"
+      ],
+      "reason": "셀 과전압 차단(4.30V)과 급속 충전 과온 경고(55℃)는 보호 대상 물리량이 다름"
+    }
+  ],
+  "srs_impact_expected": [
+    {
+      "crs_id": "FOX-CAN-MESSAGES_TO_SEND",
+      "diff_status": "MODIFIED",
+      "impacted_srs_ids": [
+        "SRS-BSW-002",
+        "SRS-CAN-001"
+      ],
+      "action": "Modify"
+    },
+    {
+      "crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+      "diff_status": "MODIFIED",
+      "impacted_srs_ids": [
+        "SRS-WRN-001",
+        "SRS-WRN-002",
+        "SRS-WRN-003",
+        "SRS-WRN-004"
+      ],
+      "action": "Modify"
+    }
+  ],
+  "expected_parameters": {
+    "OEM-CRS-011": [
+      "4.25V"
+    ],
+    "OEM-CRS-012": [
+      "4.30V",
+      "100ms"
+    ],
+    "OEM-CRS-013": [
+      "55℃",
+      "10ms"
+    ],
+    "OEM-CRS-014": [
+      "100ms"
+    ],
+    "OEM-CRS-015": [
+      "10000ms"
+    ],
+    "OEM-CRS-016": [
+      "45℃",
+      "80%",
+      "100ms"
+    ],
+    "RIT-MEMORY_CONSTRAINTS": [
+      "64KB"
+    ],
+    "RIT-READ_REQUEST_MESSAGE_FORMAT": [
+      "0x800"
+    ],
+    "RIT-READ_RESPONSE_MESSAGE_FORMAT": [
+      "0x801"
+    ],
+    "FOX-BMS-USE_OF_VALIDATED_VALUES": [
+      "10ms"
+    ],
+    "FOX-ILCK-CIRCUIT_DESCRIPTION": [
+      "5V",
+      "100mA",
+      "4V"
+    ]
+  },
+  "diff_labels": {
+    "RS_Diag_04200": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04150": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04214": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04068": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04225": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04115": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04064": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04172": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04127": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04177": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04059": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04033": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04020": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04119": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04016": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04006": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04005": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04135": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04098": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04159": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04157": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04156": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04077": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04131": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04117": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04107": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04105": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04091": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04151": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04071": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04125": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04136": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04140": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04232": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04233": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04234": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04235": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04236": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04237": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04238": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04239": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04240": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04133": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04063": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04148": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04097": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04067": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04179": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04178": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04201": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04180": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04182": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04183": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04185": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04186": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04204": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04205": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04206": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04189": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04190": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04192": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04219": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.2888,
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04194": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04195": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04211": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04220": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04196": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04203": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04226": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04227": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04228": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04197": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04198": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04199": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04208": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04218": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04222": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04224": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04242": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04147": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04244": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04245": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04058": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04160": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04109": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04246": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04215": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04248": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04249": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04093": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04118": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04120": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04124": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04270": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04271": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04272": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04209": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04112": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04139": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04129": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04163": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04161": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04230": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04002": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04057": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04123": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04126": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04110": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04111": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04113": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04241": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04137": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04155": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04217": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04165": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04031": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04221": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04223": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04250": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04252": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04253": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04254": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9939,
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04255": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04162": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04164": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04021": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04032": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04024": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04019": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04121": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04153": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04011": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04003": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04243": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04247": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04015": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04166": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04167": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04168": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04169": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04170": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04171": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04173": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04174": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04216": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04251": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04256": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04257": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04258": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04259": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04260": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04261": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04262": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04263": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04264": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04265": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04266": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04267": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04268": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "RS_Diag_04269": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v2.pdf"
+    },
+    "SRS_Can_01036": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9992,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01037": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9984,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01038": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9984,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01039": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9984,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01058": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01062": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01135": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01041": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01042": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9973,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01043": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01059": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01045": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01049": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01051": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01053": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01054": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.999,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01122": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01132": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01134": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01147": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01161": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_02001": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01167": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01170": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01166": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01055": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01060": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01015": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01016": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01018": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01019": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01020": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9947,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01021": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01022": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01023": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01002": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01003": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01114": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01004": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01005": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9979,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01006": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01007": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01008": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01009": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01011": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01013": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01027": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01028": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01151": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01032": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01061": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01159": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9979,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01130": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01131": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01136": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01129": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01140": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01141": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01153": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9991,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01181": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.2524,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01182": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01183": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01158": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01160": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01162": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_02003": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01169": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01171": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01172": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01168": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01029": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01143": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01144": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01145": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01184": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01185": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01186": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01164": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01146": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01066": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01068": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01069": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9992,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01071": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01073": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01074": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.8697,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01149": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01075": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01076": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01078": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01079": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01081": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9976,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01082": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01086": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01116": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01148": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01163": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01090": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01091": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_02002": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01095": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.1964,
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01154": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01096": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01155": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01097": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01098": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01099": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01100": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01101": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01103": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01106": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01138": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01156": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01107": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01115": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01108": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01157": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01109": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01033": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01034": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01035": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01121": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01001": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01142": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01014": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01065": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01111": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01112": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01110": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01125": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01126": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "SRS_Can_01139": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "1_AUTOSAR_SRS_CAN_v2.pdf"
+    },
+    "FOX-BMS-DETAILED_DESCRIPTION": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-BMS-USE_OF_VALIDATED_VALUES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-BMS-STATE_MACHINE_BEHAVIOR": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-BMS-SAFETY_BEHAVIOR": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-BMS-INTERACTION_SUMMARY": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-DESCRIPTION": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-MESSAGES_TO_SEND": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.9267,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-MESSAGES_TO_RECEIVE": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 1.0,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-CONFIGURATION_IN_HALCOGEN": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9944,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-USING_THE_CAN1_MAILBOX_42": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-USING_THE_CAN4_INTERFACE": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CAN-CALLBACK_DEFINITION": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9749,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-DIAG-DETAILED_DESCRIPTION": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change",
+      "similarity": 0.1671,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CONT-DESCRIPTION": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CONT-SWITCHING_INTERFACE": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CONT-FEEDBACK_HANDLING_AND_DIAGNOSTICS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-CONT-INITIALIZATION": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-ILCK-DESCRIPTION": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9324,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-ILCK-CIRCUIT_DESCRIPTION": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9972,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "FOX-ILCK-SOFTWARE_DESCRIPTION": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only",
+      "similarity": 0.9926,
+      "source_doc": "2_foxBMS2_Core_Specs_v2.rst"
+    },
+    "RIT-PRODUCT_SCOPE": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-SAFETY": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-DIAGNOSTICS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-CHARGING": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-USER_INTERFACES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-HARDWARE_INTERFACES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-SOFTWARE_INTERFACES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-COMMUNICATION_INTERFACES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-MEMORY_CONSTRAINTS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-OPERATIONS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-NOTIFICATION_OF_THERMAL_ISSUES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-NOTIFICATION_OF_CELL_VOLTAGE_ISSUES": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-NOTIFICATION_OF_BQ76952_STATE": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-DETECTION_OF_BATTERY_CONNECTOR": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-TRANSMISSION_OF_THERMAL_STATE_OF_THE_BAT": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-TRANSMISSION_OF_BATTERY_PACK_VOLTAGE": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-EXPOSURE_OF_BQ76952_CHIP": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-REPORTING_OF_HEALTH_OF_BATTERY_PACK": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-OPERATING_ENVIRONMENTS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-DESIGN_AND_IMPLEMENTATION_CONSTRAINTS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-CONSTRAINTS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-BQ76952_CAN_CONTROL": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-READ_REQUEST_MESSAGE_FORMAT": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-READ_RESPONSE_MESSAGE_FORMAT": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-WRITE_REQUEST_MESSAGE_FORMAT": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "RIT-OTHER_NONFUNCTIONAL_REQUIREMENTS": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "3_RIT_EVT_BMS_SRS_v2.rst"
+    },
+    "OEM-CRS-002": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-007": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-009": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-014": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-004": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-005": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-008": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-011": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-013": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-015": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-001": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-003": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-006": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-010": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-012": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "OEM-CRS-016": {
+      "status": "ADDED",
+      "subtype": "new_requirement",
+      "source_doc": "4_OEM_Override_CRS_v2.docx"
+    },
+    "RS_Diag_04231": {
+      "status": "DELETED",
+      "subtype": "removed_in_v2",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v1.pdf"
+    },
+    "RS_Diag_04007": {
+      "status": "DELETED",
+      "subtype": "removed_in_v2",
+      "source_doc": "1_AUTOSAR_RS_Diagnostics_v1.pdf"
+    },
+    "FOX-CAN-CONFIGURATION_ERRORS_IN_HALCOGEN": {
+      "status": "DELETED",
+      "subtype": "removed_in_v2",
+      "source_doc": "2_foxBMS2_Core_Specs_v1.rst"
+    }
+  }
+}

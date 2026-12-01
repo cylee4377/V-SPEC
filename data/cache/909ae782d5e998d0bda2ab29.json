@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-NOTIFICATION_OF_CELL_VOLTAGE_ISSUES",
+      "title_ko": "셀 전압 상태 감시 및 CANopen 통지",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "10ms 주기 CAN 송신, 실시간 전압 헬스체크",
+      "syrs_description": "BMS는 DEV1 배터리 팩의 전체 셀 전압 상태를 실시간으로 지속 감시해야 하며, 이상 징후 발생 여부를 포함한 전압 상태 정보를 CANopen 네트워크를 통해 타 제어기로 주기적으로 브로드캐스팅해야 한다.",
+      "srs_description": "SW는 10ms 주기 태스크에서 각 셀 전압 측정값 및 건전성 진단 결과를 갱신하고, CAN_PeriodicTransmit()을 통해 셀 전압 통계 및 상태 플래그를 CANopen 통신 버스로 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 시스템에서 DEV1 BMS와 CANopen 통신이 정상 연결되고, 셀 시뮬레이터가 정상 전압(3.7V)을 인가 중인 상태",
+        "input_condition": "임의의 셀 전압을 경고 임계값 이상으로 급격히 상승 주입",
+        "expected_result": "BMS가 전압 이상 상태를 감지하고 10ms 주기 내에 해당 이상 플래그가 반영된 CANopen 메시지를 전송함을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 단위 테스트 환경에서 전체 셀 전압 배열이 정상 동작 범위(3.0V ~ 4.2V)로 초기화됨",
+          "input_condition": "정상 범위 내 셀 전압 데이터 입력(3.7V) 및 10ms 스케줄러 구동",
+          "expected_result": "에러 플래그 없이 정상 상태 코드가 포함된 CANopen 송신 버퍼 프레임이 생성됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 단위 테스트 환경 구동 중",
+          "input_condition": "특정 셀 전압 채널 값을 통신 단선 또는 비정상 전압값(0V 또는 5.0V)으로 주입",
+          "expected_result": "SW가 셀 전압 결함(Issue) 상태를 즉시 감지하고 관련 고장 진단 플래그를 세트하여 전송 버퍼에 반영함을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-NOTIFICATION_OF_THERMAL_ISSUES",
+      "title_ko": "배터리 팩 온도 감시 및 사전 경고 통지",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "서미스터 센싱, CANopen 사전 경고 통지, OK 신호 비활성화 연계",
+      "syrs_description": "BMS는 내장 서미스터를 통해 팩 온도를 실시간 감측해야 하며, 열 안전 한계치에 도달하여 BMS OK 신호를 차단하기 전 사전 경고를 포함한 온도 데이터를 CANopen 네트워크를 통해 차량에 전송해야 한다.",
+      "srs_description": "SW는 서미스터 ADC 입력을 온도로 변환하여 안전 임계값을 평가해야 하며, 과온으로 인한 BMS OK 신호 비활성화 조건 도달 전 사전 경고 이벤트를 CANopen 메시지로 브로드캐스팅해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 기동 및 OK 신호 High(활성화) 출력 상태",
+        "input_condition": "서미스터 저항 모의를 통해 사전 경고 온도 도달 후 순차적으로 셧다운 온도 한계까지 상승 주입",
+        "expected_result": "사전 경고 온도 도달 시 CANopen 경고 메시지가 먼저 전송되고, 셧다운 온도 도달 시 BMS OK 신호가 Low로 차단됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "온도 모니터링 SW 모듈 초기화 완료",
+          "input_condition": "서미스터 입력 신호를 사전 경고 임계값 직전(경계값)으로 입력",
+          "expected_result": "경고 플래그 미발생 상태 유지 및 실시간 측정 온도가 CAN 버퍼에 정상 업데이트됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "온도 모니터링 SW 모듈 정상 실행 상태",
+          "input_condition": "서미스터 센서 신호 단선(고온 모의) 고장을 주입",
+          "expected_result": "SW가 Thermal Fault를 즉시 판정하고 사전 경고 플래그 세트 및 OK 신호 차단 루틴을 호출함을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-OPERATING_ENVIRONMENTS",
+      "title_ko": "ST MCU Bare-metal 제어 구동",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "ST 마이크로컨트롤러, OS 미사용(Bare-metal), EVT-core 라이브러리 연동",
+      "syrs_description": "BMS 하드웨어 및 소프트웨어는 ST 마이크로컨트롤러 기반의 임베디드 환경에서 별도의 운영체제(OS) 없이 EVT-core 라이브러리를 통해 안정적으로 제어 및 주기적 동작을 수행해야 한다.",
+      "srs_description": "SW는 ST MCU 레지스터 및 하드웨어 추상화 계층(HAL)과 직접 인터페이스하는 EVT-core 라이브러리를 기반으로 Bare-metal 메인 루프 및 인터럽트 서비스 루틴을 구성하여 제어 기능을 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "DEV1 BMS 하드웨어 타깃 보드에 ST MCU 펌웨어 플래싱 완료",
+        "input_condition": "BMS 보드에 전원 인가 및 기본 입출력 구동 신호 인가",
+        "expected_result": "별도 OS 없이 EVT-core 기반 펌웨어가 정상 부팅되어 기동 완료 및 초기화 프로세스를 성공적으로 수행함을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "ST MCU 레지스터 에뮬레이션 환경 구축",
+          "input_condition": "EVT-core 라이브러리 초기화 함수 호출 및 주기적 타이머 틱(Tick) 발생",
+          "expected_result": "OS 없는 환경에서 정해진 함수 스케줄이 타이밍 누락 없이 순차 호출됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "EVT-core 메인 루프 실행 중",
+          "input_condition": "타이머 인터럽트 플래그 누락 고장 모의",
+          "expected_result": "소프트웨어 워치독 타이머 및 예외 처리 핸들러가 동작하여 안전 초기화 루틴으로 전이됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-OPERATIONS",
+      "title_ko": "BMS OK 신호 및 안전 상태 운용",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "BMS OK 신호(High/Low), CAN 실시간 데이터(온도/전압/전류/오류)",
+      "syrs_description": "BMS는 미사용/보관 시 OK 신호를 Low로 유지하고, 차량/충전기 연결 시 안전 조건을 만족하면 High로 출력해야 하며, 안전하지 않은 조건 감지 시 즉시 OK 신호를 Low로 차단하고 CAN으로 상태 데이터를 보고해야 한다.",
+      "srs_description": "SW는 상태머신을 통해 안전 조건을 평가하여 GPIO 출력(BMS OK 신호)을 High/Low로 제어해야 하며, 팩 온도/셀 전압/전류/오류 코드를 CAN 메시지로 10ms 주기 태스크 등에서 주기적으로 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "차량 연결 상태에서 BMS OK 신호가 High로 활성화되어 통전 중인 상태",
+        "input_condition": "전류 또는 전압 이상 결함을 강제 발생시켜 안전하지 않은 사용 조건 주입",
+        "expected_result": "BMS OK 신호가 즉시 Low로 전환되어 통전이 차단되고 해당 에러 코드가 CAN 버스로 송출됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "BMS SW 상태가 대기(Standby) 상태이며 모든 안전 인터록 조건 충족",
+          "input_condition": "차량 장착 및 운용 허용 이벤트 트리거 입력",
+          "expected_result": "상태머신이 Safe/Ready로 전이하며 BMS OK 신호 출력 핀이 High로 설정됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "BMS OK 신호 High 유지 상태",
+          "input_condition": "소프트웨어 내부 안전 플래그에 Critical Fault 이벤트 강제 주입",
+          "expected_result": "SW가 BMS OK 신호를 즉시 Low로 강제 비활성화하고 에러 진단 코드를 CAN 송신 버퍼에 세트함을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-OTHER_NONFUNCTIONAL_REQUIREMENTS",
+      "title_ko": "64KB 플래시 용량 제한 및 정전 내성",
+      "asil": "ASIL-B",
+      "verification": "Analysis",
+      "parameters_summary": "64KB Flash memory, Power Loss 내성, 50ms 이내 안전상태 전이",
+      "syrs_description": "BMS 소프트웨어는 64KB Flash memory 용량 이내로 구현되어야 하며, 운용 중 급작스러운 전원 손실(Power Loss) 발생 시에도 시스템 안전성을 유지하고 전원 복구 후 정상 재기동해야 한다.",
+      "srs_description": "컴파일된 최종 펌웨어 바이너리 크기는 64KB Flash memory를 초과하지 않아야 하며, 전원 손실 인터럽트 감지 시 중요 상태를 플래시/비휘발성 메모리에 보존하고 안전 상태로 종료하도록 처리해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "64KB 플래시에 플래싱 완료된 BMS가 정상 주행 제어 중인 상태",
+        "input_condition": "BMS 보조 전원을 순간적으로 차단(Power Loss 주입) 후 100ms 뒤 재인가",
+        "expected_result": "전원 차단 시 오동작 없이 안전하게 셧다운되고, 재인가 시 시스템이 정상 INIT 상태로 리셋 및 재기동됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "펌웨어 빌드 환경 구성 완료",
+          "input_condition": "전체 소스코드 컴파일 및 링커 맵(Linker Map) 파일 생성",
+          "expected_result": "최종 텍스트/데이터 섹션의 합계 크기가 64KB Flash memory 한계 이하임을 빌드 맵 분석을 통해 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 실행 중 PVD(Power Voltage Detector) 인터럽트 벡터 활성화",
+          "input_condition": "MCU 공급 전압 강하(Brown-out/Power Loss) 신호 모의 트리거 인가",
+          "expected_result": "긴급 전원 손실 핸들러가 호출되어 출력 신호를 안전 레벨로 차단하고 시스템을 리셋 대기 상태로 전이함을 확인"
+        }
+      ]
+    }
+  ]
+}

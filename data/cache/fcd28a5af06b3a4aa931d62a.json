@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "SRS_Can_01018",
+      "title_ko": "미정의 수신 L-PDU 소프트웨어 필터링",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "HW 미필터링 및 미정의 수신 L-PDU 대상 SW 필터링 및 폐기",
+      "syrs_description": "BMS 제어기는 CAN 통신 인터페이스를 통해 수신된 메시지 중 하드웨어 필터를 통과하였으나 네트워크 데이터베이스에 정의되지 않은 L-PDU를 감지하고 상위 계층으로 전달되지 않도록 시스템 차원에서 즉시 차단해야 한다.",
+      "srs_description": "CanIf 모듈은 CanDrv로부터 전달된 수신 L-PDU에 대하여 내부 정적 구성 테이블을 참조하여 매핑 여부를 검사해야 하며, 네트워크 구성에 등록되지 않은 비인가 L-PDU로 판별될 경우 해당 프레임을 폐기하고 상위 수신 콜백 함수를 호출하지 않아야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 시스템 전원 정상 인가 및 CAN 통신 활성화 상태",
+        "input_condition": "통신 데이터베이스에 정의되지 않은 CAN ID 프레임을 HILS 시뮬레이터로 연속 10회 인가",
+        "expected_result": "정의되지 않은 CAN 메시지는 상위 응용 태스크로 전달되지 않고 시스템 통신 부하 및 비정상 상태 전이 없이 정상 동작을 유지해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanIf 모듈 초기화 완료 및 정적 구성 DB(ID: 0x100~0x105) 로드 완료",
+          "input_condition": "정상 정의된 CAN ID 0x101 수신 L-PDU 입력",
+          "expected_result": "CanIf_RxIndication이 성공적으로 상위 계층 수신 콜백을 호출하고 E_OK를 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanIf 모듈 정상 동작 상태",
+          "input_condition": "DB에 정의되지 않은 CAN ID 0x7FF L-PDU 수신 이벤트 발생",
+          "expected_result": "CanIf는 해당 PDU를 즉시 폐기하고 상위 콜백을 호출하지 않으며 에러 카운터를 증가시키지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01019",
+      "title_ko": "CAN 제어기별 DLC 검사 사전 컴파일 설정",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Pre-Compile 타임 글로벌 DLC 검증 활성화/비활성화 구성",
+      "syrs_description": "BMS 시스템은 통신 무결성 확보를 위해 각 CAN 제어기 채널별로 수신 메시지의 데이터 길이(DLC) 검사 기능 활성화 여부를 소프트웨어 빌드 시점에 사전 결정할 수 있는 기능을 제공해야 한다.",
+      "srs_description": "CanIf 모듈은 Pre-Compile 구성 파라미터(CanIfDlcCheck)에 따라 각 CAN 컨트롤러별 DLC 검증 로직의 포함 여부를 결정해야 하며, DLC 검사가 활성화된 상태에서 수신된 프레임의 실제 데이터 길이가 정의된 길이보다 작을 경우 해당 프레임을 즉시 폐기해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "DLC 검사 기능이 활성화된 펌웨어가 플래시된 BMS 제어기 HILS 연결",
+        "input_condition": "정의된 DLC가 8바이트인 CAN 메시지에 대해 데이터 길이를 6바이트로 변경하여 송신",
+        "expected_result": "BMS는 해당 프레임을 비정상 메시지로 판정하여 처리하지 않고 DLC 오류 진단 카운터를 갱신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanIfDlcCheck = STD_ON, 수신 PDU 설정 DLC = 8",
+          "input_condition": "DLC가 8인 정상 PDU 프레임 수신 함수 호출",
+          "expected_result": "DLC 검증을 통과하여 상위 계층 수신 통지 함수가 정상 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanIfDlcCheck = STD_ON, 수신 PDU 설정 DLC = 8",
+          "input_condition": "DLC가 7로 절단된 비정상 PDU 프레임 수신 함수 호출",
+          "expected_result": "DLC 불일치로 인하여 PDU가 폐기되고 CanIf_RxIndication 내부에서 유효성 검사 실패 처리가 수행되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01095",
+      "title_ko": "웨이크업 통지 및 부분 네트워크 프레임 제한",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "Bus Wakeup 통지 콜백 구성, Partial Networking은 CAN 2.0 프레임 전용 지원",
+      "syrs_description": "BMS 제어기는 CAN 트랜시버를 통한 버스 웨이크업(Wakeup by Bus) 감지 시 상위 전원 제어 계층으로 이벤트를 즉시 전달해야 하며, 부분 네트워크(Partial Networking) 기능은 CAN 2.0 표준 프레임 환경에서만 동작하도록 제한해야 한다.",
+      "srs_description": "CAN 트랜시버 드라이버는 버스 웨이크업 이벤트 감지 시 상위 계층(EcuM)으로 단일 통지 콜백을 호출하도록 사전 컴파일 구성되어야 하며, 부분 네트워크(PN) 활성화 프레임 수신 및 필터링 처리는 CAN 2.0 프레임 형식에 대해서만 허용하고 CAN XL/CAN FD 프레임에 대해서는 PN 필터링을 적용하지 않아야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 슬립(Sleep) 모드 진입 및 CAN 트랜시버 스탠바이 상태 대기",
+        "input_condition": "HILS 장비를 통해 CAN 2.0 웨이크업 유효 패턴 프레임 인가",
+        "expected_result": "트랜시버가 웨이크업 라인을 구동하고 BMS가 정상 Wakeup 상태로 천이하여 100ms 이내에 초기화 시퀀스를 개시해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "트랜시버 드라이버 초기화 및 웨이크업 인터럽트 대기 상태",
+          "input_condition": "CAN 2.0 형식의 유효 웨이크업 감지 인터럽트 발생 플래그 설정",
+          "expected_result": "상위 모듈 알림 콜백(CanTrcv_Cbk_WakeupByBus)이 정상적으로 1회 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "부분 네트워크(PN) 모드 활성화 상태",
+          "input_condition": "CAN FD 또는 비표준 프레임 형식으로 웨이크업 프레임 입력 주입",
+          "expected_result": "드라이버는 해당 프레임을 유효한 PN 웨이크업 프레임으로 인정하지 않고 무시하며 비정상 웨이크업 전이를 방지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01161",
+      "title_ko": "원격 프레임 미지원 및 클래식/FD 동시 운용",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Remote Frame(RTR) 미지원, 동일 컨트롤러 내 CAN 2.0 및 CAN FD 동시 운용",
+      "syrs_description": "BMS 하드웨어 및 소프트웨어는 CAN 원격 전송 요청(Remote Frame)을 일체 지원하지 않아야 하며, 동일한 CAN 제어기 채널 상에서 클래식 CAN 2.0 프레임과 CAN FD 프레임을 하드웨어 지원 범위 내에서 상호 간섭 없이 동시에 송수신해야 한다.",
+      "srs_description": "CanDrv 모듈은 수신된 메시지의 RTR(Remote Transmission Request) 비트가 설정된 경우 해당 프레임을 즉시 무시하고 폐기해야 하며, 송신 요청 시에도 원격 프레임 생성을 지원하지 않아야 한다. 또한 동일 CAN 컨트롤러 구성 내에서 표준 페이로드 프레임과 FD 가변 비트 전송 프레임을 식별하여 처리해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS CAN 통신 활성화 상태 (Classic CAN 및 CAN FD 혼용 버스)",
+        "input_condition": "HILS를 통해 표준 CAN 프레임, CAN FD 프레임, RTR 비트가 1로 설정된 원격 프레임을 무작위 교차 송신",
+        "expected_result": "BMS는 표준 CAN 및 CAN FD 프레임만 정상 수신하여 데이터를 처리하고, RTR 프레임에는 응답 프레임 송출 없이 무시해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "Can 드라이버 초기화 완료 (FD 모드 활성화)",
+          "input_condition": "클래식 CAN 프레임(8바이트) 및 CAN FD 프레임(64바이트) 연속 수신 인터럽트 발생",
+          "expected_result": "두 프레임 모두 데이터 유실 없이 정상적으로 수신 버퍼에 복사되고 각각 올바른 L-PDU로 처리되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "Can 드라이버 정상 가동 상태",
+          "input_condition": "RTR 플래그가 활성화된 원격 프레임 수신 이벤트 강제 주입",
+          "expected_result": "Can 드라이버는 이를 전송 요청으로 처리하지 않고 수신 처리 루틴에서 즉시 폐기해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01181",
+      "title_ko": "부분 네트워크 최초 송신 웨이크업 프레임 보장",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "Partial Networking 적용 시 버스 최초 송신 메시지는 Wakeup Frame으로 제한",
+      "syrs_description": "BMS 시스템은 부분 네트워크(Partial Networking) 기능이 적용된 네트워크 환경에서 슬립 모드 해제 후 버스에 전송하는 최초의 메시지가 규격화된 웨이크업 프레임(Wakeup Frame)이 되도록 보장해야 한다.",
+      "srs_description": "CanIf 모듈은 통신 채널이 부분 네트워크 슬립 상태에서 기동될 때 내부 송신 큐의 일반 애플리케이션 PDU 송출을 지연 잠금(Lock)하고, 사전에 지정된 웨이크업 프레임이 버스에 성공적으로 송신 완료될 때까지 최초 송신 메시지로 우선 할당하여 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 부분 네트워크 슬립 모드 진입 및 CAN 로거 모니터링 준비",
+        "input_condition": "BMS 내부 웨이크업 요건 발생으로 인한 버스 통신 재개 트리거 인가",
+        "expected_result": "CAN 버스 상에 가장 처음 캡처되는 송신 프레임의 CAN ID 및 페이로드가 사전에 정의된 유효 웨이크업 프레임과 일치해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanIf 모듈 Partial Networking 기동 상태 (Tx PDU 버퍼 대기 중)",
+          "input_condition": "일반 앱 PDU 송신 요청과 웨이크업 프레임 송신 요청이 동시에 발생",
+          "expected_result": "CanIf_Transmit은 일반 앱 PDU 송신을 보류하고 웨이크업 PDU를 컨트롤러 송신 버퍼에 1순위로 로드해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "웨이크업 프레임 송신 시도 중인 상태",
+          "input_condition": "일반 앱 통신 태스크가 웨이크업 완료 전 다량의 통신 송신(Tx) API 연속 호출 주입",
+          "expected_result": "CanIf 모듈은 웨이크업 프레임 송신 확인(Tx Confirmation) 전까지 모든 일반 Tx 요청을 거부하거나 큐에 지연 보관하여 웨이크업 프레임 우선 송출을 유지해야 한다."
+        }
+      ]
+    }
+  ]
+}

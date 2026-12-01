@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-012",
+      "id_b": "OEM-CRS-013",
+      "reasoning": "OEM-CRS-012는 셀 과전압(4.30V 초과) 시 100ms 이내 컨택터 차단 동작을 규정하고, OEM-CRS-013은 급속 충전 중 팩 온도(55℃ 초과 또는 5℃/min 이상 상승) 시 10ms 이내 CAN 사전 경고 송신을 규정하여 감시 대상 물리량과 수행 동작이 서로 독립적이며 단일 ECU 내에서 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항은 각각 과전압 차단과 열폭주 조기 경고라는 상호 독립적인 안전·경고 기능을 다루므로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

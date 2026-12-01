@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OEM-CRS-016",
+      "title_ko": "냉각 펌프 연계 열관리 요청 제어",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "배터리 팩 온도 > 45℃, 냉각 펌프 가동률 ≥ 80%, CAN 주기 100ms, ASIL-B",
+      "syrs_description": "시스템은 배터리 팩 온도를 실시간으로 모니터링하여 온도가 45℃를 초과할 경우, 열관리 제어기로 냉각 펌프 80% 이상 가동 요청 CAN 신호를 100ms 주기로 송신해야 한다.",
+      "srs_description": "SW는 주기적 온도 측정 태스크에서 배터리 팩 온도가 45℃를 초과함을 감지하면, 열관리 요청 CAN 신호의 펌프 구동 듀티를 80% 이상으로 설정하여 100ms 주기로 CAN 송신 버퍼에 전달해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 정상 전원 인가 상태 및 HILS 통신 정상 연결 상태임",
+        "input_condition": "HILS 시뮬레이터를 통해 배터리 팩 센서 온도를 46℃로 45℃ 초과 주입",
+        "expected_result": "열관리 제어기 대상 CAN 메시지의 냉각 펌프 요구 가동률이 80% 이상으로 설정되어 100ms 주기로 송신됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "온도 모니터링 모듈이 정상 초기화됨",
+          "input_condition": "배터리 팩 측정 온도를 경계값인 45.1℃(45℃ 초과)로 입력",
+          "expected_result": "냉각 펌프 가동 요청 신호가 80% 이상으로 계산되고 100ms 송신 스케줄러에 등록되어야 함"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "배터리 팩 온도가 46℃인 상태로 동작 중",
+          "input_condition": "CAN 송신 버퍼 결함 또는 CAN 컨트롤러 통신 타임아웃 오류 주입",
+          "expected_result": "ASIL-B 안전 메커니즘에 따라 통신 오류 플래그가 세트되고 내부 안전 상태 유지 루틴이 호출되어야 함"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-BMS-DETAILED_DESCRIPTION",
+      "title_ko": "BMS 중앙 제어 상태머신 및 컨택터 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "중앙 상태머신 모니터링, 컨택터 개폐 제어, 상태 천이 처리",
+      "syrs_description": "시스템은 배터리 시스템의 전반적인 상태를 모니터링하고 외부 상태 요청을 처리하여 컨택터를 개폐함으로써 운전 상태 간 안전한 전환을 수행해야 한다.",
+      "srs_description": "BMS SW는 중앙 제어 상태머신을 통해 시스템 상태를 지속 감시하고, 상위 상태 천이 요청을 검증하여 허용된 조건에서만 컨택터 구동 신호를 출력하여 동작 상태를 변경해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 벤치에서 BMS가 초기화 완료 후 대기 상태 유지",
+        "input_condition": "시스템 정상 조건에서 정상 구동(컨택터 폐쇄) 상태 요청 수신",
+        "expected_result": "BMS가 컨택터 제어 신호를 출력하여 주 컨택터를 정상 폐쇄하고 동작 상태 천이를 완료함"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 상태머신이 대기(STANDBY) 상태임",
+          "input_condition": "유효한 정상(NORMAL) 운전 상태 천이 요청 파라미터 전달",
+          "expected_result": "상태머신이 NORMAL 상태로 천이하고 컨택터 제어 변수가 폐쇄(CLOSED)로 갱신되어야 함"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 상태머신이 대기(STANDBY) 상태임",
+          "input_condition": "정의되지 않은 미확인 상태 천이 요청 코드 주입",
+          "expected_result": "비정상 요청이 거절되고 현재 상태(STANDBY)를 유지하며 예외 에러 플래그를 세트해야 함"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-BMS-INTERACTION_SUMMARY",
+      "title_ko": "데이터베이스 기반 유효성 및 상태머신 연동",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "BMS Values 검증값 DB 저장, 타당성(Plausibility) 검증 결정, 상태머신 안전 천이 연동",
+      "syrs_description": "시스템은 획득된 배터리 계측값의 타당성을 평가하여 검증된 파라미터만을 상태 판단에 반영하고, 이를 기반으로 안전한 동작 천이를 수행해야 한다.",
+      "srs_description": "SW의 타당성(Plausibility) 모듈은 측정 데이터의 유효성을 판별하여 데이터베이스(BMS Values)에 저장해야 하며, BMS 상태머신은 DB 내 유효성이 보장된 데이터만을 참조하여 안전 천이 로직을 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기가 HILS 환경에서 주기적으로 센서 데이터를 수집하는 상태",
+        "input_condition": "HILS에서 타당성 허용 범위를 벗어난 이상 계측 신호 인가",
+        "expected_result": "해당 데이터가 무효 처리되어 안전 상태머신이 비신뢰 데이터를 사용한 천이를 거부함을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "DB 모듈이 정상 가동 중",
+          "input_condition": "유효 범위 내의 정상 센서 계측 데이터 입력",
+          "expected_result": "타당성 플래그가 VALID로 갱신되고 상태머신 모듈이 해당 값을 정상 참조해야 함"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "DB 모듈이 정상 가동 중",
+          "input_condition": "물리적 한계를 초과하는 결함 데이터(Fault Injection) 주입",
+          "expected_result": "타당성 플래그가 INVALID로 세트되고 BMS 상태머신이 안전 보호 천이 모드로 진입해야 함"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-BMS-SAFETY_BEHAVIOR",
+      "title_ko": "과전류 차단 시 컨택터 융착 방지 제어",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "과전류(Overcurrent) 보호, 퓨즈 용단(Triggered) 대기, 컨택터 최대 차단 전류 초과 시 개방 방지",
+      "syrs_description": "시스템은 컨택터의 최대 차단 전류를 초과하는 과전류 발생 시 컨택터 융착 손상을 방지하기 위해 배터리 퓨즈가 용단되어 전류가 완전히 차단될 때까지 컨택터 개방을 지연하고, 전류 차단 확인 후 컨택터를 개방해야 한다.",
+      "srs_description": "SW는 과전류 진단 감지 시 컨택터 최대 차단 허용 전류 초과 여부를 판별하여 즉시 개방 명령을 차단해야 하며, 퓨즈 동작에 의해 전류가 0A 수준으로 차단된 것을 확인한 후에 컨택터 개방 신호를 출력해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 정상 주행 운전 상태(컨택터 폐쇄, 전류 통전 중)임",
+        "input_condition": "컨택터 최대 차단 전류를 초과하는 고전류 고장을 인가한 후 퓨즈에 의해 전류가 차단되는 시나리오 인가",
+        "expected_result": "과전류 인가 즉시 컨택터를 개방하지 않고 대기하다가, 전류가 0A로 감소한 시점에 컨택터 개방 명령이 출력됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "과전류 모니터링 태스크 동작 중",
+          "input_condition": "컨택터 최대 차단 전류 이하의 경미한 과전류 조건 인가",
+          "expected_result": "퓨즈 용단 대기 없이 즉시 안전 컨택터 개방 절차를 정상 수행해야 함"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "과전류 모니터링 태스크 동작 중",
+          "input_condition": "컨택터 최대 차단 전류 초과 레벨의 극단적 과전류 고장 플래그 주입",
+          "expected_result": "컨택터 즉시 개방을 억제하고 전류 0A 감지 대기 상태로 전환되며 융착 방지 시퀀스가 활성화되어야 함"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "title_ko": "BMS 주 상태머신 천이 및 ERROR 래치 제어",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "STANDBY(컨택터 개방), NORMAL(컨택터 폐쇄), ERROR 상태 래치, CAN 복구 요청",
+      "syrs_description": "시스템은 기동 후 STANDBY 상태를 거쳐 CAN 요청에 따라 NORMAL 상태로 천이해야 하며, 위험 결함 감지 시 즉시 ERROR 상태로 천이하여 컨택터 폐쇄를 차단하고 결함 해소 및 명시적 CAN 요청 시에만 STANDBY로 복구해야 한다.",
+      "srs_description": "SW 유한상태머신(FSM)은 초기화 후 STANDBY(컨택터 개방)를 유지하고 CAN 요청 시 NORMAL(컨택터 폐쇄)로 천이해야 하며, 치명적 고장 진단 시 ERROR로 천이하여 컨택터 닫힘을 래치(Latch) 차단하고 결함 플래그 소거 및 STANDBY 천이 요청 수신 시에만 복귀해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 STANDBY 상태에서 대기 중",
+        "input_condition": "CAN을 통해 NORMAL 요청 송신 후 치명 결함 주입, 결함 해소 후 STANDBY 복구 CAN 신호 인가",
+        "expected_result": "NORMAL 천이 및 컨택터 폐쇄 후 결함 시 즉시 ERROR 천이 및 개방 확인, STANDBY 요청 전까지 컨택터 재폐쇄가 원천 차단됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "상태머신이 STANDBY 상태임",
+          "input_condition": "유효한 CAN NORMAL 천이 명령 인가",
+          "expected_result": "FSM 상태가 NORMAL로 정상 천이되고 컨택터 폐쇄 제어 플래그가 활성화되어야 함"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "상태머신이 ERROR 상태로 래치되어 있음",
+          "input_condition": "결함 원인이 존재하는 상태에서 CAN NORMAL 또는 STANDBY 천이 요청 주입",
+          "expected_result": "천이 요청이 무시되고 ERROR 상태가 유지되며 컨택터 폐쇄 명령 출력이 엄격히 차단되어야 함"
+        }
+      ]
+    }
+  ]
+}

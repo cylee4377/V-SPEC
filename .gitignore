@@ -1,0 +1,17 @@
+# 환경 변수 및 시크릿
+.env
+.streamlit/secrets.toml
+
+# Python 캐시 및 가상환경
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 임시 생성물 (data/cache/ 경량 JSON + .npz는 Streamlit Cloud 0원 시연을 위해 Git 포함 허용)
+output/
+ui_preview.html
+
+# OS 파일
+.DS_Store
+Thumbs.db

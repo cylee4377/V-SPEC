@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "SRS_Can_01182",
+      "title_ko": "CanIf 채널별 TX 필터링 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Tx Filter 모드(Blocking mode, Pass mode), Wakeup frame 허용",
+      "syrs_description": "고전압 BMS 제어기는 통신 채널별 전송 상태에 따라 의도하지 않은 CAN 메시지 송출을 방지하기 위해 채널별 송신(TX) 필터 기능을 제공해야 하며, 차단(Blocking) 모드에서는 Wakeup 프레임을 제외한 일반 통신 프레임의 송출을 차단해야 한다.",
+      "srs_description": "CanIf 모듈은 채널별 TX 필터를 제공해야 한다. L-PDU 전송이 활성화되기 전 또는 차단 요구 시 TX 필터를 Blocking 모드로 전환하여 Wakeup 프레임만 통과시키고 일반 L-PDU는 차단해야 하며, Pass 모드로 전환 시 상위 레이어에서 요청된 모든 PDU의 송신 요청을 CanDrv로 전달해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 전원 인가 및 CAN 통신 버스 연결 상태",
+        "input_condition": "CanIf TX 필터가 Blocking 모드일 때 일반 데이터 프레임 및 Wakeup 프레임 전송을 시스템 상위 기능에서 순차적으로 요청",
+        "expected_result": "CAN 버스 분석기 상에서 일반 데이터 프레임은 송출되지 않고 차단되며, 오직 Wakeup 프레임만 CAN 버스로 송출되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanIf 채널이 초기화되고 TX 필터가 Pass 모드로 설정된 상태",
+          "input_condition": "상위 계층(PduR)에서 일반 애플리케이션 PDU 송신 API(CanIf_Transmit) 호출",
+          "expected_result": "CanIf_Transmit 호출 결과 E_OK가 반환되고, 하위 Can_Write 함수가 호출되어 PDU가 정상 전달되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanIf 채널 TX 필터가 Blocking 모드로 설정된 상태",
+          "input_condition": "상위 계층에서 Wakeup 프레임이 아닌 일반 통신 PDU 송신 요청을 10회 연속 인가",
+          "expected_result": "CanIf는 일반 PDU 전송을 거부(E_NOT_OK 반환 또는 전송 누락 방지 처리)하고 하위 Can_Write를 호출하지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01183",
+      "title_ko": "CanIf 트랜시버 웨이크업 플래그 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Transceiver Wake-up Flag (Clear/Check), CanTrcv 인터페이스 연동",
+      "syrs_description": "고전압 BMS 제어기는 CAN 네트워크 웨이크업 이벤트 발생 후 시스템 전원 안정화를 위해 CAN 트랜시버의 웨이크업 플래그를 확인하고 클리어할 수 있는 하드웨어/소프트웨어 제어 기능을 제공해야 한다.",
+      "srs_description": "CanIf 모듈은 상위 계층(CanSm)의 요청에 따라 CAN 트랜시버 드라이버(CanTrcv)의 API를 호출하여 트랜시버 내 웨이크업 플래그(Wake-up Flag)의 상태를 확인(Check)하고 플래그를 클리어(Clear)하는 인터페이스를 제공해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기가 저전력 Sleep 상태에서 CAN Wakeup 신호 수신을 통해 기동 완료된 상태",
+        "input_condition": "HILS 장비를 통해 CAN 트랜시버 Wakeup 인터럽트 핀 신호인가 후 소프트웨어 시퀀스 실행",
+        "expected_result": "트랜시버 레지스터의 Wakeup Flag가 감지된 후 정상적으로 클리어되어 트랜시버 상태가 Normal로 전환되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanTrcv에 Wake-up 플래그가 설정되어 있는 상태",
+          "input_condition": "CanIf_CheckWakeupFlag 및 CanIf_ClearTrcvWakeupFlag API 순차 호출",
+          "expected_result": "CanTrcv_GetOpMode/GetBusWuReason 및 CanTrcv_ClearTrcvWufFlag가 정상 호출되어 플래그가 클리어되고 E_OK를 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanTrcv 통신 버스 SPI 오류로 인해 트랜시버 응답 불능 상태 주입",
+          "input_condition": "CanIf를 통한 웨이크업 플래그 클리어 API 호출",
+          "expected_result": "CanIf는 하위 CanTrcv 드라이버의 오류(E_NOT_OK)를 수신하고 상위 계층에 오류 상태를 전파하며 시스템 데드락 없이 예외 처리를 완료해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01184",
+      "title_ko": "Full-Com 시 CanSm의 CanIf TX 필터 해제",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Full Communication 모드, CanIf TX filter Pass mode 전환",
+      "syrs_description": "고전압 BMS 제어기는 상위 전원 및 통신 관리자가 전체 통신(Full Communication) 모드를 요청할 경우, 제어기 내 모든 송신 대상 CAN 메시지가 지연 없이 전송되도록 송신 차단 필터를 정상 통과(Pass) 모드로 전환해야 한다.",
+      "srs_description": "CanSm 모듈은 ComM으로부터 CAN_COMM_FULL_COMMUNICATION 요청을 수신하여 해당 네트워크 상태를 Full Communication으로 천이할 때, CanIf 모듈의 TX 필터를 Pass 모드로 설정하는 API를 호출하여 일반 PDU 송신을 활성화해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기가 Standby/Silent 통신 상태에서 대기 중인 상태",
+        "input_condition": "상위 제어기(VCU)의 Full Comm 요청 CAN 통신 명령 인가",
+        "expected_result": "CanSm이 통신 상태를 Full-Com으로 전환하고, CanIf TX 필터가 Pass 모드로 변경되어 BMS의 주기적 송신 메시지(전압/전류 등)가 버스 상에 출력되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanSm이 NO_COMMUNICATION 또는 SILENT_COMMUNICATION 상태에 있는 상태",
+          "input_condition": "CanSM_RequestComMode(CAN_COMM_FULL_COMMUNICATION) 호출",
+          "expected_result": "CanSM 상태머신이 FULL_COMMUNICATION으로 천이하며 CanIf_SetPduMode 또는 TX 필터 제어 함수를 호출하여 Pass mode로 정상 변경되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanSm이 Full Communication 천이 프로세스를 진행 중인 상태",
+          "input_condition": "CanIf TX 필터 모드 변경 API에서 오류(E_NOT_OK) 반환 주입",
+          "expected_result": "CanSm은 통신 모드 천이 실패를 감지하고 상태를 롤백하거나 ComM에 실패 상태를 통보하여 비정상 송신 동작을 방지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01185",
+      "title_ko": "CanSm 트랜시버 웨이크업 플래그 관리",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CanSm Wake-up Flag Check/Clear 제어",
+      "syrs_description": "고전압 BMS 제어기는 저전력 모드 탈출 및 통신 초기화 시퀀스에서 CAN 트랜시버의 웨이크업 플래그를 점검 및 초기화하여 다음 절전 진입 시 오작동이 발생하지 않도록 해야 한다.",
+      "srs_description": "CanSm 모듈은 네트워크 기동 및 상태 천이 과정에서 CanIf를 통해 CAN 트랜시버의 웨이크업 플래그 상태를 확인하고, 확인된 웨이크업 플래그를 소거(Clear)하는 시퀀스를 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 하드웨어 전원 인가 및 Wakeup 핀 Active 상태",
+        "input_condition": "HILS 제어기를 통해 Wakeup 트리거 인가 후 통신 시작 신호 입력",
+        "expected_result": "CanSm 초기화 시퀀스 내에서 CanTrcv Wakeup 플래그 점검 및 클리어 커맨드가 실행되고 통신 Ready 상태로 정상 진입해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanSm 네트워크 상태머신이 WAKEUP_VALIDATION 상태에 진입한 상태",
+          "input_condition": "트랜시버 웨이크업 플래그 확인 및 클리어 시퀀스 주기 태스크 실행",
+          "expected_result": "CanSm이 CanIf의 Wakeup 플래그 확인/클리어 API를 정상 호출하고 통신 모드 천이 시퀀스를 계속 진행해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanSm이 웨이크업 플래그 클리어를 시도하는 상태",
+          "input_condition": "CanIf 웨이크업 플래그 클리어 함수 호출 시 지속적인 Busy 또는 Timeout 오류 주입",
+          "expected_result": "CanSm은 정해진 타임아웃 경과 후 오류 상태를 감지하고 DEM 오류를 기록하거나 정의된 안전 모드로 복귀해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_01186",
+      "title_ko": "CanSm 부분 네트워킹(PN) 셧다운 시퀀스",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "PN Shutdown 시퀀스 순서: CAN CC STOP -> CAN TRCV STANDBY -> CAN CC SLEEP",
+      "syrs_description": "고전압 BMS 제어기는 통신 종료 및 부분 네트워킹(Partial Networking) 진입 시 배터리 암전류 최소화를 위해 정의된 셧다운 시퀀스(CAN 컨트롤러 정지 -> CAN 트랜시버 스탠바이 -> CAN 컨트롤러 슬립)를 엄격히 준수하여 순차적으로 하향 전환해야 한다.",
+      "srs_description": "CanSm 모듈은 PN 지원 채널의 통신 종료 요청 시, 반드시 CAN CC STOP(CanIf_SetControllerMode(CAN_CS_STOPPED)) -> CAN TRCV STANDBY(CanIf_SetTrcvMode(CANTRCV_TRCVMODE_STANDBY)) -> CAN CC SLEEP(CanIf_SetControllerMode(CAN_CS_SLEEP)) 순서로 셧다운 시퀀스를 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 Normal 통신 동작 및 차량 IG OFF 상태",
+        "input_condition": "상위 제어기(VCU)로부터 PN 네트워크 슬립 명령 프레임 수신",
+        "expected_result": "오실로스코프 및 버스 모니터링을 통해 CAN 통신 프레임 송출이 정지(CC STOP)된 후, 트랜시버가 Standby로 전환되고 최종적으로 CAN 컨트롤러가 Sleep 모드로 진입하며 암전류 규격 이하로 감소해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanSm 모듈이 FULL_COMMUNICATION 상태에서 NO_COMMUNICATION으로 모드 전환 요청을 받은 상태",
+          "input_condition": "CanSm 주기 함수(CanSM_MainFunction)를 통한 단계별 모드 변경 인가",
+          "expected_result": "CanIf_SetControllerMode(CAN_CS_STOPPED), CanIf_SetTrcvMode(STANDBY), CanIf_SetControllerMode(CAN_CS_SLEEP) API가 명시된 순서대로 누락 없이 순차 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanSm 셧다운 시퀀스 진행 중 CAN CC STOP 완료 후 CAN TRCV STANDBY 전환 단계",
+          "input_condition": "트랜시버 모드 변경 함수 호출 시 드라이버 오류(E_NOT_OK) 발생 주입",
+          "expected_result": "CanSm은 비정상 Sleep 진입을 방지하고 상태머신 오류를 감지하여 시퀀스를 중단하거나 재시도 카운트 후 통신 고장 안전 상태로 천이해야 한다."
+        }
+      ]
+    }
+  ]
+}

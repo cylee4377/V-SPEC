@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-015",
+      "id_b": "RS_Diag_04005",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "AUTOSAR의 표준 보안 접근(0x27) 레벨 관리 요구사항에 대해 OEM 사양에서 3회 실패 시 10초 잠금이라는 구체적인 잠금 정책 파라미터를 정의한 상호 보완적 관계입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "FOX-CAN-MESSAGES_TO_SEND",
+      "id_b": "FOX-CAN-MESSAGES_TO_RECEIVE",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "CAN 통신의 송신(Tx, 10ms 주기 태스크)과 수신(Rx, 1ms 버퍼 처리 태스크) 각각의 독립적인 처리 메커니즘을 정의한 정상적인 송수신 분리 사양입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "id_b": "FOX-BMS-SAFETY_BEHAVIOR",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "일반적인 위험 감지 시 접촉기 개방 원칙과 과전류 시 접촉기 융착 방지를 위해 퓨즈 단선 후 접촉기를 개방하는 특수 안전 예외 시퀀스로서 상호 병존 가능한 정상 사양입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "RS_Diag_04068",
+      "id_b": "RS_Diag_04225",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "AUTOSAR 진단 모듈에서 이벤트별로 카운터 기반 디바운싱과 시간 기반 디바운싱 방식을 각각 지원하도록 규정한 정상적인 기능 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 4,
+      "id_a": "RS_Diag_04150",
+      "id_b": "RS_Diag_04214",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "ISO 14229-1에 정의된 기본 결함 메모리(Primary)와 사용자 정의 결함 메모리(User defined)를 모두 지원하도록 하는 정상적인 진단 메모리 사양입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 5,
+      "id_a": "RS_Diag_04006",
+      "id_b": "RS_Diag_04098",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "진단 세션 전이 일반 요구사항과 프로그래밍 세션($1002) 진입 및 표준 부트로더 연동에 관한 구체적 동작을 정의한 상호 보완적 관계입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 6,
+      "id_a": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "id_b": "RIT-READ_RESPONSE_MESSAGE_FORMAT",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "레지스터 읽기 요청 메시지(ID: 0x800)와 이에 대한 응답 메시지(ID: 0x801) 간의 표준적인 Request-Response 프로토콜 페어입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 7,
+      "id_a": "FOX-ILCK-CIRCUIT_DESCRIPTION",
+      "id_b": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "하드웨어 인터록 감지 회로(10mA 초과 시 Low)와 이를 읽어 처리하는 소프트웨어 핀 입력 로직(Low=Closed, High=Open)이 정확히 일치하는 정상 사양입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

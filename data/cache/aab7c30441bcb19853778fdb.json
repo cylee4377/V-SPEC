@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "req_id": "SRS_Can_01053",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01054",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01161",
+      "status": "MODIFIED",
+      "change_summary": "요구사항 제목이 Classic CAN/CAN FD 지원에서 Remote Frame 미지원으로 변경됨"
+    },
+    {
+      "req_id": "SRS_Can_01055",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01018",
+      "status": "MODIFIED",
+      "change_summary": "요구사항 제목이 SW 수신 필터 구성 지원에서 CAN Driver의 정적 구성 정보 인터페이스 제공으로 변경됨"
+    },
+    {
+      "req_id": "SRS_Can_01020",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01005",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01159",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    }
+  ]
+}

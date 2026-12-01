@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "req_id": "SRS_Can_01095",
+      "status": "MODIFIED",
+      "change_summary": "Wakeup 이벤트 알림 지원 요구사항에서 CAN XL/FD 지원 및 Partial Networking 조건으로 기능 명세가 전면 변경됨"
+    },
+    {
+      "req_id": "FOX-CAN-MESSAGES_TO_SEND",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "FOX-CAN-MESSAGES_TO_RECEIVE",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "FOX-CAN-CONFIGURATION_IN_HALCOGEN",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "FOX-CAN-CALLBACK_DEFINITION",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+      "status": "MODIFIED",
+      "change_summary": "진단 항목별 디바운스 카운터 및 응답 시간/임계값 설정 조건이 새롭게 추가됨"
+    },
+    {
+      "req_id": "FOX-ILCK-DESCRIPTION",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "FOX-ILCK-CIRCUIT_DESCRIPTION",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-006",
+      "id_b": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+      "reasoning": "OEM-CRS-006은 주행 중 HVIL 단선 시 컨택터를 개방하지 않고 경고등 점등 후 시동 OFF까지 고전압을 유지하도록 요구하며, FOX-ILCK-SOFTWARE_DESCRIPTION은 인터록 피드백 핀 상태를 읽어 열림 감지 시 DIAG 모듈로 에러를 보고하고 ADC 값을 DB에 저장하는 소프트웨어 절차를 정의한다. FOX-ILCK-SOFTWARE_DESCRIPTION에는 즉각적인 컨택터 차단 의무가 명시되어 있지 않으므로 DIAG 에러 보고와 컨택터 유지 정책은 논리적으로 양립 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항은 각각 HVIL 단선 시 고전압 유지 정책과 인터록 피드백 입력 감지 및 DIAG 보고 메커니즘을 다루고 있어 직접적인 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OEM-CRS-007",
+      "id_b": "FOX-CAN-MESSAGES_TO_RECEIVE",
+      "reasoning": "OEM-CRS-007은 CAN 수신 인터럽트 핸들러(ISR) 내부에서 큐를 거치지 않고 배터리 상태 DB에 직접 기록하도록 요구하는 반면, FOX-CAN-MESSAGES_TO_RECEIVE는 인터럽트 루틴 내 DB 접근을 명시적으로 금지(must not be done in an interrupt routine)하고 수신 큐(ftsk_canRxQueue)와 1ms 태스크(CAN_ReadRxBuffer)를 통해 인터럽트 외부에서 처리하도록 규정하여 실시간 아키텍처가 정면으로 충돌한다.",
+      "is_conflict": true,
+      "conflict_type": "실시간 아키텍처 충돌",
+      "severity": "Critical",
+      "summary": "CAN 수신 ISR 내부에서 큐 없이 DB에 직접 쓰기를 요구하는 OEM-CRS-007과 ISR 내 DB 접근을 금지하고 수신 큐 기반 1ms 태스크 분리를 강제하는 foxBMS 아키텍처 사양이 양립 불가능하다.",
+      "customer_qa_draft": "OEM-CRS-007에서 요구하는 CAN 수신 ISR 내 DB 직접 기록 방식은 foxBMS2 코어 아키텍처(FOX-CAN-MESSAGES_TO_RECEIVE)의 인터럽트 내 DB 접근 금지 및 ftsk_canRxQueue 기반 1ms 태스크 분리 원칙과 정면으로 배치되며, ASIL-B 환경에서 데이터 경합 및 무결성 훼손을 유발할 수 있습니다. ISR에서 큐로 전달 후 1ms 태스크에서 DB를 갱신하는 구조로 허용할지, 아니면 별도 동기화/지연 허용 범위 재정의가 필요한지 검토 및 회신 요청드립니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OEM-CRS-008",
+      "id_b": "RS_Diag_04068",
+      "reasoning": "OEM-CRS-008은 모든 배터리 고장 진단 항목에 대해 디바운스 카운터 지연 없이 0ms 단일 샘플 감지로 즉시 DTC를 확정하도록 요구하는 반면, RS_Diag_04068은 신호 품질 개선을 위해 이벤트별 디바운스 카운터 및 pre-passed/pre-failed 점프 동작을 진단 모듈에서 필수 지원하도록 요구하여 디바운싱 적용·지원 설계 원칙이 정면으로 배치된다.",
+      "is_conflict": true,
+      "conflict_type": "진단 정책 충돌",
+      "severity": "Major",
+      "summary": "모든 진단 항목에 디바운스 없이 0ms 즉시 DTC 확정을 요구하는 OEM-CRS-008은 신호 품질 확보를 위해 이벤트별 디바운스 카운터 메커니즘 지원을 요구하는 AUTOSAR 진단 사양(RS_Diag_04068)과 충돌한다.",
+      "customer_qa_draft": "OEM-CRS-008은 모든 배터리 고장 진단 항목에 디바운스 없이 0ms 단일 샘플 감지로 즉시 DTC 확정을 요구하고 있으나, AUTOSAR 진단 표준(RS_Diag_04068)은 일시적 노이즈로 인한 오진단을 방지하기 위해 이벤트별 디바운스 카운터 및 점프 동작 지원을 요구하고 있습니다. 안전상 즉각 감지가 필요한 치명적 고장에 한해서만 0ms 디바운스를 예외 적용하고, 일반 진단 항목은 이벤트별 디바운스 카운터를 적용하도록 사양 개정을 요청드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-009",
+      "id_b": "SRS_Can_01055",
+      "reasoning": "OEM-CRS-009는 CAN Bus-Off 결함 시 자동 복구를 금지하고 통신을 영구 중지한 뒤 진단기 수동 리셋으로만 복구하는 상위 진단·복구 정책을 정의하며, SRS_Can_01055는 CAN Controller의 Bus-Off 진입 시 CAN Driver가 CAN Interface에 정적 콜백으로 상태를 통지(notification)해야 한다는 하위 드라이버 계층 요구사항이다. Bus-Off 상태 통지는 자동 복구 금지 및 통신 중지 조치를 수행하기 위한 전제 메커니즘으로 서로 병존 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "CAN Driver의 Bus-Off 상태 통지 기능(SRS_Can_01055)은 상위 계층의 자동 복구 금지 및 수동 리셋 정책(OEM-CRS-009)과 서로 다른 프로토콜 계층의 보완적 요구사항으로 모순이 없다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

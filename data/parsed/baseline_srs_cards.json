@@ -1,0 +1,730 @@
+[
+  {
+    "req_id": "SRS-BSW-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "BSW",
+    "section": "2.1 BSW (기반 소프트웨어) 요구사항",
+    "title": "계층형 아키텍처",
+    "description": "BMS 소프트웨어는 하드웨어 추상화 계층(HAL/BSW), 엔진 계층(DB·진단), 애플리케이션 계층으로 모듈화하여 MCU 이식성과 유지보수성을 보장해야 한다.",
+    "parameters": [
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "FOX-CAN-DESCRIPTION",
+    "verification": "Review",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "foxBMS",
+      "v1.5.0"
+    ],
+    "normalized_hash": "b447189393db4f24"
+  },
+  {
+    "req_id": "SRS-BSW-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "BSW",
+    "section": "2.1 BSW (기반 소프트웨어) 요구사항",
+    "title": "실시간 주기 태스크",
+    "description": "실시간 스케줄러(RTOS)는 1ms(CAN 수신·긴급 진단), 10ms(BMS 상태머신·CAN 송신), 100ms(SOC/SOH 추정·밸런싱) 주기 태스크를 지터 ±0.5ms 이내로 결정론적 실행해야 한다.",
+    "parameters": [
+      "1ms",
+      "10ms",
+      "100ms",
+      "0.5ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-CAN-MESSAGES_TO_SEND",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "can.rst"
+    ],
+    "normalized_hash": "3113febf01ad3d19"
+  },
+  {
+    "req_id": "SRS-BSW-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "BSW",
+    "section": "2.1 BSW (기반 소프트웨어) 요구사항",
+    "title": "전원 모드 관리",
+    "description": "BSW는 Start-up/Shut-down 및 Sleep/Wake-up 시퀀스를 지원하며, Wake-up 신호 수신 후 200ms 이내에 초기화를 완료하고 INIT 상태에서 CAN 요청을 대기해야 한다.",
+    "parameters": [
+      "200ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "SRS_Can_01036",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11"
+    ],
+    "normalized_hash": "bd2a2edd621a81dd"
+  },
+  {
+    "req_id": "SRS-BSW-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "BSW",
+    "section": "2.1 BSW (기반 소프트웨어) 요구사항",
+    "title": "측정값 유효성 검증",
+    "description": "10ms 태스크의 BMS_Trigger() 실행 직전, AFE로부터 수집된 셀 전압·온도·전류 데이터는 Plausibility 검증을 통과한 유효 값만 내부 DB에 갱신해야 한다.",
+    "parameters": [
+      "10ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "b3ca7039ce7af20e"
+  },
+  {
+    "req_id": "SRS-CAN-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "CAN",
+    "section": "2.2 CAN 통신 요구사항",
+    "title": "주기적 CAN 송신",
+    "description": "BMS는 10ms 태스크에서 CAN_PeriodicTransmit()을 호출하여 팩 전압, 셀 최소/최대 전압·온도, BMS 상태(f_BmsState) 메시지를 10ms 배수 주기(기본 10ms, 통계 100ms)로 송신해야 한다.",
+    "parameters": [
+      "10ms",
+      "100ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "FOX-CAN-MESSAGES_TO_SEND",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "can.rst"
+    ],
+    "normalized_hash": "a165caaa9ba175c7"
+  },
+  {
+    "req_id": "SRS-CAN-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "CAN",
+    "section": "2.2 CAN 통신 요구사항",
+    "title": "송신 메일박스 포화 대응",
+    "description": "CAN 송신 메일박스(32개)가 포화되어 즉시 전송이 불가능할 경우, 미전송 메시지를 전용 큐(최대 32개)에 적재하고 다음 10ms 주기에 우선 재전송해야 한다.",
+    "parameters": [
+      "10ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "FOX-CAN-CONFIGURATION_IN_HALCOGEN",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "can.rst"
+    ],
+    "normalized_hash": "ffbbde5a15b06cc4"
+  },
+  {
+    "req_id": "SRS-CAN-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "CAN",
+    "section": "2.2 CAN 통신 요구사항",
+    "title": "인터럽트-큐 기반 수신",
+    "description": "CAN 수신 인터럽트(CAN_RxInterrupt) 내에서는 DB 직접 접근을 금지하고 수신 큐에 적재하며, 1ms 태스크에서 ID 매칭 후 콜백을 1ms 이내에 실행해야 한다.",
+    "parameters": [
+      "1ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "FOX-CAN-MESSAGES_TO_RECEIVE",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "can.rst"
+    ],
+    "normalized_hash": "89be5bae8d41070a"
+  },
+  {
+    "req_id": "SRS-CAN-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "CAN",
+    "section": "2.2 CAN 통신 요구사항",
+    "title": "CAN Bus-Off 복구",
+    "description": "CAN 컨트롤러가 물리 계층 오류로 Bus-Off 상태에 진입할 경우, CanSM은 이를 10ms 이내에 감지하고 Fast Recovery(100ms 간격, 최대 5회) 후 Slow Recovery(1000ms 간격)로 자동 재초기화해야 한다.",
+    "parameters": [
+      "10ms",
+      "100ms",
+      "1000ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "SRS_Can_01055",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "SRS_Can"
+    ],
+    "normalized_hash": "b268184b703e3ae9"
+  },
+  {
+    "req_id": "SRS-CAN-005",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "CAN",
+    "section": "2.2 CAN 통신 요구사항",
+    "title": "상위 제어기 Heartbeat 감시",
+    "description": "BMS는 주행 또는 충전 허용 전 상위 제어기(VCU)의 CAN Heartbeat 수신을 확인해야 하며, 500ms 이상 연속 미수신 시 통신 타임아웃 고장으로 판정해야 한다.",
+    "parameters": [
+      "500ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-CAN-CALLBACK_DEFINITION",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "can.rst"
+    ],
+    "normalized_hash": "3936f97512c4811e"
+  },
+  {
+    "req_id": "SRS-WRN-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Warning",
+    "section": "2.3 경고등 및 상태 통지 (Warning) 요구사항",
+    "title": "3단계 심각도 분류",
+    "description": "모든 진단 플래그는 Info, Warning, Fatal Error 3단계 심각도로 구분되며, Info 및 Warning 발생 시에는 컨택터를 개방하지 않고 CAN 경고 플래그만 10ms 주기로 송신한다.",
+    "parameters": [
+      "10ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "diag.rst"
+    ],
+    "normalized_hash": "dabd2659818a75ca"
+  },
+  {
+    "req_id": "SRS-WRN-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Warning",
+    "section": "2.3 경고등 및 상태 통지 (Warning) 요구사항",
+    "title": "셀 전압·온도 사전 경고",
+    "description": "셀 전압이 4.25V 초과(또는 2.80V 미만)하거나 배터리 팩 온도가 55℃를 초과하는 사전 경고 구간 진입 시, 50ms 디바운스 후 상위 제어기 출력 제한 및 경고등 점등 신호를 CAN으로 송신해야 한다.",
+    "parameters": [
+      "4.25V",
+      "2.80V",
+      "55℃",
+      "50ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "diag.rst"
+    ],
+    "normalized_hash": "1b5a8afd7b1ff020"
+  },
+  {
+    "req_id": "SRS-WRN-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Warning",
+    "section": "2.3 경고등 및 상태 통지 (Warning) 요구사항",
+    "title": "긴급 차단 플래그 송신",
+    "description": "치명적 결함(Fatal Error)이 확정되면 10ms 이내에 CAN 메시지 f_BmsState의 EmergencyShutoff 플래그를 1로 설정해 상위 제어기가 부하 전류를 선제 차단하도록 통지해야 한다.",
+    "parameters": [
+      "10ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "diag.rst"
+    ],
+    "normalized_hash": "da169b6bccb64a39"
+  },
+  {
+    "req_id": "SRS-WRN-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Warning",
+    "section": "2.3 경고등 및 상태 통지 (Warning) 요구사항",
+    "title": "AFE 및 센서 이상 알림",
+    "description": "배터리 모니터링 IC(AFE)와의 SPI/I2C 통신이 50ms 이상 두절되거나 내부 알람이 발생하면, 20ms 이내에 해당 오류 플래그를 CAN 진단 메시지로 브로드캐스트해야 한다.",
+    "parameters": [
+      "50ms",
+      "20ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "diag.rst"
+    ],
+    "normalized_hash": "8051312f00bf0ee3"
+  },
+  {
+    "req_id": "SRS-DIAG-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "디바운스 카운터 적용",
+    "description": "순간 노이즈나 단기 전류 피크로 인한 오탐을 방지하기 위해 모든 진단 항목에는 설정 가능한 디바운스(Debounce) 카운터(기본 50ms, 10ms 태스크 5회 연속 감지)를 적용해야 한다.",
+    "parameters": [
+      "50ms",
+      "10ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "RS_Diag_04068",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "diag.rst",
+      "AUTOSAR",
+      "R21-11"
+    ],
+    "normalized_hash": "142a833ff415423f"
+  },
+  {
+    "req_id": "SRS-DIAG-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "고장 메모리(DTC) 관리",
+    "description": "진단 모듈은 ISO 14229 기반 Primary Fault Memory를 지원하여 확정된 DTC(최대 32건), 발생 시점 Freeze-frame(건당 64B, 총 2KB 이내), 이벤트 조합 결과를 비휘발 메모리에 저장해야 한다.",
+    "parameters": [
+      "64B",
+      "2KB",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "RS_Diag_04150",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "RS_Diag_04150"
+    ],
+    "normalized_hash": "8003b775bc51fd4c"
+  },
+  {
+    "req_id": "SRS-DIAG-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "UDS 진단 세션 관리",
+    "description": "진단 통신 관리자(DCM)는 ISO 14229 기반 Default, Extended, Programming 3종의 진단 세션 전환과 세션 타임아웃(S3 = 5000ms) 시 Default 자동 복귀를 지원해야 한다.",
+    "parameters": [
+      "5000ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "RS_Diag_04006",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "RS_Diag_04006"
+    ],
+    "normalized_hash": "fab329cd60281a28"
+  },
+  {
+    "req_id": "SRS-DIAG-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "UDS 보안 접근 제어",
+    "description": "DCM은 민감 진단 서비스 접근 시 Seed-Key 기반 Security Access 레벨 제어를 수행하며, 인증 3회 연속 실패 시 10초(10000ms) 간 재시도를 차단(Delay Timer)해야 한다.",
+    "parameters": [
+      "10000ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "RS_Diag_04005",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "RS_Diag_04005"
+    ],
+    "normalized_hash": "b7895622f172488f"
+  },
+  {
+    "req_id": "SRS-DIAG-005",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "UDS 처리 지연 응답",
+    "description": "DCM은 진단 요청 처리 시간이 P2 타임아웃(50ms)을 초과할 것으로 예상되면 50ms 이내에 부정 응답 NRC 0x78(Response Pending)을 송신하고 P2* 시간(5000ms) 내 최종 응답해야 한다.",
+    "parameters": [
+      "50ms",
+      "NRC 0x78",
+      "5000ms",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "RS_Diag_04016",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "RS_Diag_04016"
+    ],
+    "normalized_hash": "89134de77c23b772"
+  },
+  {
+    "req_id": "SRS-DIAG-006",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "진단 부트로더 연동",
+    "description": "DCM은 Programming Session 전환 요청을 수신하고 차량 정지·컨택터 개방 조건이 확인되면 100ms 이내에 안전 상태를 확정하고 부트로더(Bootloader)로 제어권을 이관해야 한다.",
+    "parameters": [
+      "100ms",
+      "ASIL-B"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "RS_Diag_04098",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11",
+      "RS_Diag_04098"
+    ],
+    "normalized_hash": "6f94d2b81894a809"
+  },
+  {
+    "req_id": "SRS-DIAG-007",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "컨택터 피드백 진단",
+    "description": "CONT_CheckFeedback()은 Plus/Minus/Precharge 컨택터의 명령 상태와 실제 피드백(전류 또는 NO/NC 핀)을 10ms 주기로 비교해 50ms 이상 불일치 시 Fatal 진단 이벤트를 보고해야 한다.",
+    "parameters": [
+      "10ms",
+      "50ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "b1a3e0df7a5bafb9"
+  },
+  {
+    "req_id": "SRS-DIAG-008",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Diagnostics",
+    "section": "2.4 고장 진단 (Diagnostics) 요구사항",
+    "title": "고전압 인터록(HVIL) 진단",
+    "description": "인터록 회로의 로우사이드 전류(10mA 임계 비교기, 0~100mA 스케일링) 및 전압 분압(5.6kΩ/3.9kΩ)을 10ms 주기로 감시하여 커넥터 개방·단선 감지 시 20ms 이내에 Fatal 오류를 보고해야 한다.",
+    "parameters": [
+      "10mA",
+      "100mA",
+      "5.6kΩ",
+      "3.9kΩ",
+      "10ms",
+      "20ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-ILCK-CIRCUIT_DESCRIPTION",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "interlock.rst"
+    ],
+    "normalized_hash": "c03160c93c8b65b6"
+  },
+  {
+    "req_id": "SRS-FS-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "치명 결함 시 ERROR 천이",
+    "description": "셀 과전압(4.30V 초과), 저전압(2.50V 미만), 팩 과온(60℃ 초과), AFE 통신 실패, HVIL 개방 등 Fatal Error가 확정되면 Delay Time(100ms) 경과 후 자동으로 ERROR 상태로 천이하고 모든 컨택터를 개방해야 한다. (단, SRS-FS-003의 500A 초과 과전류 시 퓨즈 우선 용단 대기는 예외로 한다.)",
+    "parameters": [
+      "4.30V",
+      "2.50V",
+      "60℃",
+      "100ms",
+      "500A",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "630ad26dac845dd1"
+  },
+  {
+    "req_id": "SRS-FS-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "고전압 허용 안전 신호 제어",
+    "description": "보관 시 또는 안전 조건 미충족 시 고전압 허용 신호를 비활성(LOW)으로 유지하며, HVIL 정상 체결·상위 제어기 Heartbeat 수신·셀 건전성 확인이 모두 통과된 경우에만 활성(HIGH)을 출력해야 한다.",
+    "parameters": [
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "foxBMS",
+      "interlock.rst"
+    ],
+    "normalized_hash": "3007e2fac7315e7f"
+  },
+  {
+    "req_id": "SRS-FS-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "과전류 시 컨택터 융착 방지",
+    "description": "SRS-FS-001의 명시적 예외 조항으로서, 컨택터 최대 차단 전류(500A)를 초과하는 과전류 결함 발생 시 접점 영구 융착을 방지하기 위해 배터리 퓨즈가 용단되어 전류가 50A 이하로 감소할 때까지(최대 대기 200ms) 대기한 후 컨택터를 개방해야 한다.",
+    "parameters": [
+      "500A",
+      "50A",
+      "200ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "3f243d27ef6c9c2c"
+  },
+  {
+    "req_id": "SRS-FS-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "충전 중 이상 안전 차단",
+    "description": "충전 시작 전 HVIL 체결·충전기 Heartbeat·배터리 건전성을 확인하여 충전을 허용하며, 충전 중 Fatal Error 발생 시 100ms 이내에 충전 허용 신호를 비활성화하고 충전 컨택터를 개방해야 한다.",
+    "parameters": [
+      "100ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "0faad2cc8e86fc40"
+  },
+  {
+    "req_id": "SRS-FS-005",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "ERROR 상태 래치(Latched) 복구",
+    "description": "ERROR 상태에 진입하면 컨택터 폐쇄가 원천 차단되며, 결함 원인이 완전히 제거된 상태에서 상위 제어기(VCU)로부터 명시적인 STANDBY 상태 천이 요청 CAN 신호를 수신한 경우에만 STANDBY로 복귀해야 한다.",
+    "parameters": [
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "HILS Test",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "2de37079ea1a5f7b"
+  },
+  {
+    "req_id": "SRS-FS-006",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "Failsafe",
+    "section": "2.5 안전 보호 (Failsafe) 요구사항",
+    "title": "전체 컨택터 긴급 개방 API",
+    "description": "컨택터 드라이버는 비상 안전 상태 진입 시 모든 프리차지 및 메인 컨택터를 10ms 이내에 일괄 개방하는 CONT_OpenAllPrechargeContactors() 및 CONT_OpenAllContactors() 인터페이스를 제공해야 한다.",
+    "parameters": [
+      "10ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "SW Test",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "835283f4bdd98af6"
+  },
+  {
+    "req_id": "SRS-NFR-001",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "NFR",
+    "section": "3. 비기능 요구사항 (Non-Functional Requirements)",
+    "title": "개발 언어 및 정적 분석",
+    "description": "임베디드 제어기 펌웨어는 C/C++(MISRA-C:2012 준수) 언어로 개발하며, ASIL-B 이상 안전 관련 코드는 정적 분석 치명 경고 0건 및 단위 테스트 분기 커버리지 90% 이상을 달성해야 한다.",
+    "parameters": [
+      "ASIL-B",
+      "90%"
+    ],
+    "asil": "ASIL-B",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "Review",
+    "status": "valid",
+    "trace_refs": [
+      "ISO",
+      "26262"
+    ],
+    "normalized_hash": "67d04f96df7908ba"
+  },
+  {
+    "req_id": "SRS-NFR-002",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "NFR",
+    "section": "3. 비기능 요구사항 (Non-Functional Requirements)",
+    "title": "메모리 사용량 제약",
+    "description": "컴파일된 최종 펌웨어 바이너리는 양산 BMS MCU 할당 Flash 파티션 상한(512KB) 및 RAM 상한(128KB)의 80% 이하를 유지해야 한다.",
+    "parameters": [
+      "512KB",
+      "128KB",
+      "80%",
+      "QM"
+    ],
+    "asil": "QM",
+    "parent_crs_id": "LEGACY-INTERNAL",
+    "verification": "Analysis",
+    "status": "valid",
+    "trace_refs": [
+      "Legacy",
+      "BMS",
+      "Spec"
+    ],
+    "normalized_hash": "7a1b1ef8d83ff87f"
+  },
+  {
+    "req_id": "SRS-NFR-003",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "NFR",
+    "section": "3. 비기능 요구사항 (Non-Functional Requirements)",
+    "title": "전원 손실(Power Loss) 내성",
+    "description": "소프트웨어는 주행 또는 충전 중 갑작스러운 보조 전원(12V) 손실 발생 시 하드웨어 풀다운과 연계해 모든 컨택터를 50ms 이내 개방 상태로 보장하고, 전원 복구 후 INIT 상태에서 정상 재기동해야 한다.",
+    "parameters": [
+      "12V",
+      "50ms",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "SRS_Can_01059",
+    "verification": "Fault Inj.",
+    "status": "valid",
+    "trace_refs": [
+      "AUTOSAR",
+      "R21-11"
+    ],
+    "normalized_hash": "a96857a66a47c2e0"
+  },
+  {
+    "req_id": "SRS-NFR-004",
+    "source_doc": "BMS_SRS_v1.0.docx",
+    "version": "baseline_srs",
+    "domain": "NFR",
+    "section": "3. 비기능 요구사항 (Non-Functional Requirements)",
+    "title": "고장 주입(Fault Injection) 검증",
+    "description": "모든 Failsafe 및 진단 요구사항은 정상 케이스 외에 경계값(±1%) 및 단선·단락·통신 두절 등 고장 주입(Fault Injection) 테스트 케이스를 최소 1건 이상 포함하여 검증해야 한다.",
+    "parameters": [
+      "1%",
+      "ASIL-C"
+    ],
+    "asil": "ASIL-C",
+    "parent_crs_id": "RS_Diag_04115",
+    "verification": "Review",
+    "status": "valid",
+    "trace_refs": [
+      "ISO",
+      "26262",
+      "AUTOSAR",
+      "R21-11"
+    ],
+    "normalized_hash": "549cb52c7f619bfa"
+  }
+]

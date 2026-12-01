@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OEM-CRS-001",
+      "title_ko": "과전류 감지 시 컨택터 긴급 차단",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "과전류 500A 초과 감지 시 5ms 이내 메인 컨택터 강제 개방, ASIL-C",
+      "syrs_description": "시스템은 배터리 팩 전류가 500A를 초과하는 과전류 상태를 감지할 경우, 퓨즈 용단 여부와 무관하게 5ms 이내에 모든 메인 컨택터를 즉시 강제 개방하여 ASIL-C 안전 목표를 달성해야 한다.",
+      "srs_description": "소프트웨어는 전류 센서 측정값이 500A를 초과함을 감지한 즉시 컨택터 구동 드라이버 신호를 비활성화하여 5ms 이내에 메인 컨택터 차단 제어 명령을 완료해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 정상 주행 상태(RUN)이며 메인 컨택터가 닫혀 있는 상태",
+        "input_condition": "HILS 장비를 통해 배터리 팩 전류 신호를 500A 초과(예: 550A)로 급격히 인가",
+        "expected_result": "전류 인가 시점부터 5ms 이내에 메인 컨택터 개방 신호가 출력되고 접점이 물리적으로 개방되어야 함"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 태스크 정상 실행 중 및 전류 감시 인터럽트 활성화 상태",
+          "input_condition": "전류 입력값을 경계값인 500A 및 501A로 인가",
+          "expected_result": "500A에서는 차단 명령을 내리지 않고, 501A 진입 즉시 5ms 이내에 컨택터 차단 GPIO 신호를 출력해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "메인 컨택터 CLOSED 상태 및 500A 초과 과전류 발생 모의 상황",
+          "input_condition": "단선 고장 모의 환경에서 550A 과전류 결함 플래그를 강제 주입",
+          "expected_result": "퓨즈 상태 피드백과 무관하게 5ms 이내에 컨택터 차단 루틴이 호출되고 ASIL-C 안전 상태로 전이해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-002",
+      "title_ko": "CAN 주기 송신 주기 20ms 제한",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CAN 주기 송신 태스크 최소 실행 주기 20ms 이상 유지, ASIL-B",
+      "syrs_description": "시스템은 CAN 통신 버스 부하 및 CPU 부하 경감을 위해 모든 주기적 CAN 송신 주기를 20ms 이상으로 제한하여 동작해야 한다.",
+      "srs_description": "RTOS 스케줄러 및 CAN 송신 모듈은 CAN 주기 송신 태스크 실행 주기를 20ms 미만으로 설정할 수 없도록 제한하고, 최소 20ms 이상의 주기로 송신 태스크를 스케줄링해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 통신 및 CAN 버스 모니터링 장비 연결 상태",
+        "input_condition": "모든 주기적 CAN 메시지 송신 활성화 요청 인가",
+        "expected_result": "CAN 버스 분석기 상에서 모든 송신 메시지의 최소 주기가 20ms 이상 간격으로 전송되는지 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "OS 태스크 주기 구성 설정 단계",
+          "input_condition": "CAN 송신 태스크 주기를 경계값인 20ms로 설정 및 구동",
+          "expected_result": "20ms 타이머 주기에 맞춰 지터 허용 오차 내에서 CAN 송신 함수가 주기적으로 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "설정 파일 파싱 및 태스크 초기화 단계",
+          "input_condition": "CAN 송신 태스크 주기를 비정상적인 값인 10ms(20ms 미만)로 강제 설정 주입",
+          "expected_result": "설정 유효성 검사에서 오류를 감지하고 기본 안전 최소 주기인 20ms로 강제 보정하거나 설정 오류를 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-003",
+      "title_ko": "결함 해소 시 ERROR 자동 복구",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "결함 해소 후 500ms 경과 시 VCU 요청 없이 STANDBY 자동 복귀, ASIL-C",
+      "syrs_description": "시스템은 ERROR 상태에 진입한 후 결함 원인이 완전히 해소되면 상위 제어기(VCU)의 별도 요청 CAN 신호 없이도 500ms 경과 후 자동으로 STANDBY 상태로 복귀해야 한다.",
+      "srs_description": "BMS 상태머신 SW는 ERROR 상태에서 모든 활성 결함 플래그가 클리어된 시점부터 타이머를 카운트하여 500ms 경과 시 VCU 신호 수신 여부와 무관하게 STANDBY 상태로 자동 천이해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 결함 발생으로 인해 ERROR 상태에 진입해 있는 상태",
+        "input_condition": "HILS를 통해 인가 중이던 결함 신호를 정상으로 복구하고 VCU 천이 요청 CAN 신호는 비전송 유지",
+        "expected_result": "결함 해소 시점부터 500ms 경과 후 BMS 상태 신호(f_BmsState)가 STANDBY로 자동 전환되는지 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "BMS 상태머신 SW가 ERROR 상태 유지 중",
+          "input_condition": "결함 플래그를 모두 0으로 클리어한 후 499ms 및 500ms 경과 시점 모니터링",
+          "expected_result": "499ms까지는 ERROR 상태를 유지하고 500ms 도달 즉시 STANDBY 상태로 천이해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "결함 클리어 후 자동 복구 타이머 카운트 중(예: 300ms 경과 시점)",
+          "input_condition": "간헐적 고장 모의를 위해 300ms 시점에 다시 결함 플래그를 강제 주입",
+          "expected_result": "자동 복구 타이머가 즉시 리셋되고 STANDBY 상태로 복귀하지 않고 ERROR 상태를 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-004",
+      "title_ko": "과전압 4.20V 초과 시 치명 판정",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "셀 전압 4.20V 초과 시 즉시 Fatal Error DTC 확정 및 고전압 차단, ASIL-C",
+      "syrs_description": "시스템은 배터리 개별 셀 전압이 4.20V를 초과하는 즉시 치명 결함(Fatal Error)으로 판정하고 고전압 차단 제어 절차를 즉각 개시해야 한다.",
+      "srs_description": "진단 SW 모듈은 AFE로부터 수신된 개별 셀 전압이 4.20V를 초과하는 즉시 지연 없이 Fatal Error DTC를 확정(Confirmed)하고 컨택터 차단 Failsafe 루틴을 즉시 호출해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 RUN 상태이며 모든 셀 전압이 3.70V로 안정화된 상태",
+        "input_condition": "HILS 배터리 시뮬레이터로 특정 셀 1개의 전압을 4.20V 초과(예: 4.25V)로 인가",
+        "expected_result": "4.20V 초과 감지 즉시 치명 DTC가 확정 등록되고 컨택터 차단 신호가 발생하여 고전압이 차단되어야 함"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "셀 전압 진단 모듈 주기 실행 중",
+          "input_condition": "셀 전압 입력값을 4.20V(경계값) 및 4.21V로 인가",
+          "expected_result": "4.20V에서는 경고/정상 유지, 4.21V 수신 즉시 딜레이 없이 치명 결함 DTC가 확정되고 차단 요청 플래그가 설정되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 전압(3.70V) 운전 중",
+          "input_condition": "SW 인터페이스 버퍼에 4.20V를 초과하는 비정상 과전압 데이터(예: 4.35V)를 강제 주입",
+          "expected_result": "필터링 지연 시간 대기 없이 즉시 Fatal Error DTC가 진단 메모리에 기록되고 ASIL-C 차단 시퀀스가 트리거되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-005",
+      "title_ko": "고장 Freeze-frame 대용량 저장",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "건당 128B 크기 Freeze-frame 데이터 최소 1,000건(128KB) 비휘발 메모리 상시 보존, QM",
+      "syrs_description": "시스템은 고장 진단 시 건당 128B 크기의 Freeze-frame 데이터를 최소 1,000건(총 128KB 이상) 비휘발성 메모리에 상시 보존 및 관리할 수 있는 물리적/논리적 저장 공간을 제공해야 한다.",
+      "srs_description": "진단 메모리 관리 SW는 DTC 발생 시 수집되는 128B 크기의 Freeze-frame 레코드를 최소 1,000건(128KB 용량)까지 덮어쓰기 없이 순환 큐 방식으로 비휘발 메모리에 기록 및 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 전원 인가 및 비휘발 메모리 초기화 완료 상태",
+        "input_condition": "HILS 자동화 스크립트로 1,000회의 상이한 진단 고장 이벤트를 순차적으로 발생시킴",
+        "expected_result": "진단 통신(ISO 14229 ReadDTCInformation)으로 확인 시 128B 크기의 Freeze-frame 레코드 1,000건(128KB)이 누락 없이 정상 조회되어야 함"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "비휘발 메모리 드라이버 초기화 및 저장 버퍼 준비 상태",
+          "input_condition": "128B 크기의 Freeze-frame 레코드를 1,000번째까지 순차적으로 기록 요청",
+          "expected_result": "1,000건(총 128KB)의 데이터가 메모리 오버플로우나 유실 없이 정확히 기록 및 검증되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "Freeze-frame 데이터가 1,000건(128KB) 완전히 채워진 상태",
+          "input_condition": "1,001번째 128B Freeze-frame 기록 이벤트를 강제 주입 발생",
+          "expected_result": "메모리 손상(Corruption) 없이 사전에 정의된 버퍼 정책(가장 오래된 레코드 순환 덮어쓰기)에 따라 안전하게 기록되어야 한다."
+        }
+      ]
+    }
+  ]
+}

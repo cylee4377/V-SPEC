@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "title_ko": "충전 제어기 핸드셰이크 및 BMS OK 제어",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "인터록 감지, 충전 제어기 하트비트 수신, 배터리 안전 상태 확인 시 BMS OK 신호 인에이블/디스에이블 제어",
+      "syrs_description": "시스템은 충전 시작 전 충전 제어기와의 핸드셰이크를 수행해야 하며, 인터록 체결 및 충전 제어기 하트비트가 정상이고 배터리 팩이 안전 충전 조건을 만족할 때 BMS OK 하드웨어 신호를 인에이블해야 한다. 충전 진행 중 안전 한계를 벗어나는 결함이 감지되면 시스템은 즉시 BMS OK 신호를 디스에이블하여 충전 중단 경로를 차단해야 한다.",
+      "srs_description": "BMS 소프트웨어는 10ms 주기 태스크에서 인터록 상태, 충전 제어기 CAN 하트비트 수신 여부, 팩 안전 상태(과전압, 과온도, 절연 결함 유무)를 모니터링해야 한다. 모든 조건이 정상이면 f_BmsOkControl 플래그를 SET하여 출력 드라이버를 활성화해야 하며, 하트비트 타임아웃 또는 안전 조건 미충족 시 즉시 f_BmsOkControl을 CLEAR하고 BMS OK 출력을 차단해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 정상 기동 완료, 인터록 개방 상태, BMS OK 신호 비활성화 상태",
+        "input_condition": "인터록 회로를 체결하고 HILS를 통해 충전 제어기 하트비트 메시지를 정상 주기로 인가하며 배터리 팩 상태를 안전 범위로 유지함",
+        "expected_result": "핸드셰이크 정상 완료 후 BMS OK 출력 신호가 하이(High) 레벨로 인에이블되며, 이후 하트비트 공급을 중단했을 때 BMS OK 신호가 로우(Low) 레벨로 즉시 차단되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 초기화 완료, 배터리 전압/온도 정상 상태",
+          "input_condition": "인터록 입력=TRUE 및 충전 제어기 하트비트 정상 수신 플래그 입력",
+          "expected_result": "BMS OK 출력 제어 함수 호출 시 f_BmsOkControl 변수가 1(Active)로 설정되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "충전 정상 진행 중 (f_BmsOkControl = 1)",
+          "input_condition": "충전 제어기 CAN 하트비트 수신 중단 고장 주입 (하트비트 타임아웃 발생)",
+          "expected_result": "하트비트 결함 감지 즉시 f_BmsOkControl 변수가 0(Deactive)으로 변경되고 BMS OK 하드웨어 구동 드라이버 차단 함수가 호출되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-PRODUCT_SCOPE",
+      "title_ko": "트윈 팩 인터페이스 및 배터리 관리 스코프",
+      "asil": "ASIL-B",
+      "verification": "Review",
+      "parameters_summary": "트윈 배터리 팩 인터페이스 제공, 배터리 통계 CAN 공유, 셀 밸런싱 수행, 전력 분배 기능 제외(PVC 전담)",
+      "syrs_description": "DEV1 BMS 시스템은 트윈 배터리 팩 아키텍처에 대한 센싱 및 제어 인터페이스를 제공하여 배터리 건전성 모니터링, 안전 제어, 셀 밸런싱 및 CAN 통계를 제공해야 한다. 단, 고전압 전력 분배(Power Distribution) 제어 기능은 시스템 범위에서 명시적으로 제외되며 외장 PVC(Powertrain Voltage Controller)와 연동해야 한다.",
+      "srs_description": "BMS 소프트웨어는 트윈 팩 각각에 대해 셀 전압/온도 모니터링, 충방전 상태 판정, 패시브 셀 밸런싱 제어 태스크 및 CAN 주기적 상태 송신 태스크를 실행해야 한다. SW 아키텍처 내에 전력 분배 스위칭 시퀀스 제어 로직을 포함하지 않고, PVC 연동을 위한 배터리 상태 인터페이스 변수만을 갱신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 벤치에 트윈 팩 시뮬레이션 인터페이스 연결 및 PVC 에뮬레이터 통신 연결",
+        "input_condition": "트윈 팩의 각 셀 전압 불균형 상태(3.8V 및 3.9V 혼재) 및 정상 온도 조건 인가",
+        "expected_result": "트윈 팩 상태 데이터가 CAN 네트워크로 정상 주기 송신되고 목표 셀에 대해 셀 밸런싱 회로가 동작해야 하며, 전력 분배 관련 제어 명령은 BMS에서 송출되지 않아야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "소프트웨어 초기화 완료 및 트윈 팩 통신 인터페이스 대기",
+          "input_condition": "두 팩에 대한 가상 센서 데이터 입력 (Pack 1 전압: 380V, Pack 2 전압: 380V)",
+          "expected_result": "SW 통계 버퍼에 팩별 데이터가 분리 저장되고 CAN 송신 버퍼에 정상 업데이트되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 정상 구동 상태",
+          "input_condition": "PVC 통신 링크 단절 및 트윈 팩 1개 통신 두절 고장 주입",
+          "expected_result": "해당 팩의 통신 결함 DTC를 기록하고 가용 통계 데이터 플래그를 무효(Invalid)로 처리하여 안전 상태를 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "title_ko": "BQ76952 레지스터 읽기 CAN 요청 처리",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "확장 CAN ID: 0x800, Data Length: 1, Byte 0: BQ76952 읽기 레지스터 주소",
+      "syrs_description": "시스템은 외부 진단/엔지니어링 툴로부터 확장 CAN ID 0x800, DLC 1 형식의 BQ76952 레지스터 읽기 요청 메시지를 수신하여 타깃 아날로그 프론트엔드(AFE) 레지스터 주소를 식별하고 읽기 처리를 개시해야 한다.",
+      "srs_description": "BMS CAN 수신 인터럽트 및 1ms 처리 태스크는 수신된 CAN 프레임의 확장 ID가 0x800이고 DLC가 1인 경우 이를 유효한 BQ76952 레지스터 읽기 요청으로 판별해야 한다. 수신 데이터의 Byte 0를 BQ76952 대상 레지스터 주소 변수(u8_TargetRegAddr)에 저장하고 AFE SPI/I2C 통신 드라이버의 읽기 요청 큐에 전달해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 및 BQ76952 통신 대기 상태, CAN 통신 라인 정상 연결",
+        "input_condition": "CAN 버스를 통해 Extended ID 0x800, DLC 1, Data[0] = 0x14 (레지스터 주소) 메시지 1회 전송",
+        "expected_result": "BMS가 0x800 메시지를 수신하고 BQ76952 통신 라인을 통해 레지스터 주소 0x14에 대한 읽기 트랜잭션이 시작되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 수신 드라이버 초기화 완료",
+          "input_condition": "Extended CAN ID = 0x800, DLC = 1, Data[0] = 0x00 수신 프레임 인가",
+          "expected_result": "BQ76952 요청 파서가 정상 반환(SUCCESS)을 출력하고 타깃 레지스터 주소 0x00이 파싱되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 수신 드라이버 초기화 완료",
+          "input_condition": "Extended CAN ID = 0x800 메시지의 DLC를 2로 변조(DLC=2, Data[0]=0x10, Data[1]=0x20)하여 인가",
+          "expected_result": "DLC 오류로 판별하여 요청을 무시하고 BQ76952 읽기 드라이버 큐에 명령을 등록하지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-READ_RESPONSE_MESSAGE_FORMAT",
+      "title_ko": "BQ76952 레지스터 읽기 응답 CAN 송신",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "확장 CAN ID: 0x801, Data Length: 1, Byte 0: BQ76952 판독 데이터 바이트",
+      "syrs_description": "시스템은 BQ76952 레지스터 읽기 요청 처리가 완료되면, 획득한 1바이트 데이터를 확장 CAN ID 0x801, DLC 1 형식의 응답 메시지로 CAN 네트워크에 송출해야 한다.",
+      "srs_description": "BMS 소프트웨어는 BQ76952로부터 레지스터 데이터 수신이 완료되면 응답 콜백 함수를 호출하여 확장 CAN ID 0x801, DLC 1, Byte 0에 판독된 데이터를 탑재한 CAN 메시지를 구성하고 CAN 송신 메일박스에 인큐(Enqueue)하여 즉시 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS와 HILS CAN 모니터링 툴 연결 완료, BQ76952 에뮬레이터 응답 준비 완료",
+        "input_condition": "HILS에서 ID 0x800 (DLC=1, Data[0]=0x22) 읽기 요청 전송 후 BQ76952 응답으로 0xAA 반환",
+        "expected_result": "BMS는 CAN 버스로 Extended CAN ID 0x801, DLC 1, Data[0] = 0xAA 메시지를 송신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 송신 큐 대기 상태",
+          "input_condition": "BQ76952 읽기 완료 콜백 함수에 읽은 값 0x55 전달",
+          "expected_result": "CAN Tx 버퍼에 ID=0x801(Extended), DLC=1, Data[0]=0x55 프레임이 생성되고 전송 함수가 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 통신 송신 대기 상태",
+          "input_condition": "BQ76952 하드웨어 통신 타임아웃/응답 실패 고장 주입 발생",
+          "expected_result": "오류 플래그를 설정하고 유효하지 않은 0x801 메시지를 송출하지 않으며 통신 에러 카운터를 증가시켜야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-REPORTING_OF_HEALTH_OF_BATTERY_PACK",
+      "title_ko": "충전 중 배터리 팩 건전성 진단 정보 보고",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "충전 중 진단 사양 기반 배터리 팩 건전성 데이터 지속 출력 (진단 규격 준수)",
+      "syrs_description": "시스템은 충전 시퀀스 진행 중 배터리 팩의 상태 및 건전성(Health) 진단 정보를 진단 사양에 명시된 주기와 포맷에 맞춰 CAN 네트워크로 연속 송출해야 한다.",
+      "srs_description": "진단 모듈(DCM/DEM)은 충전 상태(f_BmsState == CHARGING) 동안 주기적 진단 태스크를 통해 배터리 팩 SOH(State of Health), 고장 DTC 유무, 모니터링 건전성 지표를 주기적으로 업데이트하고 진단 CAN 메시지로 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 충전 모드 진입 완료 및 CAN 로깅 툴 동작",
+        "input_condition": "충전 전류 인가 상태에서 10분간 연속 충전 프로파일 모의 인가",
+        "expected_result": "충전 전 기간 동안 진단 규격에 정의된 배터리 팩 건전성 CAN 메시지가 규정된 주기에 누락 없이 지속적으로 송출되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "BMS 상태 머신 충전(Charging) 상태 진입",
+          "input_condition": "배터리 SOH = 95%, 활성 결함 없음 조건 입력",
+          "expected_result": "진단 보고 버퍼에 SOH 95% 및 정상 건전성 상태 코드가 기록되고 송신 스케줄러가 트리거되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "충전 모드에서 건전성 정보 주기적 송신 중",
+          "input_condition": "충전 중 셀 과전압 경고 진단 이벤트(DTC) 고장 강제 발생 주입",
+          "expected_result": "건전성 진단 메시지 내 결함 경고 비트가 즉시 반영되어 전송되고 해당 DTC가 불휘발성 메모리에 기록되어야 한다."
+        }
+      ]
+    }
+  ]
+}

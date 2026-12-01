@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-COMMUNICATION_INTERFACES",
+      "title_ko": "BMS 통신 인터페이스 요구사항",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "CANopen 프로토콜, I2C 통신 인터페이스, STM32 MCU, BQ76952 AFE",
+      "syrs_description": "시스템은 STM32 마이크로컨트롤러와 BQ76952 모니터링 칩 간 I2C 통신 인터페이스를 구성하고, 상위 DEV1 차량 시스템 네트워크와의 연동을 위해 CANopen 프로토콜 기반의 CAN 통신 인터페이스를 제공해야 한다.",
+      "srs_description": "BMS 소프트웨어는 HAL/BSW 계층에서 I2C 드라이버를 통해 BQ76952 레지스터 데이터를 주기적으로 수집해야 하며, CANopen 통신 스택을 통해 수집된 배터리 데이터 및 진단 정보를 차량 네트워크에 정의된 통신 규격에 맞춰 송수신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "STM32 MCU와 BQ76952 칩이 I2C 버스로 연결되고 CANopen 네트워크가 활성화된 상태",
+        "input_condition": "BQ76952로부터 I2C를 통해 셀 전압 및 온도 데이터를 송신하고 차량 CANopen 네트워크 상의 데이터 요청 프레임 인가",
+        "expected_result": "I2C 데이터가 정상 파싱되어 CANopen 표준 오브젝트 딕셔너리에 매핑되고 네트워크로 정상 브로드캐스트되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "I2C 드라이버 및 CANopen 스택 초기화 완료 상태",
+          "input_condition": "I2C 수신 버퍼에 BQ76952 정상 프레임 수신 및 주기적 CANopen 송신 태스크 구동",
+          "expected_result": "수신된 I2C 데이터가 내부 파라미터로 변환되어 지정된 CANopen 통신 버퍼에 정상 업데이트되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "I2C 및 CANopen 통신 정상 운용 중",
+          "input_condition": "BQ76952 I2C 통신 라인 NACK 발생 및 타임아웃 주입",
+          "expected_result": "I2C 통신 타임아웃 오류 플래그가 설정되고 CANopen 에러 레지스터(Error Register)에 통신 고장 코드가 반영되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-CONSTRAINTS",
+      "title_ko": "시스템 개발 제약조건",
+      "asil": "ASIL-B",
+      "verification": "Review",
+      "parameters_summary": "C/C++, STM32F334R8, BQ76952, CANopen, EVT-core",
+      "syrs_description": "시스템 하드웨어는 STM32F334R8 MCU 및 BQ76952 배터리 모니터링 칩으로 구성되어야 하며, 차량 네트워크 통신은 CANopen 인터페이스 표준을 만족해야 한다.",
+      "srs_description": "BMS 제어기 펌웨어는 MISRA-C:2012 규칙을 준수하는 C/C++ 언어로 작성되어야 하고, 저수준 MCU 인터페이스를 위해 EVT-core 라이브러리를 적용하여 STM32F334R8 타깃 환경에 맞게 빌드 및 실행되어야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "STM32F334R8 및 BQ76952 기반 타깃 BMS 하드웨어 구동 준비",
+        "input_condition": "EVT-core 라이브러리 및 CANopen 스택이 탑재된 펌웨어 바이너리를 타깃 보드에 다운로드 및 전원 인가",
+        "expected_result": "STM32F334R8 MCU가 정상 부팅되고 BQ76952와 I2C 연동 및 CANopen 통신이 초기화되어 규정된 주기로 동작해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "STM32F334R8 툴체인 및 EVT-core 컴파일러 환경 구축",
+          "input_condition": "C/C++ 정적 분석 도구(MISRA-C:2012 룰셋) 및 빌드 실행",
+          "expected_result": "치명적 MISRA 위반 사항이 0건이어야 하며 타깃 MCU 플래시/RAM 용량 내에서 정상 바이너리가 빌드되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "EVT-core 초기화 함수 실행 단계",
+          "input_condition": "BQ76952 초기화 응답 실패(하드웨어 미응답 상태 모사)",
+          "expected_result": "EVT-core 초기화 실패 오류 코드를 반환하고 무한 루프에 빠지지 않고 안전 Safe State 루틴으로 분기해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL",
+      "title_ko": "BMS OK 안전 신호 제어",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "BQ76952 I2C 통신 고장, 셀 과전압/저전압, 팩/PCB 과온도, 특정 CAN 리셋 시퀀스",
+      "syrs_description": "시스템은 BQ76952 I2C 통신 고장, 알람 신호 수신, 셀 과전압/저전압, 팩 및 PCB 과온도 감지 시 즉시 Error 상태로 진입하여 BMS OK 안전 신호를 비활성(LOW)으로 전환해야 하며, 특정 CAN 리셋 시퀀스 수신 시에만 Error 상태를 해제해야 한다.",
+      "srs_description": "BMS 소프트웨어는 10ms 주기 진단 태스크에서 BQ76952 통신 상태, 알람 플래그, 전압/온도 한계값을 검증해야 하며, 이상 감지 시 BMS OK 출력 GPIO를 LOW로 디어서트하고 Failsafe Error 상태로 고정해야 하며 지정된 특정 CAN 메시지 시퀀스가 수신되기 전까지 해제되지 않아야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 동작(BMS OK 출력 HIGH 상태)",
+        "input_condition": "BQ76952 I2C 통신 중단 또는 PCB 온도 센서 과온도 임계 초과 신호 인가",
+        "expected_result": "BMS OK 하드웨어 신호 출력이 LOW로 차단되고 CANopen 에러 상태로 천이되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "BMS가 Failsafe Error 상태에 진입하여 BMS OK 출력이 비활성화된 상태",
+          "input_condition": "정의된 특정 CAN 리셋 메시지 시퀀스를 올바른 순서와 타이밍으로 입력",
+          "expected_result": "Error 상태가 클리어되고 모든 안전 조건 만족 확인 후 BMS OK 신호 출력이 HIGH로 복귀해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "BMS 정상 동작 중",
+          "input_condition": "BQ76952 알람 인터럽트 라인 Active 신호 강제 주입",
+          "expected_result": "즉시 에러 상태머신이 구동되어 BMS OK 출력이 LOW로 변경되고 단일 CAN 리셋 메시지로는 복구되지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-DESIGN_AND_IMPLEMENTATION_CONSTRAINTS",
+      "title_ko": "설계 및 구현 제약조건",
+      "asil": "QM",
+      "verification": "Review",
+      "parameters_summary": "STM32F334R8, BQ76952, EVT-core, CANopen 표준",
+      "syrs_description": "시스템은 STM32F334R8 마이크로컨트롤러와 BQ76952 배터리 감시 칩셋의 하드웨어 리소스 제약(메모리, 타이머, I2C/CAN 버스 대역폭)을 만족하도록 구성되어야 한다.",
+      "srs_description": "소프트웨어 아키텍처는 EVT-core 라이브러리를 기반으로 저수준 하드웨어 인터페이스를 구현해야 하며, 추가 기능 요구사항은 EVT-core 구조에 통합 확장하고 CANopen 표준 통신 프로토콜 스택과 완벽히 호환되도록 모듈화하여 설계해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "STM32F334R8 제어기 보드에 BQ76952 칩 및 CANopen 네트워크 연결 완료",
+        "input_condition": "전체 시스템 태스크 최대 부하 조건 인가(모든 CAN 통신 및 BQ I2C 주기 샘플링 수행)",
+        "expected_result": "타깃 보드에서 MCU 리셋이나 메모리 오버플로우 없이 CANopen 주기 송수신 규격이 유지되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "EVT-core 기반 저수준 하드웨어 추상화 계층 드라이버 빌드 환경",
+          "input_condition": "STM32F334R8 레지스터 제어 API 호출 및 CANopen 표준 통신 오브젝트 매핑 실행",
+          "expected_result": "EVT-core 드라이버가 STM32F334R8 페리페럴을 정상 제어하고 오류 없이 초기화 완료되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "EVT-core 및 CANopen 스택 런타임 실행 중",
+          "input_condition": "STM32F334R8 RAM 사용량 초과 모사(스택/힙 한계값 경계 입력)",
+          "expected_result": "메모리 오버플로우 방지 보호 루틴 또는 어설션(Assertion)이 동작하여 안전 정지 상태로 전환되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-DETECTION_OF_BATTERY_CONNECTOR",
+      "title_ko": "배터리 커넥터 인터록 감지",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "배터리 팩 인터록(Interlock) 회로, 고전압 접점(Contact points)",
+      "syrs_description": "시스템은 배터리 팩 인터록 회로를 통해 커넥터 체결 상태를 지속적으로 모니터링해야 하며, 유효한 커넥터 체결이 확인된 경우에만 배터리 고전압 접점을 전기적으로 연결하고 커넥터 분리 시 즉시 접점을 분리해야 한다.",
+      "srs_description": "BMS 소프트웨어는 1ms 주기로 인터록 입력 핀 상태를 샘플링해야 하며, 인터록 개방(Open) 감지 시 배터리 접점 제어 출력을 즉시 차단(LOW)하여 고전압 통전을 불허해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "배터리 팩 커넥터 미체결 상태 및 접점 차단 상태",
+        "input_condition": "1. 유효한 커넥터 체결 신호 입력 후 접점 연결 요청 인가\n2. 통전 운용 중 커넥터 인터록 핀 강제 단선",
+        "expected_result": "커넥터 체결 확인 시에만 접점이 연결되고, 인터록 단선 감지 즉시 접점 제어 신호가 차단되어 고전압 출력이 분리되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "인터록 감지 소프트웨어 모듈 구동 중",
+          "input_condition": "인터록 입력 GPIO 상태를 '체결(Closed)'로 설정",
+          "expected_result": "인터록 유효 플래그가 Set되고 배터리 고전압 접점 활성화 승인 상태로 천이해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "고전압 접점이 연결되어 통전 중인 상태",
+          "input_condition": "인터록 입력 GPIO를 '미체결/개방(Open)' 신호로 강제 전환",
+          "expected_result": "인터록 개방 고장 감지 플래그가 설정되고 배터리 접점 릴레이 구동 신호가 즉시 비활성화되어야 한다."
+        }
+      ]
+    }
+  ]
+}

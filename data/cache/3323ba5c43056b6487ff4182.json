@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OEM-CRS-001",
+      "title_ko": "과전류 감지 시 컨택터 긴급 차단",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "과전류 500A 초과 시 5ms 이내 즉시 차단, ASIL-C",
+      "syrs_description": "배터리 시스템은 팩 전류가 500A를 초과하는 과전류 상태를 감지한 경우, 퓨즈 용단 여부와 무관하게 5ms 이내에 모든 메인 컨택터를 즉시 강제 개방하여 배터리 팩을 고전압 경로로부터 격리해야 한다.",
+      "srs_description": "SW는 전류 센서 입력값 또는 하드웨어 인터럽트를 통해 팩 전류 500A 초과 감지 시, 별도의 딜레이 없이 5ms 이내에 컨택터 구동 드라이버 출력을 즉시 Low로 전환하고 시스템 상태를 ERROR로 천이해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "메인 컨택터가 CLOSED 상태이고 배터리 전류 100A 통전 중인 정상 운전 상태",
+        "input_condition": "HILS 전류 모의 장치를 통해 팩 전류 550A(500A 초과)를 강제 인가",
+        "expected_result": "전류 인가 시점부터 5ms 이내에 모든 메인 컨택터 구동 신호가 개방(OPEN)되고 고전압이 차단되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 컨택터 제어 모듈 RUN 상태",
+          "input_condition": "전류 입력값을 경계값인 500A로 인가",
+          "expected_result": "과전류 긴급 차단 루틴이 트리거되지 않고 컨택터 CLOSED 상태를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 컨택터 제어 모듈 RUN 상태",
+          "input_condition": "전류 센서 변수 입력값에 520A(500A 초과) 과전류 결함 주입",
+          "expected_result": "5ms 이내에 컨택터 제어 플래그가 개방(OPEN)으로 전환되고 Failsafe 모드로 진입해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-011",
+      "title_ko": "셀 과전압 사전 경고 및 출력 제한",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "셀 전압 4.25V 초과, 컨택터 차단 없음, ASIL-B",
+      "syrs_description": "시스템은 임의의 단일 셀 전압이 4.25V를 초과하는 것을 감지한 경우, 메인 컨택터를 차단하지 않고 운전자 클러스터에 셀 과전압 사전 경고(Warning)를 표시하며 상위 차량 제어기에 파워 출력 제한을 요청해야 한다.",
+      "srs_description": "SW는 AFE로부터 수신한 개별 셀 전압 중 최대 셀 전압이 4.25V를 초과할 경우, 50ms 디바운스 후 경고 플래그를 활성화하고 컨택터 개방 없이 CAN 통신을 통해 클러스터 경고등 및 출력 제한 요청 메시지를 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "차량 RUN 모드, 전 셀 전압 3.80V 유지 상태",
+        "input_condition": "HILS 배터리 셀 시뮬레이터로 1개 셀 전압을 4.26V(4.25V 초과)로 인가",
+        "expected_result": "메인 컨택터 CLOSED 상태를 유지하며 CAN 모니터링 상 출력 제한 요청 및 클러스터 경고 신호가 활성화되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "전압 진단 태스크 주기 실행 중",
+          "input_condition": "셀 전압 입력을 4.25V 경계값으로 입력",
+          "expected_result": "사전 경고 플래그가 발생하지 않고 정상 운전 출력을 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "전압 진단 태스크 주기 실행 중",
+          "input_condition": "셀 전압 측정 입력 버퍼에 4.27V(4.25V 초과) 고장 주입 유지",
+          "expected_result": "디바운스 완료 후 과전압 사전 경고 플래그가 Set되고 컨택터 차단 명령은 비활성화 상태를 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-012",
+      "title_ko": "셀 과전압 치명 결함 보호 차단",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "셀 전압 4.30V 초과 시 100ms 이내 컨택터 개방 차단, ASIL-C",
+      "syrs_description": "시스템은 임의의 단일 셀 전압이 4.30V를 초과할 경우, 100ms 이내에 이를 치명 결함(Fatal Error)으로 판정하고 모든 메인 컨택터를 즉시 개방하여 고전압 공급을 차단해야 한다.",
+      "srs_description": "SW는 주기적 전압 모니터링을 통해 4.30V 초과 셀 전압이 감지되면 100ms 이내에 치명 결함(Fatal Error)을 확정하고 시스템 상태를 ERROR 상태로 천이시켜 모든 메인 컨택터 개방 명령을 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "충전 또는 방전 중 컨택터 CLOSED 정상 동작 상태",
+        "input_condition": "셀 시뮬레이터를 통해 Cell #1 전압을 4.35V(4.30V 초과)로 급격히 변경",
+        "expected_result": "결함 입력 후 100ms 이내에 메인 컨택터가 개방(OPEN)되고 충·방전 전류가 0A로 차단되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "진단 모듈 정상 대기 상태",
+          "input_condition": "셀 전압 입력값을 4.30V로 연속 입력",
+          "expected_result": "치명 결함(Fatal Error) 판정이 수행되지 않고 컨택터 정상 구동 상태를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "진단 모듈 정상 대기 상태",
+          "input_condition": "셀 전압 입력값을 4.32V(4.30V 초과)로 강제 설정하여 100ms 동안 유지",
+          "expected_result": "100ms 경과 시점에 Fatal Error 플래그가 확정되고 메인 컨택터 차단 출력이 즉시 실행되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-013",
+      "title_ko": "급속 충전 열폭주 조기 경고 감지",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "온도 55℃ 초과 또는 상승률 5℃/min 이상, 10ms 이내 CAN 송신, ASIL-C",
+      "syrs_description": "배터리 시스템은 급속 충전 중 배터리 팩 온도가 55℃를 초과하거나 분당 온도 상승률이 5℃/min 이상으로 감지되는 경우, 10ms 이내에 열폭주 사전 경고 CAN 메시지를 외부 충전기 및 차량에 송신해야 한다.",
+      "srs_description": "SW는 급속 충전 상태에서 팩 온도가 55℃를 초과하거나 계산된 온도 기울기가 5℃/min 이상일 경우, 10ms 이내에 열폭주 사전 경고 플래그를 세팅하고 CAN 통신 드라이버를 통해 조기 경고 프레임을 즉시 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 기반 급속 충전 시뮬레이션 모드 활성화 상태",
+        "input_condition": "팩 모의 온도를 56℃(55℃ 초과)로 인가하거나 온도 센서 상승률을 분당 6℃(5℃/min 초과)로 모의",
+        "expected_result": "조건 발생 시점부터 10ms 이내에 CAN 버스에 열폭주 사전 경고 ID 메시지가 송신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "급속 충전 알고리즘 활성화 상태",
+          "input_condition": "팩 온도를 54.9℃, 분당 온도 상승률을 4.9℃/min으로 인가",
+          "expected_result": "열폭주 조기 경고 플래그가 미발생 상태(0)를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "급속 충전 알고리즘 활성화 상태",
+          "input_condition": "팩 온도 연산 버퍼에 5℃/min 이상의 급격한 온도 변화율 및 56℃ 고온 데이터 주입",
+          "expected_result": "10ms 이내에 열폭주 조기 경고 플래그가 1로 활성화되고 해당 CAN 송출 버퍼가 업데이트되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-016",
+      "title_ko": "배터리 고온 시 냉각 펌프 가동 요청",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "팩 온도 45℃ 초과, 냉각 펌프 80% 이상 가동 요청, 100ms 주기 송신, ASIL-B",
+      "syrs_description": "시스템은 배터리 팩 온도가 45℃를 초과하는 경우, 열관리 제어기에 냉각 펌프 80% 이상 가동을 요청하는 CAN 제어 신호를 100ms 주기로 송신해야 한다.",
+      "srs_description": "SW는 팩 온도가 45℃를 초과함을 감지하면 열관리 제어 플래그를 설정하고, 100ms 주기 CAN 송신 태스크를 통해 냉각 펌프 요구 듀티 신호를 80% 이상의 값으로 갱신하여 주기 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 통신 및 모니터링 운전 모드",
+        "input_condition": "팩 모의 온도 센서 입력값을 46℃(45℃ 초과)로 인가",
+        "expected_result": "열관리 제어기 수신 CAN 메시지 내 냉각 펌프 요구 파라미터가 80% 이상으로 설정되어 100ms 주기로 연속 전송되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "100ms CAN 송신 스케줄러 실행 중",
+          "input_condition": "배터리 팩 온도 입력값을 45℃ 경계값으로 인가",
+          "expected_result": "냉각 펌프 80% 가동 요청이 트리거되지 않고 이전 정상 펌프 제어값으로 100ms 주기로 송신되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "100ms CAN 송신 스케줄러 실행 중",
+          "input_condition": "온도 센서 데이터 인터페이스에 48℃(45℃ 초과) 고온 데이터 주입",
+          "expected_result": "100ms 주기로 송출되는 CAN 프레임의 냉각 펌프 요구 필드가 80% 이상 값으로 즉시 반영되어야 한다."
+        }
+      ]
+    }
+  ]
+}

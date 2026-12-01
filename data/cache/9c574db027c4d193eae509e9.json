@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-SAFETY",
+      "title_ko": "배터리 팩 안전 상태 종합 진단 및 제어",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "BQ76952 진단, 셀 전압/온도 이상 감지, 커넥터(HVIL) 체결 감지, 안전 상태 비활성화(LOW)",
+      "syrs_description": "BMS는 셀 전압, 셀 온도, BQ76952 AFE 통신 상태 및 배터리 커넥터 체결 상태를 지속적으로 모니터링하고, 이상 감지 시 고전압 허용 안전 신호를 즉시 차단(LOW 출력)하여 배터리 시스템의 안전을 확보해야 한다.",
+      "srs_description": "BMS SW는 10ms 주기 안전 진단 태스크에서 BQ76952의 오류 플래그, 셀 전압/온도 임계치 이탈 여부 및 커넥터 체결 상태(HVIL)를 판정해야 하며, 이상 감지 시 f_BmsState를 고장 상태로 전환하고 고전압 출력 인에이블 신호를 LOW로 비활성화해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 정상 기동되어 고전압 인에이블 신호가 HIGH인 상태",
+        "input_condition": "HILS를 통해 배터리 커넥터 단선(HVIL Open) 신호 및 BQ76952 오류 플래그 주입",
+        "expected_result": "BMS가 10ms 이내에 오류를 검출하고 고전압 인에이블 신호를 LOW로 전환하며 상위 제어기에 고장 경고 CAN 메시지를 송신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "BQ76952 정상 통신, 셀 전압 및 온도 정상, 커넥터 체결 상태(HIGH)",
+          "input_condition": "안전 상태 판정 함수 Safety_CheckPackHealth() 주기적 호출",
+          "expected_result": "함수 반환값이 TRUE(안전)를 유지하고 고전압 허용 플래그가 HIGH로 유지되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 모니터링 실행 중",
+          "input_condition": "BQ76952 하드웨어 에러 상태 레지스터에 Fault 비트 세트 주입",
+          "expected_result": "SW 진단 모듈이 즉시 Fault를 감지하고 고전압 차단 명령을 발행하며 f_BmsState를 FAULT_STATE로 전이해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-SOFTWARE_INTERFACES",
+      "title_ko": "BQ76952 AFE 인터페이스 및 CAN 브리지",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CANopen 및 UART 인터페이스, BQ76952 레지스터 매핑 및 브리지 제어",
+      "syrs_description": "BMS는 외부 제어기 또는 진단 장치가 CANopen 및 개발용 UART 인터페이스를 통해 BQ76952 칩의 내부 레지스터에 접근하여 모니터링 및 파라미터 설정을 수행할 수 있도록 브리지 통신 기능을 제공해야 한다.",
+      "srs_description": "BMS SW는 CANopen SDO 또는 UART로 수신된 제어 명령 프레임을 파싱하여 BQ76952 통신 서브 커맨드로 변환·실행하고, BQ76952 응답 데이터를 패킷화하여 요청 인터페이스로 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 및 CAN/UART 인터페이스 분석 장비 연결 및 정상 통신 상태",
+        "input_condition": "외부 도구에서 CANopen을 통해 BQ76952 설정 레지스터 쓰기 및 읽기 SDO 명령 송신",
+        "expected_result": "BMS가 100ms 이내에 BQ76952 레지스터 값을 성공적으로 갱신하고 정확한 응답 프레임을 회신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "통신 드라이버 및 BQ76952 인터페이스 핸들러 초기화 완료",
+          "input_condition": "유효한 BQ76952 레지스터 주소 및 설정 데이터 패킷 입력",
+          "expected_result": "브리지 함수가 정상 성공 코드를 반환하고 타깃 레지스터 데이터가 정확히 갱신되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CANopen SDO 요청 수신 대기 상태",
+          "input_condition": "범위를 벗어난 잘못된 BQ76952 레지스터 주소 접근 요청 주입",
+          "expected_result": "SW가 유효하지 않은 주소를 식별하여 SDO Abort 오류 코드를 송신하고 통신 버스 상태를 정상 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-TRANSMISSION_OF_BATTERY_PACK_VOLTAGE",
+      "title_ko": "배터리 팩 및 셀 전압 계측 및 CAN 전송",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "BQ76952 전압 폴링, 팩 전압 및 개별 셀 전압 CANopen 송신",
+      "syrs_description": "BMS는 BQ76952 AFE로부터 전체 배터리 팩 전압과 개별 셀 전압을 주기적으로 수집하여 CANopen 통신망을 통해 외부로 전송해야 한다.",
+      "srs_description": "BMS SW는 주기 태스크에서 BQ76952를 폴링하여 전체 팩 전압 및 각 셀 전압 버퍼를 갱신하고, CANopen PDO 전송 스케줄러를 통해 규정된 통신 오브젝트 식별자(COB-ID)로 브로드캐스트 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 전원 공급 및 CANopen 수신 노드 활성화 상태",
+        "input_condition": "HILS를 통해 개별 셀 전압(3.0V~4.2V) 및 총 팩 전압 신호 인가",
+        "expected_result": "BMS가 계측된 개별 셀 전압과 총 팩 전압을 오차 범위 내에서 주기적인 CANopen PDO 프레임으로 전송해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "AFE 드라이버 버퍼에 정상 셀 전압(3700mV) 데이터 갱신 완료",
+          "input_condition": "전압 전송 태스크 CANopen_TxVoltage() 실행",
+          "expected_result": "전압 데이터가 규정된 해상도로 인코딩되어 CANopen 송신 메시지 버퍼에 정상 기록되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "전압 주기 폴링 루프 실행 중",
+          "input_condition": "BQ76952 통신 인터페이스 타임아웃 주입으로 전압 수신 실패 유발",
+          "expected_result": "SW가 전압 데이터 무효 플래그(Invalid Flag)를 세트하고 통신 고장 코드를 CAN 버스로 전송해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-TRANSMISSION_OF_THERMAL_STATE_OF_THE_BAT",
+      "title_ko": "배터리 팩 온도 모니터링 및 주기 전송",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "배터리 팩 내부 온도 감시, CANopen 고정 주기 전송",
+      "syrs_description": "BMS는 배터리 팩 내부 서미스터 센서로부터 온도를 연속적으로 모니터링하고, 이를 고정된 전송 주기에 맞춰 CANopen 네트워크로 보고해야 한다.",
+      "srs_description": "BMS SW는 주기 태스크에서 팩 내부 온도 센서 채널을 수집하여 최대/최소/평균 온도를 산출하고, 설정된 고정 주기마다 CANopen TPDO 메시지를 구성하여 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 배터리 시뮬레이터 온도 센서 모델 활성화",
+        "input_condition": "HILS 온도 센서 채널 입력을 25°C에서 60°C로 점진적 변경",
+        "expected_result": "BMS가 고정 주기로 CANopen 버스에 실시간 온도 데이터를 송신하며 센서 변화값을 오차 없이 전송해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "온도 환산 룩업테이블 및 필터 모듈 초기화 완료",
+          "input_condition": "온도 센서 ADC 원시 데이터(25°C 상응 전압값) 입력",
+          "expected_result": "온도 변환 함수가 25°C를 정확히 산출하고 CANopen TPDO 페이로드에 적재해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "온도 감시 루틴 정상 동작 중",
+          "input_condition": "센서 단선(Open) 상태 모사를 위해 ADC 입력값을 0V로 인가",
+          "expected_result": "SW가 센서 오픈 단선 고장을 검출하고 고장 진단 플래그를 세트하며 CANopen 비상(EMCY) 메시지를 출력해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-USER_INTERFACES",
+      "title_ko": "CANopen 기반 외부 사용자/진단 인터페이스",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CANopen 프로토콜 표준 오브젝트 딕셔너리(OD) 및 범용 도구 인터페이스 호환",
+      "syrs_description": "BMS는 전용 모니터링 툴 없이도 표준 CANopen 통신 도구를 통해 내부 데이터 모니터링 및 상태 조회가 가능하도록 CANopen 표준 인터페이스 규격을 충족해야 한다.",
+      "srs_description": "BMS SW는 CANopen 프로토콜 표준 오브젝트 딕셔너리(OD) 핸들러를 구현하여 외부 툴의 SDO 업로드/다운로드 요청에 대해 표준 응답 규격을 준수하여 응답해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "표준 CANopen 마스터 분석 도구가 BMS 통신 포트에 연결된 상태",
+        "input_condition": "외부 도구에서 표준 CANopen NMT 시작 명령 및 SDO 파라미터 조회 프레임 전송",
+        "expected_result": "BMS가 NMT Operational 상태로 전환되고 요청된 오브젝트 데이터를 표준 프로토콜에 따라 정상 회신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CANopen 프로토콜 스택 Operational 상태",
+          "input_condition": "디바이스 식별 정보(Device Type Index: 0x1000) SDO 읽기 요청",
+          "expected_result": "BMS가 지정된 오브젝트 딕셔너리 값을 SDO Upload Response 프레임으로 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 통신 인터페이스 활성화 상태",
+          "input_condition": "정의되지 않은 잘못된 인덱스 번호(0xFFFF)에 대한 SDO 접근 요청 주입",
+          "expected_result": "SW가 미지원 오브젝트 에러 코드(SDO Abort Code)를 정상 반환하고 스택 예외 없이 통신을 유지해야 한다."
+        }
+      ]
+    }
+  ]
+}

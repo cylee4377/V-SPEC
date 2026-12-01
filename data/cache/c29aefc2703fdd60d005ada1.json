@@ -1,0 +1,120 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "VCU-001",
+      "title_ko": "구동 모터 최대 토크 및 디레이팅 제어",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "정상 주행 모드 최대 토크 250 Nm 이하, 인버터 온도 105°C 초과 시 토크 120 Nm 이하 디레이팅",
+      "syrs_description": "시스템은 정상 주행 모드에서 구동 모터 최대 토크 지령을 250 Nm 이하로 제한해야 하며, 인버터 온도가 105°C를 초과하는 경우 즉시 최대 토크 지령을 120 Nm 이하로 디레이팅해야 한다.",
+      "srs_description": "SW는 주기적(10ms)으로 인버터 온도 센서 수신값을 감시하여, 정상 상태에서는 모터 요구 토크를 250 Nm 이하로 클램핑하고 인버터 온도가 105°C 초과 판정 시 즉시 토크 지령 한계값을 120 Nm 이하로 변경 적용해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "VCU 시스템 정상 기동 및 정상 주행 모드 진입 완료 상태",
+        "input_condition": "가속 페달 100% 입력 상태에서 인버터 온도 센서 시뮬레이션 값을 100°C에서 106°C(105°C 초과)로 변경 주입",
+        "expected_result": "인버터 온도가 105°C 이하일 때 토크 지령은 250 Nm 이하를 유지하고, 105°C 초과 즉시 토크 지령이 120 Nm 이하로 디레이팅되어 출력됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 제어 루프 정상 실행 중, 정상 주행 모드 설정",
+          "input_condition": "요구 토크 300 Nm 입력, 인버터 온도 측정값 105°C 입력",
+          "expected_result": "모터 토크 지령 출력값이 250 Nm로 제한되어 출력되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 제어 루프 정상 실행 중, 요구 토크 200 Nm 유지",
+          "input_condition": "인버터 온도 신호를 106°C(105°C 초과 과열 상태)로 주입",
+          "expected_result": "소프트웨어 디레이팅 로직이 즉각 활성화되어 모터 토크 지령이 120 Nm 이하로 강제 제한되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "VCU-002",
+      "title_ko": "파워트레인 CAN 송신 주기 제어",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "파워트레인 CAN-FD(2,000 kbps), 메시지 ID 0x120, 송신 주기 10 ms",
+      "syrs_description": "시스템은 2,000 kbps 속도의 파워트레인 CAN-FD 통신 라인을 통해 인버터 제어를 위한 토크 지령 메시지(ID 0x120)를 10 ms 주기로 인버터에 송신해야 한다.",
+      "srs_description": "SW 통신 스택은 파워트레인 CAN-FD 통신 속도를 2,000 kbps로 초기화하고, 토크 지령 전송 주기 태스크를 통해 CAN 메시지 ID 0x120을 10 ms 주기로 스케줄링하여 송신해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 장비와 VCU 간 2,000 kbps 파워트레인 CAN-FD 통신 버스 정상 연결",
+        "input_condition": "VCU 전원 인가 및 정상 주행 제어 시퀀스 시작",
+        "expected_result": "CAN 버스 분석기 상에서 메시지 ID 0x120의 송신 주기가 10 ms(오차 범위 ±1 ms 이내)로 지속 수신됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "통신 드라이버 초기화 완료 (통신 속도 2,000 kbps)",
+          "input_condition": "10 ms 주기 타이머 인터럽트 트리거 100회 발생",
+          "expected_result": "CAN 메시지 ID 0x120 전송 요청 함수가 10 ms 간격으로 총 100회 누락 없이 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 송신 버퍼 대기 상태",
+          "input_condition": "CAN 하드웨어 전송 지연 오류(Tx Busy) 주입",
+          "expected_result": "소프트웨어는 타임아웃 오류를 감지하고 다음 10 ms 주기 스케줄에 맞춰 메시지 ID 0x120 전송을 정상 재시도해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "VCU-006",
+      "title_ko": "스포츠 모드 가속 토크 출력 제어",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "가속 페달 100% 입력 시 최소 320 Nm 이상 토크 연속 출력, 250 Nm 상한 제한 미적용",
+      "syrs_description": "시스템은 스포츠 주행 모드에서 가속 페달 입력이 100%일 때 250 Nm 상한 제한을 해제하고, 모든 주행 조건에서 인버터로 최소 320 Nm 이상의 구동 토크 지령을 연속 출력해야 한다.",
+      "srs_description": "SW 토크 맵 제어 모듈은 주행 모드가 스포츠 모드로 설정되고 가속 페달 개도율이 100%로 입력되는 경우, 기본 250 Nm 토크 리미터를 바이패스하고 인버터 토크 요구 지령을 최소 320 Nm 이상으로 연산하여 출력해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 환경에서 VCU 주행 모드를 스포츠 모드로 전환 완료",
+        "input_condition": "가속 페달 센서 신호를 100% 상태로 지속 인가",
+        "expected_result": "토크 지령이 250 Nm 제한을 초과하여 최소 320 Nm 이상의 값으로 유지되며 연속 출력됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "스포츠 주행 모드 플래그 활성화",
+          "input_condition": "가속 페달 센서 입력(APS) 100% 인가",
+          "expected_result": "토크 산출 블록 출력값이 250 Nm에 클램핑되지 않고 320 Nm 이상으로 계산되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "스포츠 주행 모드 및 가속 페달 100% 입력 상태",
+          "input_condition": "정상 모드 토크 제한 플래그(250 Nm 리미터) 강제 주입 오류 발생",
+          "expected_result": "모드 우선순위 중재 로직에 의해 오류 플래그가 무시되고 토크 지령이 최소 320 Nm 이상으로 유지되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "VCU-007",
+      "title_ko": "CAN 버스 부하 절감 주기 제어",
+      "asil": "QM",
+      "verification": "Review",
+      "parameters_summary": "버스 부하율 40% 이하 유지, 메시지 ID 0x120 송신 주기 50 ms 이상 제한, 20 ms 미만 송신 금지",
+      "syrs_description": "시스템은 파워트레인 CAN 버스 부하율을 40% 이하로 유지하기 위해 토크 지령 메시지(ID 0x120)의 송신 주기를 50 ms 이상으로 제한해야 하며, 20 ms 미만 주기로 송신하지 않아야 한다.",
+      "srs_description": "SW CAN 통신 스케줄러는 버스 부하율 40% 이하 조건을 만족하도록 토크 지령 메시지(ID 0x120)의 최소 송신 주기를 50 ms 이상으로 구성해야 하며, 어떠한 경우에도 20 ms 미만 주기로 메시지가 전송되지 않도록 하한 가드를 구현해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "CAN 네트워크 부하 분석기가 연결된 시스템 벤치 환경",
+        "input_condition": "VCU 정상 기동 후 CAN 메시지 ID 0x120 연속 송신 및 트래픽 모니터링",
+        "expected_result": "전체 CAN 버스 부하율이 40% 이하로 측정되고 메시지 ID 0x120의 송신 주기가 50 ms 이상(20 ms 미만 미발생)으로 유지됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 통신 스케줄러 타이머 설정 단계",
+          "input_condition": "메시지 ID 0x120 송신 타이머 파라미터를 50 ms로 설정",
+          "expected_result": "소프트웨어 통신 태스크가 50 ms 주기로 정상 스케줄링되어 버스 부하 한계(40% 이하)를 충족해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "통신 스케줄러 실행 중",
+          "input_condition": "비정상 요청으로 메시지 ID 0x120 송신 주기를 20 ms 미만(예: 10 ms)으로 변경 주입",
+          "expected_result": "주기 유효성 검증 로직에 의해 비정상 주기가 거부되고 송신 주기가 50 ms 이상으로 강제 유지되어야 한다."
+        }
+      ]
+    }
+  ]
+}

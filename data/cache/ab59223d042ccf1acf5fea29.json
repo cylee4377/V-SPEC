@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "VCU-002",
+      "id_b": "VCU-004",
+      "reasoning": "VCU-002는 CAN 주기 메시지(ID 0x120) 송신에 대한 요구사항이며, VCU-004는 UDS 진단 세션 타임아웃에 관한 요구사항으로 서로 다른 독립적인 기능 계층을 정의하고 있어 상호 간섭이나 충돌이 발생하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "CAN 메시지 송신 주기와 UDS 진단 세션 타임아웃 간의 독립적인 정상 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "VCU-003",
+      "id_b": "VCU-007",
+      "reasoning": "VCU-003은 인버터/모터 고장 시 클러스터 경고등 신호 전송(200 ms 이내)을 요구하고, VCU-007은 ID 0x120 토크 지령 메시지의 송신 주기 제한(50 ms 이상, 20 ms 미만 금지)을 규정하므로 제어 대상 신호/메시지가 서로 달라 충돌이 없다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "클러스터 경고등 전송과 토크 지령 CAN 버스 부하 절감 제약 간의 대상이 다른 독립된 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "VCU-002",
+      "id_b": "VCU-006",
+      "reasoning": "VCU-002는 토크 지령 메시지(ID 0x120)의 CAN 송신 주기를 10 ms로 규정하고 있으며, VCU-006은 스포츠 모드 시 출력되는 토크 지령 값(크기)을 규정하므로 통신 주기와 제어값 크기 간에 충돌이 없다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "토크 지령 메시지의 전송 주기와 토크 값 출력 제어 간의 독립적인 정상 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "VCU-004",
+      "id_b": "VCU-005",
+      "reasoning": "VCU-004는 UDS 확장 세션 타임아웃 및 세션 복귀 동작을 규정하고, VCU-005는 시동 오프(IG-OFF) 시의 NVRAM 데이터 저장 및 슬립 진입 절차를 정의하므로 상호 배타적이지 않은 독립 기능이다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "UDS 진단 세션 복귀와 시동 오프 후 NVRAM 저장 시퀀스 간의 독립적인 정상 요구사항입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

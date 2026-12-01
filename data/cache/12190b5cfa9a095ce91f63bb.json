@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "RS_Diag_04150",
+      "id_b": "RS_Diag_04214",
+      "reasoning": "두 요구사항은 각각 ISO 14229-1 기반의 기본 고장 메모리(primary fault memory)와 사용자 정의 고장 메모리(user defined fault memories) 지원을 요구하며, 동일 진단 스택 내에서 함께 구현 가능한 상호 보완적 기능이다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "기본 고장 메모리와 사용자 정의 고장 메모리 지원은 상호 배타적이지 않으므로 모순이 아니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "RS_Diag_04006",
+      "id_b": "RS_Diag_04098",
+      "reasoning": "RS_Diag_04006은 기본 세션과 타 세션 간 전환에 대한 일반 세션 관리 요구사항이고, RS_Diag_04098은 그중 프로그래밍 세션($1002) 전환 시 부트로더 연동 및 조건 확인, NRC 0x78 응답 처리를 구체화한 요구사항으로 상호 보완 관계이다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "일반 진단 세션 전환 요구사항과 프로그래밍 세션 부트로더 연동 구체화 요구사항은 양립 가능하다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "id_b": "RIT-READ_RESPONSE_MESSAGE_FORMAT",
+      "reasoning": "req_a는 BQ76952 레지스터 읽기 요청 CAN 메시지(Extended ID 0x800, DLC 1)를, req_b는 이에 대한 STM32 응답 CAN 메시지(Extended ID 0x801, DLC 1)를 정의한 요청-응답 페어로 ID가 분리되어 있어 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "서로 다른 CAN ID를 사용하는 읽기 요청과 응답 메시지 포맷 정의로 정상적인 페어 관계이다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "FOX-ILCK-CIRCUIT_DESCRIPTION",
+      "id_b": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+      "reasoning": "req_a는 10mA 임계값 초과 시 비교기가 핀을 Low로 당겨 인터록 닫힘을 감지하는 하드웨어 회로와 전압·전류 센싱 구성을 설명하고, req_b는 해당 피드백 핀(Low=닫힘, High=열림) 및 ADC 측정값을 소프트웨어에서 처리·저장하는 방식을 기술하여 하드웨어와 소프트웨어 감시가 일치한다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "인터록 하드웨어 회로 동작(Low 활성)과 소프트웨어 상태 판독 및 ADC 수집 사양이 상호 일치하여 모순이 아니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

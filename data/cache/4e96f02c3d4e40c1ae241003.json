@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RIT-DIAGNOSTICS",
+      "title_ko": "배터리 팩 진단 및 상태 정보 송신",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "10ms/100ms 주기 송신, 팩 전압, 평균 셀 전압, 팩 열 상태, BQ76952 요청 인터페이스",
+      "syrs_description": "BMS는 BQ76952 모니터링 IC를 통해 배터리 팩 전압, 평균 셀 전압 및 열 상태(온도)를 주기적으로 수집하고 CAN 통신 버스로 브로드캐스트해야 하며, 외부 진단 요청 시 BQ76952 칩 데이터를 직접 제공해야 한다.",
+      "srs_description": "BMS 소프트웨어는 10ms 주기 태스크에서 CAN_PeriodicTransmit()을 통해 팩 전압 및 평균 셀 전압을 10ms 주기로, 팩 열 상태 정보를 100ms 주기로 송신해야 하며, CAN 진단 요청 수신 시 BQ76952 레지스터 데이터를 판독하여 응답해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 시뮬레이터에 BMS 하드웨어가 연결되고 정상 전원 인가 및 CAN 통신이 활성화된 상태",
+        "input_condition": "HILS에서 팩 전압 48.0V, 평균 셀 전압 3.2V, 팩 온도 25.0℃를 인가하고 CAN 모니터링 수행",
+        "expected_result": "CAN 버스 상에 팩 전압 48.0V 및 평균 셀 전압 3.2V가 10ms 주기로 송신되고, 열 상태 25.0℃가 100ms 주기로 송신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 통합 테스트 환경 구동, BQ76952 모의 드라이버 초기화 완료",
+          "input_condition": "BQ76952 버퍼에 팩 전압 50.0V, 셀 평균 전압 3.33V 설정 후 10ms 주기 태스크 구동",
+          "expected_result": "CAN 송신 버퍼에 팩 전압 50.0V 및 셀 평균 전압 3.33V 데이터 프레임이 정상 생성되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 단위 테스트 환경, BQ76952 통신 I2C/SPI 인터페이스 준비",
+          "input_condition": "BQ76952 데이터 읽기 호출 시 Timeout 에러(0xFF) 강제 주입",
+          "expected_result": "CAN 송신 데이터에 센서 유효성 플래그를 Invalid(0x00)로 세팅하고 진단 에러 플래그를 발생시켜야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-EXPOSURE_OF_BQ76952_CHIP",
+      "title_ko": "CANopen BQ76952 설정 파라미터 노출",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CANopen 프로토콜, BQ76952 파라미터 R/W, SDO 통신",
+      "syrs_description": "BMS는 BQ76952 배터리 모니터링 IC의 전류·전압 감시 설정 파라미터 군을 외부 제어기에서 최적화 및 튜닝할 수 있도록 CANopen 인터페이스를 통해 파라미터 접근 기능을 제공해야 한다.",
+      "srs_description": "BMS 소프트웨어는 CANopen SDO(Service Data Object) 서버 프로토콜 스택을 구현하여 오브젝트 딕셔너리를 통해 BQ76952의 설정 레지스터 파라미터 읽기 및 쓰기 요청을 처리해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS와 CANopen 마스터 시뮬레이터가 연결되어 Pre-operational 상태 진입 완료",
+        "input_condition": "CANopen 마스터에서 SDO를 통해 BQ76952 과전류 임계값 파라미터 인덱스에 쓰기 요청(Write Request) 전송",
+        "expected_result": "BMS가 정상 SDO 응답(Write SDO Response)을 송신하고 BQ76952 레지스터에 해당 설정값이 정상 반영되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 단위 테스트 환경에서 CANopen Object Dictionary 매핑 완료",
+          "input_condition": "유효한 파라미터 인덱스 및 서브인덱스에 대해 SDO Read 요청 함수 호출",
+          "expected_result": "해당 파라미터 버퍼의 설정값이 SDO Response 프레임에 정상 적재되고 리턴코드 OK(0x00)를 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 단위 테스트 환경에서 CANopen 서버 대기 상태",
+          "input_condition": "정의되지 않은 Object Dictionary 인덱스(0xFFFF)로 SDO Write 요청 주입",
+          "expected_result": "SDO Abort 코드(0x06020000: Object does not exist)를 전송하고 비정상 메모리 접근을 차단해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-HARDWARE_INTERFACES",
+      "title_ko": "BMS 통신 및 하드웨어 인터페이스",
+      "asil": "QM",
+      "verification": "HILS Test",
+      "parameters_summary": "CANopen 차동 2선, OK 신호, 14-pin JTAG/SWD, UART",
+      "syrs_description": "BMS는 2선식 차동 CANopen 네트워크 물리 계층, 전원 라인, OK 하드웨어 인터록 신호 핀 및 14-pin JTAG/SWD, UART 인터페이스를 제공하고 통신 및 상태 신호를 연동해야 한다.",
+      "srs_description": "BMS 소프트웨어는 HAL(BSW) 계층에서 CAN 컨트롤러 드라이버를 초기화하여 CANopen 통신을 수행하고, GPIO 드라이버를 통해 하드웨어 OK 이진 신호를 출력 및 제어해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS에 14-pin 커넥터 및 CAN 버스/OK 신호 인터페이스 라인 결선 완료",
+        "input_condition": "시스템 기동 시 전원 인가 및 CANopen 통신 연결, 정상 기동 시퀀스 수행",
+        "expected_result": "CANopen 차동 신호가 정상 송출되고, OK 신호 라인이 High(정상 동작 레벨)로 전환되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 통합 환경에서 HAL GPIO 및 CAN BSW 초기화 함수 호출 준비",
+          "input_condition": "SW 기동 진단 완료 후 Set_OK_Signal(HIGH) 함수 호출",
+          "expected_result": "OK 신호 포트 제어 레지스터가 1(High)로 설정되고 CAN 전송 가능 플래그가 Set되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 동작 중 OK 신호 모니터링 인터럽트 활성화 상태",
+          "input_condition": "CAN 통신 버스오프(Bus-Off) 에러 인터럽트 강제 발생 주입",
+          "expected_result": "SW는 즉시 Set_OK_Signal(LOW)를 실행하여 OK 신호를 차단(Low)하고 Bus-off 복구 모드로 진입해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-MEMORY_CONSTRAINTS",
+      "title_ko": "STM32F334R8 Flash 메모리 제약 준수",
+      "asil": "QM",
+      "verification": "Analysis",
+      "parameters_summary": "STM32F334r8, Flash 메모리 상한 64KB",
+      "syrs_description": "BMS 제어기 시스템 펌웨어는 STM32F334r8 마이크로컨트롤러의 내장 메모리 제약에 맞추어 Flash 메모리 64KB 용량 상한을 초과하지 않아야 한다.",
+      "srs_description": "빌드 및 링크된 최종 바이너리(.bin/.hex)의 Text 및 Data 섹션 합계는 STM32F334r8 할당 Flash 파티션 상한인 64KB 이하를 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "STM32F334r8 타깃 HILS 플래싱 환경 및 디버거 준비",
+        "input_condition": "릴리즈 빌드 완료된 64KB 이하 바이너리를 STM32F334r8 MCU Flash 섹터에 다운로드",
+        "expected_result": "메모리 오버플로우 없이 플래시 프로그래밍이 100% 정상 완료되고 기동 부팅이 성공해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CI/CD 자동화 빌드 파이프라인 구동 환경",
+          "input_condition": "최종 펌웨어 바이너리 빌드 후 맵(Map) 파일 크기 분석 스크립트 실행",
+          "expected_result": "바이너리 총 Flash 사용량이 64KB(65,536 Bytes) 이하임을 검증하고 Pass를 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "바이너리 빌드 스크립트 설정 환경",
+          "input_condition": "더미 데이터(Dummy Array)를 추가하여 총 크기를 64KB 초과(예: 65KB)로 링커에 주입",
+          "expected_result": "링커 에러(Flash section overflow error)가 발생하며 빌드가 즉각 중단되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-NOTIFICATION_OF_BQ76952_STATE",
+      "title_ko": "CANopen BQ76952 상태 및 안전 알림",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CANopen 프로토콜, BQ76952 칩 진단 상태(Fault/Health), 10ms 주기 상태머신",
+      "syrs_description": "BMS는 BQ76952 모니터링 IC가 감지한 팩 건전성 및 내부 진단 상태를 CANopen 네트워크에 실시간 브로드캐스트하여 상위 시스템이 안전 응답 조치를 취할 수 있도록 지원해야 한다.",
+      "srs_description": "BMS 소프트웨어는 10ms 주기 태스크에서 BQ76952의 내부 결함 및 상태 플래그를 판독하여 CANopen PDO 메시지로 인코딩하고, 시스템 안전 상태머신(BmsState)에 반영하여 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 시뮬레이터와 BMS 간 CANopen 통신이 Operational 모드로 활성화된 상태",
+        "input_condition": "BQ76952 하드웨어 알람 핀 또는 시뮬레이션 인터페이스를 통해 칩 결함 상태(Fault State) 입력",
+        "expected_result": "BMS가 10ms 이내에 결함을 인식하고 CANopen 버스로 BQ76952 Fault 상태 메시지를 즉각 송출해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 단위 테스트 환경, BQ76952 드라이버 및 CANopen PDO 매핑 완료",
+          "input_condition": "BQ76952 상태 레지스터에 정상 운전(Health Normal: 0x00) 값 세팅 후 10ms 주기 함수 호출",
+          "expected_result": "CANopen 송신 버퍼의 BQ76952 상태 바이트가 0x00(Normal)으로 패킹되어 전송 대기되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 단위 테스트 환경 대기 상태",
+          "input_condition": "BQ76952 상태 레지스터에 과전압/과온도 결함 플래그(0x01) 강제 주입",
+          "expected_result": "SW는 안전 응답 모드로 전환하고 CANopen PDO 메시지에 비상 알림 플래그(0x01)를 설정하여 즉시 전송해야 한다."
+        }
+      ]
+    }
+  ]
+}

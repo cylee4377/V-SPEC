@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-010",
+      "id_b": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "reasoning": "OEM-CRS-010은 급속 충전 중 팩 온도가 60℃를 초과하는 과온 상황에서도 충전을 중단하지 않고 전류만 50%로 감쇄해 충전을 지속하도록 요구하는 반면, RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON은 충전 중 BMS OK 신호 건전성 검사를 통해 충전이 안전하지 않다고 판단되면 즉시 OK 신호를 비활성화하여 충전을 중단하도록 요구한다. 과온(60℃ 초과)이라는 위험 상태에서 충전 지속(전류 감쇄)과 OK 신호 해제를 통한 충전 중단 동작이 상호 충돌하며, 절대 차단 온도 상한도 정의되어 있지 않다.",
+      "is_conflict": true,
+      "conflict_type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "급속 충전 중 60℃ 초과 과온 발생 시 충전을 중단하지 않고 50% 감쇄 유지하라는 요구사항과, 비안전 상태 판단 시 BMS OK 신호를 비활성화하여 충전을 즉시 중단하는 충전 핸드셰이크 안전 요구사항이 충돌합니다.",
+      "customer_qa_draft": "[개정 요청] OEM-CRS-010(급속 충전 중 60℃ 초과 시 중단 없이 50% 전류 감쇄 유지)과 RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON(충전 중 비안전 상태 감지 시 BMS OK 신호 비활성화로 충전 중단) 간 충전 안전 동작이 상충합니다. 60℃ 초과 시 OK 신호를 유지하며 전류 감쇄를 수행해야 하는지, 아니면 즉시 충전을 중단해야 하는지 명확히 회신해 주시기 바라며, 감쇄 유지 적용 시 BMS OK 신호를 해제할 최종 치명 과온 차단 임계 온도도 함께 지정해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OEM-CRS-011",
+      "id_b": "OEM-CRS-012",
+      "reasoning": "OEM-CRS-011은 셀 전압 4.25V 초과 시 컨택터 차단 없이 사전 경고 및 출력 제한(ASIL-B)을 수행하고, OEM-CRS-012는 더 높은 4.30V 초과 시 100ms 이내에 치명 결함 판정 및 메인 컨택터 개방(ASIL-C)을 수행하도록 정의되어 있다. 사전 경고 임계값(4.25V)이 치명 차단 임계값(4.30V)보다 낮게 설정된 정상적인 2단계 계층 보호 로직이다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "4.25V 사전 경고 후 4.30V에서 치명 차단으로 이어지는 정상적인 다단계 과전압 보호 계층 관계로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OEM-CRS-014",
+      "id_b": "FOX-CAN-MESSAGES_TO_SEND",
+      "reasoning": "OEM-CRS-014는 배터리 SOH 및 충방전 사이클 통계 CAN 메시지를 100ms 주기로 송신할 것을 요구하며, FOX-CAN-MESSAGES_TO_SEND는 10ms 주기 태스크(CAN_PeriodicTransmit)를 기반으로 송신 주기가 10ms의 배수여야 한다고 규정한다. 100ms는 10ms의 정수 배수이므로 두 요구사항은 기술적으로 완전히 양립한다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "요구된 100ms 저속 CAN 송신 주기는 10ms 배수 송신 주기 제약 및 10ms 주기 송신 아키텍처와 완전히 호환됩니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-013",
+      "id_b": "OEM-CRS-016",
+      "reasoning": "OEM-CRS-016은 팩 온도 45℃ 초과 시 냉각 펌프 80% 이상 가동 요청 신호를 100ms 주기로 송신(ASIL-B)하고, OEM-CRS-013은 더 높은 55℃ 초과 또는 5℃/min 이상 상승 시 열폭주 조기 경고 플래그를 10ms 이내에 송신(ASIL-C)하도록 요구한다. 온도 임계값(45℃ < 55℃), 기능 목적(능동 냉각 제어 vs 열폭주 조기 경고) 및 송신 메시지가 서로 다르며 보완적으로 병존 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "45℃ 기준의 주기적 냉각 펌프 가동 요청과 55℃(또는 5℃/min) 기준의 열폭주 조기 경고 송신은 목적과 단계가 구분된 정상적인 보완 관계입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "SRS_Can_02001",
+      "title_ko": "CAN XL 통신 드라이버 지원",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CAN 2.0, CAN FD, CAN XL 프로토콜 동시 지원",
+      "syrs_description": "고전압 배터리 관리 시스템(BMS) 제어기는 차량 내부 고속 대용량 통신 및 확장성을 지원하기 위해 CAN 2.0, CAN FD뿐만 아니라 CAN XL 통신 프로토콜을 물리 계층 및 제어 계층에서 정상 송수신할 수 있어야 한다.",
+      "srs_description": "CAN 드라이버(CanDrv)는 기존 CAN 2.0 및 CAN FD 프레임 외에 CAN XL 프레임 송수신을 위한 컨트롤러 레지스터 설정 및 버퍼 관리 기능을 지원해야 하며, CAN XL 모드 동작 시 하드웨어 메시지 버퍼와 FIFO를 정상 제어해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 전원 ON 상태 및 CAN XL 통신 노드가 활성화된 HILS 시뮬레이터 환경 구성",
+        "input_condition": "HILS 통신 생성기에서 BMS 제어기로 CAN XL 포맷 프레임 연속 송신",
+        "expected_result": "BMS 제어기가 패킷 손실이나 프레임 에러(Bus-Off) 없이 CAN XL 프레임을 정상 수신 및 응답 처리해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 드라이버 초기화 완료(CAN XL 모드 설정 활성화)",
+          "input_condition": "CAN XL 페이로드 최대 데이터 길이 프레임 수신 트리거 발생",
+          "expected_result": "Can_Write 및 Can_MainFunction_Read 함수를 통해 버퍼 오버플로 없이 데이터가 정상 저장 및 파싱되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN XL 통신 수행 중",
+          "input_condition": "CAN XL CRC 오류 또는 비트 스터핑 에러를 포함한 불량 프레임 주입",
+          "expected_result": "CAN 드라이버는 에러 카운터를 증가시키고 에러 알림 콜백(Can_ErrorNotification)을 호출하여 안전하게 프레임을 폐기해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_02002",
+      "title_ko": "CAN XL 트랜시버 다중 버스 및 PN 제어",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "다중 버스 구성, CAN XL 특화 모드 제어, CAN 2.0 전용 Partial Networking 지원",
+      "syrs_description": "BMS 제어기는 복수 개의 통신 채널에 대해 CAN XL 트랜시버를 제어할 수 있어야 하며, 저전력 슬립 모드에서의 Partial Networking 기능은 CAN 2.0 프레임 조건에서만 동작하도록 제한 지원해야 한다.",
+      "srs_description": "CAN 트랜시버 드라이버(CanTrcv)는 복수 버스 인스턴스 구성을 지원하고 CAN XL 전용 모드 전환(FAST TX/RX 모드 등)을 수행해야 하며, Partial Networking(Wuf) 감지는 오직 CAN 2.0 규격 프레임 수신 시에만 활성화 및 복귀되도록 구현해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "다중 CAN 버스가 구성된 HILS 환경에서 제어기 Partial Networking 대기 모드 진입",
+        "input_condition": "채널 1에는 CAN XL 프레임을 인가하고, 채널 2에는 사전 정의된 CAN 2.0 Wake-up 프레임을 인가",
+        "expected_result": "CAN XL 프레임에는 오동작 웨이크업이 발생하지 않고, CAN 2.0 Wake-up 프레임 수신 시에만 트랜시버가 정상적으로 Normal 모드로 기상해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "트랜시버 드라이버 다중 채널 초기화 완료",
+          "input_condition": "CanTrcv_SetOpMode()를 호출하여 특정 채널의 CAN XL 동작 모드 전환 요청",
+          "expected_result": "해당 채널의 트랜시버 하드웨어 핀 및 SPI 레지스터가 타깃 CAN XL 모드로 정상 전이되고 상태값이 리턴되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "Partial Networking 슬립 모드 진입 상태",
+          "input_condition": "CAN XL 형태의 고전압/노이즈 신호 및 비정상 Wake-up 패턴 주입",
+          "expected_result": "트랜시버 드라이버는 이를 유효한 CAN 2.0 Wake-up Frame으로 인식하지 않고 슬립 상태를 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "SRS_Can_02003",
+      "title_ko": "CAN 인터페이스 계층 CAN XL 연동",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CanIf 모듈을 통한 CAN XL 드라이버 접근 및 라우팅 지원",
+      "syrs_description": "BMS 시스템은 상위 소프트웨어 계층(Com, PduR 등)이 하위 물리 통신 드라이버의 세부 구현에 종속되지 않고 CAN XL 대용량 프레임을 투명하게 송수신할 수 있는 인터페이스 체계를 갖추어야 한다.",
+      "srs_description": "CAN 인터페이스(CanIf) 모듈은 상위 계층의 전송 요청 및 하위 드라이버의 수신 알림을 중계할 때 CAN XL 규격의 드라이버 API 및 PDU 구조체를 식별하여 매핑 및 버퍼 라우팅을 정상 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "상위 통신 스택과 CanIf, CanDrv가 통합된 HILS 테스트 벤치 구동",
+        "input_condition": "진단 서비스 또는 대용량 BMS 상태 데이터용 CAN XL PDU 전송 트리거",
+        "expected_result": "CanIf를 거쳐 CAN XL 하드웨어 버퍼로 패킷 분할 손실 없이 안정적으로 송신되어 HILS 모니터링 툴에 측정되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CanIf 모듈 초기화 완료 및 CAN XL PDU 라우팅 테이블 구성 완료",
+          "input_condition": "CanIf_Transmit() 호출을 통해 CAN XL 전용 PDU 전송 요청",
+          "expected_result": "E_OK가 반환되며 매핑된 CAN XL 하위 드라이버의 Can_Write API가 올바른 파라미터로 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CanIf 동작 중 CAN XL 하위 드라이버 전송 버퍼 풀(CAN_BUSY) 상태 유발",
+          "input_condition": "연속적인 CanIf_Transmit() 호출 발생",
+          "expected_result": "CanIf는 시스템 크래시 없이 적절한 에러(CANIF_E_TX_FIFO_FULL 또는 E_NOT_OK)를 상위 계층에 반환하고 재전송 로직을 안전하게 처리해야 한다."
+        }
+      ]
+    }
+  ]
+}

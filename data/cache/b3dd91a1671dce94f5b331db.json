@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OEM-CRS-011",
+      "title_ko": "셀 과전압 사전 경고 및 출력 제한",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "셀 전압 4.25V 초과, 메인 컨택터 유지, ASIL-B",
+      "syrs_description": "BMS는 개별 셀 전압이 4.25V를 초과하는 것을 감지한 경우, 메인 컨택터의 차단 없이 클러스터 과전압 경고등 점등 및 상위 제어기 구동 출력 제한 신호를 CAN으로 송신해야 한다(ASIL-B).",
+      "srs_description": "SW는 셀 전압 모니터링 태스크에서 특정 셀 전압이 4.25V를 초과하여 50ms 동안 유지될 경우 과전압 사전 경고 플래그를 세팅하고, 컨택터 제어 상태를 변경하지 않은 채 파워 디레이팅 요구치와 사전 경고 CAN 신호를 10ms 주기로 송신해야 한다(ASIL-B).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 구동 상태, 모든 셀 전압 3.80V 유지, 메인 컨택터 Closed 상태",
+        "input_condition": "HILS 셀 시뮬레이터를 통해 Cell #1 전압을 4.26V(4.25V 초과)로 인가 후 100ms 유지",
+        "expected_result": "CAN 버스 상에 과전압 사전 경고 신호 및 출력 제한 요구 플래그가 전송되고 메인 컨택터 Closed 상태가 유지됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 단위 테스트 환경, BSW 및 모니터링 모듈 초기화 완료",
+          "input_condition": "셀 전압 입력값을 4.25V(경계값)에서 4.251V(초과)로 단계별 변경",
+          "expected_result": "4.25V 이하에서는 경고 미발생, 4.25V 초과 입력 50ms 후 경고 플래그가 참(True)으로 설정됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "셀 전압 4.26V 인가로 과전압 사전 경고가 활성화된 상태",
+          "input_condition": "경고 발생 중 메인 컨택터 드라이버 제어 로직에 컨택터 개방 오동작 신호 주입",
+          "expected_result": "사전 경고 단계에서는 비의도적 컨택터 차단 명령이 차단되고 정상 Closed 상태 출력이 유지됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-012",
+      "title_ko": "셀 과전압 치명 결함 시 안전 차단",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "셀 전압 4.30V 초과, 100ms 이내 컨택터 개방 차단, ASIL-C",
+      "syrs_description": "BMS는 개별 셀 전압이 4.30V를 초과하는 치명적 과전압 상태를 감지한 경우, 100ms 이내에 치명 결함(Fatal Error)으로 확정하고 모든 메인 컨택터를 즉시 개방하여 고전압 회로를 안전하게 차단해야 한다(ASIL-C).",
+      "srs_description": "SW는 셀 전압 측정값이 4.30V를 초과하면 Fatal Error 판정 로직을 트리거하고, 100ms 이내에 BMS 상태머신을 ERROR 상태로 천이시켜 컨택터 구동 드라이버 제어 신호를 비활성화(개방)해야 한다(ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS RUN 모드 진입, 배터리 팩 전류 통전 중, 메인 컨택터 Closed 상태",
+        "input_condition": "HILS 전압 발생기를 사용하여 임의의 셀 전압을 4.35V(4.30V 초과)로 급격히 변경",
+        "expected_result": "전압 인가 시점부터 100ms 이내에 BMS가 Fatal Error를 진단하고 메인 컨택터 개방 신호가 출력되어 고전압 차단이 완료됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "Failsafe 상태머신 모듈 초기화 완료",
+          "input_condition": "셀 전압 입력을 4.30V 및 4.31V로 100ms 동안 각각 인가",
+          "expected_result": "4.30V 인가 시에는 치명 결함 미발생, 4.31V 인가 시 100ms 이내에 ERROR 상태로 천이하고 컨택터 개방 플래그가 설정됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 동작 중 AFE 통신 루틴 실행 상태",
+          "input_condition": "AFE SPI 통신 데이터 패킷의 셀 전압 필드를 4.35V로 변조 주입",
+          "expected_result": "과전압 진단 카운터가 충족되어 100ms 이내에 안전 상태(컨택터 Off) 구동 로직이 정상 호출됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-013",
+      "title_ko": "급속 충전 중 열폭주 조기 경고",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "팩 온도 55℃ 초과, 분당 상승률 5℃/min 이상, 10ms 이내 송신, ASIL-C",
+      "syrs_description": "BMS는 급속 충전 중 배터리 팩 온도가 55℃를 초과하거나 온도 상승률이 5℃/min 이상으로 측정될 경우, 10ms 이내에 열폭주 사전 경고 플래그를 CAN 통신으로 외부 상위 제어기에 송신해야 한다(ASIL-C).",
+      "srs_description": "SW는 급속 충전 상태에서 팩 온도 센서 데이터의 최대값이 55℃를 초과하거나 미분 연산된 온도 상승률(dT/dt)이 5℃/min 이상일 때, 10ms 이내에 긴급 진단 태스크를 통해 CAN 열폭주 경고 신호를 송신 버퍼에 로드 및 전송해야 한다(ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 환경에서 BMS가 급속 충전 시퀀스를 수행 중인 상태",
+        "input_condition": "온도 시뮬레이터를 통해 팩 온도를 56℃(55℃ 초과)로 인가하거나 온도 상승 기울기를 6℃/min(5℃/min 이상)으로 주입",
+        "expected_result": "조건 만족 시점으로부터 10ms 이내에 열폭주 사전 경고 CAN 메시지가 정상 출력됨을 CANoe 계측기로 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "온도 모니터링 알고리즘 단위 모듈 실행 상태",
+          "input_condition": "충전 모드 플래그 활성화 상태에서 팩 온도를 55.1℃ 및 dT/dt 값을 5.0℃/min으로 인가",
+          "expected_result": "조건 판정 즉시 열폭주 사전 경고 플래그가 Set되고 10ms 주기 태스크의 송신 플래그가 활성화됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "일반 주행(방전) 모드 동작 상태",
+          "input_condition": "팩 온도를 56℃(55℃ 초과)로 주입하여 충전 상태 판정 로직 바이패스 시도",
+          "expected_result": "급속 충전 조건이 미성립된 상태에서는 급속 충전 전용 열폭주 경고 로직이 오발행되지 않고 안전 진단 기준에 맞춰 별도 처리됨을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-014",
+      "title_ko": "배터리 SOH 통계 주기 CAN 송신",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "통계 메시지 100ms 송신 주기, QM",
+      "syrs_description": "BMS는 CAN 버스 부하를 최적화하기 위하여 배터리 팩의 누적 열화 상태(SOH) 및 충방전 사이클 통계 메시지를 100ms 주기로 CAN 버스에 송신해야 한다(QM).",
+      "srs_description": "SW는 100ms 주기 태스크에서 SOH 알고리즘 연산 결과 및 충방전 사이클 카운트 데이터를 통계 CAN 프레임에 매핑하고 CAN_PeriodicTransmit()을 호출하여 100ms 주기로 전송해야 한다(QM).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 벤치 전원 인가 및 정상 통신 상태",
+        "input_condition": "10초 동안 CAN 버스 트래픽 모니터링 수행",
+        "expected_result": "SOH 및 사이클 통계 데이터 메시지가 허용 지터(±0.5ms) 범위 내에서 정확히 100ms 주기로 송신됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "RTOS 100ms 주기 스케줄러 및 통신 드라이버 초기화 완료",
+          "input_condition": "SOH 파라미터 값 95.5%, 사이클 카운트 120회 입력 후 스케줄러 10사이클 구동",
+          "expected_result": "정확히 100ms 간격으로 통계 송신 함수가 10회 호출되고 해당 데이터가 페이로드에 적재됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 컨트롤러 전송 버퍼 Full 고장 상태 유발",
+          "input_condition": "100ms 송신 주기 시점에 CAN 드라이버 Transmit Mailbox Busy 신호 반환",
+          "expected_result": "SW가 태스크 블로킹 없이 송신 버퍼 오류를 처리하고 다음 100ms 주기에 정상 송신을 재시도함을 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OEM-CRS-015",
+      "title_ko": "UDS 보안 접근 잠금 시간 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "인증 3회 실패, 지연 시간 10000ms 차단, QM",
+      "syrs_description": "BMS는 UDS 진단 보안 접근(Security Access) 절차 수행 중 Seed-Key 인증 실패가 3회 연속 발생할 경우, 10000ms 동안 외부 진단기의 보안 접근 시도를 차단해야 한다(QM).",
+      "srs_description": "SW의 DCM 모듈은 0x27 서비스 처리 시 잘못된 Key 수신 카운터를 누적하고, 실패 횟수가 3회에 도달하면 10000ms 딜레이 타이머를 기동하여 타이머 만료 전까지 NRC 0x36(ExceedNumberOfAttempts) 또는 NRC 0x37(RequiredTimeDelayNotExpired)을 반환해야 한다(QM).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "UDS 진단 세션(Extended Session) 진입 상태",
+        "input_condition": "진단 테스터를 통하여 잘못된 Key 값을 3회 연속 전송 후, 5000ms 시점 및 10001ms 시점에 각각 0x27 서비스 요청 전송",
+        "expected_result": "3회 실패 직후부터 10000ms 동안은 부정 응답으로 보안 접근이 거부되고, 10000ms 경과 후 보안 접근 시도가 다시 허용됨을 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "DCM 모듈 초기화 및 보안 접근 실패 카운터 0인 상태",
+          "input_condition": "유효하지 않은 Key 값을 순차적으로 3회 입력",
+          "expected_result": "3회 실패 즉시 10000ms 지연 타이머가 활성화되며 DCM 상태가 잠금(Locked)으로 천이됨을 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "인증 3회 실패로 인해 10000ms 지연 타이머가 구동 중인 상태 (경과 시간 5000ms)",
+          "input_condition": "정상적인 올바른 Key 값을 인가하여 비인가 잠금 해제 시도 주입",
+          "expected_result": "10000ms가 경과하기 전에는 올바른 Key 값 입력이라도 즉시 거부(NRC 반환)되고 타이머가 유지됨을 확인"
+        }
+      ]
+    }
+  ]
+}

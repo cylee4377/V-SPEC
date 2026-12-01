@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "req_id": "RS_Diag_04219",
+      "status": "MODIFIED",
+      "change_summary": "저장 조건 미충족 및 저장 트리거 발생 시 UDS 상태 비트(2, 3)가 1로 설정되지 않도록 동작 조건 및 처리 방식을 구체화함"
+    },
+    {
+      "req_id": "RS_Diag_04254",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01036",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01037",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01038",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01039",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01058",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01042",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    }
+  ]
+}

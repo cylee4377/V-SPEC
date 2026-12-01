@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "req_id": "SRS_Can_01153",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01181",
+      "status": "MODIFIED",
+      "change_summary": "하드웨어 타임스탬프 지원 요구사항에서 부분 네트워킹 시 Wakeup 프레임 전송 요구사항으로 기능 전면 변경"
+    },
+    {
+      "req_id": "SRS_Can_01162",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01144",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01146",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01069",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01074",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "SRS_Can_01081",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    }
+  ]
+}

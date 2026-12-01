@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "FOX-BMS-USE_OF_VALIDATED_VALUES",
+      "title_ko": "검증 측정값 기반 BMS 상태머신 구동",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "10ms 주기 태스크, BMS_Trigger() 실행 전 갱신",
+      "syrs_description": "시스템은 10ms 주기 태스크 내에서 Plausibility 검증을 통과한 유효한 배터리 측정 데이터만을 사용하여 상태 전이 및 안전 메커니즘을 수행해야 한다.",
+      "srs_description": "10ms 태스크의 BMS_Trigger() 실행 직전, BMS_VALUES_APPLICATION 모듈은 PLAUSIBILITY_APPLICATION 모듈을 호출하여 데이터 일관성을 검증하고, 검증이 완료된 유효 데이터만 데이터베이스에 갱신해야 한다. Plausibility 모듈은 보조 모듈로서 직접 상태 전이나 컨택터를 제어하지 않아야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 정상 통신 및 10ms 주기 태스크 구동 상태이다.",
+        "input_condition": "HILS 시뮬레이터를 통해 10ms 주기로 정상 범위의 전압·전류·온도 센서 신호를 입력한다.",
+        "expected_result": "BMS_Trigger() 실행 전 유효성 검증을 통과한 측정값이 반영되어 BMS 정상 상태머신 제어가 유지되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "PLAUSIBILITY_APPLICATION 검증 함수가 활성화되어 있다.",
+          "input_condition": "10ms 태스크 시작 시 정상 물리 범위의 셀 전압 측정값 배열을 입력한다.",
+          "expected_result": "데이터 일관성 검증을 정상 통과하고, BMS_Trigger() 호출 전 전역 DB에 해당 측정값이 정상 갱신되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "10ms 주기 태스크가 실행 중이다.",
+          "input_condition": "물리적 한계를 초과하는 이상 측정값(비정상 Spikes)을 의도적으로 주입한다.",
+          "expected_result": "PLAUSIBILITY_APPLICATION 모듈에서 일관성 오류를 감지하고, 유효하지 않은 데이터가 DB 및 상태머신 전이 로직에 반영되지 않아야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-CAN-USING_THE_CAN1_MAILBOX_42",
+      "title_ko": "CAN1 메일박스 42 표준 ID 수신 구성",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CAN1 Mailbox 42, 11-bit 표준 식별자",
+      "syrs_description": "시스템은 CAN1 컨트롤러 초기화 시 HAL 제약 사항을 보정하여 메일박스 42를 통해 11-bit 표준 식별자를 갖는 CAN 메시지를 정상 수신해야 한다.",
+      "srs_description": "SW는 CAN_ConfigureRxMailboxesForExtendedIdentifiers() 함수 내에서 TI HALCoGen 툴 버그에 대한 워크어라운드를 적용하여 CAN1 Mailbox 42가 11-bit 표준 식별자(Standard ID) 메시지를 수신할 수 있도록 레지스터를 재구성해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기가 CAN 통신 버스에 연결되고 초기화가 완료된 상태이다.",
+        "input_condition": "CAN 테스트 노드에서 11-bit 표준 식별자를 가진 CAN 프레임을 CAN1 인터페이스로 전송한다.",
+        "expected_result": "CAN1 Mailbox 42를 통해 해당 11-bit 표준 프레임이 데이터 누락 없이 수신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN_ConfigureRxMailboxesForExtendedIdentifiers() 함수 실행 후 초기화가 완료된 상태이다.",
+          "input_condition": "표준 11-bit ID(0x100 ~ 0x7FF) 범위의 CAN 프레임 수신 이벤트를 발생시킨다.",
+          "expected_result": "CAN1 Mailbox 42 하드웨어 레지스터 설정이 유효하게 유지되고, 수신 버퍼로 프레임이 정상 적재되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN 초기화 루틴이 수행 중이다.",
+          "input_condition": "HALCoGen 초기 설정값 누락 상태를 모사하여 메일박스 42의 미설정 레지스터를 주입한다.",
+          "expected_result": "SW 보정 로직이 누락을 감지하고 Mailbox 42의 11-bit 수신 마스크 및 필터를 강제 재설정하여 수신 불능 상태를 방지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-CAN-USING_THE_CAN4_INTERFACE",
+      "title_ko": "CAN4 인터페이스 확장 및 버그 보정",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CAN4 인터페이스, HALCoGen 툴 버그 워크어라운드",
+      "syrs_description": "시스템은 CAN4 인터페이스 확장이 적용될 경우 하드웨어 추상화 계층의 툴 제약 조건을 보정하여 안정적인 CAN 통신 링크를 제공해야 한다.",
+      "srs_description": "CAN 드라이버 모듈이 CAN4 인터페이스로 확장될 경우, TI_HALCOGEN_TOOL 가이드에 정의된 툴 버그 대응 워크어라운드 코드를 적용하여 CAN4 컨트롤러 하드웨어 레지스터를 정상 초기화해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "CAN4 물리 인터페이스가 HILS CAN 채널에 연결되어 있다.",
+        "input_condition": "CAN4 인터페이스 활성화 파라미터를 인가하고 양방향 통신 프레임을 송출한다.",
+        "expected_result": "초기화 버그 없이 CAN4 송수신이 정상 동작하고 통신 에러 플래그가 발생하지 않아야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN4 빌드 플래그가 활성화되어 있다.",
+          "input_condition": "CAN4 초기화 함수를 호출한다.",
+          "expected_result": "HALCoGen 워크어라운드가 적용되어 CAN4 제어 레지스터가 정상 초기화되고 통신 대기 상태로 진입해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CAN4 초기화 루틴 실행 중이다.",
+          "input_condition": "초기화 과정 중 레지스터 쓰기 타이밍 지연 및 설정 불일치 고장을 주입한다.",
+          "expected_result": "초기화 실패 상태 플래그를 설정하고 시스템 진단 모듈에 CAN4 초기화 실패 에러를 보고해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-CONT-DESCRIPTION",
+      "title_ko": "컨택터 상태 레지스트리 관리",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "cont_contactorStates 레지스트리, Plus/Minus/Precharge 컨택터",
+      "syrs_description": "시스템은 Plus, Minus, Precharge 컨택터의 요구 상태, 실제 피드백 상태, SPS 채널 매핑 및 전류 차단 방향 정보를 중앙 제어 레지스트리로 관리해야 한다.",
+      "srs_description": "컨택터 제어 모듈은 cont_contactorStates 중앙 레지스트리를 통해 각 컨택터의 요청/설정 상태, 피드백 상태, 피드백 유형, 스트링 할당, 컨택터 타입(Plus, Minus, Precharge), SPS 채널 매핑 및 전류 차단 우선 방향 정보를 실시간 관리해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 상에서 컨택터 하드웨어 SPS 채널이 연결되고 BMS가 제어 대기 상태이다.",
+        "input_condition": "컨택터 폐쇄/개방 시퀀스 제어 명령을 단계별로 인가한다.",
+        "expected_result": "Plus, Minus, Precharge 컨택터의 물리적 구동 및 레지스트리 상의 설정 상태가 상호 일치하여 동작해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "contactor_cfg.c 설정이 완료되어 있다.",
+          "input_condition": "Plus 컨택터의 요청 상태를 Close로 변경하는 API를 호출한다.",
+          "expected_result": "cont_contactorStates 내 Plus 항목의 requested/set state가 Close로 변경되고 매핑된 SPS 채널에 구동 신호가 반영되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "컨택터 레지스트리가 초기화되어 있다.",
+          "input_condition": "지원되지 않는 유효하지 않은 컨택터 타입 및 잘못된 SPS 채널 ID를 레지스트리에 주입한다.",
+          "expected_result": "모듈 초기화 시 유효성 검사에서 에러를 리턴하고 구동 명령을 차단하여 잘못된 하드웨어 출력을 방지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-CONT-FEEDBACK_HANDLING_AND_DIAGNOSTICS",
+      "title_ko": "컨택터 피드백 처리 및 상태 진단",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "CONT_CheckFeedback(), SPS 전류/NO/NC 피드백, DIAG 이벤트",
+      "syrs_description": "시스템은 컨택터의 지령 상태와 피드백 상태(전류 기반, NO/NC 디지털 핀 등)를 실시간 비교 진단하고 불일치 감지 시 즉각 진단 이벤트를 발생시켜야 한다.",
+      "srs_description": "CONT_CheckFeedback() 함수는 구성된 컨택터 전체의 피드백(전용 피드백 없음, SPS 전류 기반, SPS 디지털 NO/NC 핀 로직)을 갱신하고, 설정 상태와 피드백 상태의 일치 여부를 비교하여 불일치 발생 시 해당 컨택터 타입에 맞는 DIAG 이벤트를 보고해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS에서 컨택터 보조 접점 디지털 신호 및 SPS 전류 피드백 라인이 연결되어 있다.",
+        "input_condition": "컨택터 폐쇄 명령 인가 상태에서 보조 접점 피드백 신호를 개방(Open) 상태로 유지한다.",
+        "expected_result": "컨택터 상태 불일치를 감지하고 해당 진단 에러(DIAG 이벤트)를 시스템 레벨에서 감지하여 안전 상태로 천이해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "NO(Normally-Open) 핀 로직 피드백 모드로 설정되어 있다.",
+          "input_condition": "Set state가 Close일 때 NO 피드백 핀 입력을 Close(High/Low 매핑 값)로 인가하고 CONT_CheckFeedback()을 호출한다.",
+          "expected_result": "Set state와 Feedback state가 일치하여 DIAG 에러 이벤트 없이 정상 상태를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "컨택터가 폐쇄(Close) 지령 상태이다.",
+          "input_condition": "NO 디지털 핀 피드백 신호에 Open 상태를 강제 인가하여 상태 불일치(Mismatch) 고장을 주입한다.",
+          "expected_result": "CONT_CheckFeedback()에서 불일치를 즉시 감지하고 해당 컨택터에 대한 Mismatch DIAG 이벤트를 진단 모듈로 발행해야 한다."
+        }
+      ]
+    }
+  ]
+}

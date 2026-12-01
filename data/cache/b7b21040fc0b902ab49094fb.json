@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-010",
+      "id_b": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "reasoning": "OEM-CRS-010은 60℃ 초과 시 전류를 50%로 감쇄하여 충전을 지속하는 구체적 열관리·충전 정책을 정의하고 있으며, RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON은 충전 제어기와의 핸드셰이크 및 안전 이상 판단 시 OK 신호를 비활성화할 수 있는 일반 제어 메커니즘을 기술하므로 상호 배타적 모순이 아니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항은 각각 특정 온도에서의 전류 감쇄 정책과 충전 제어기 핸드셰이크 및 OK 신호 제어 메커니즘을 다루고 있어 양립 가능하다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OEM-CRS-011",
+      "id_b": "OEM-CRS-012",
+      "reasoning": "OEM-CRS-011은 4.25V 초과 시 컨택터 개방 없이 사전 경고 및 출력 제한을 수행하고, OEM-CRS-012는 그보다 높은 4.30V 초과 시 100ms 이내에 컨택터를 개방하도록 규정하여 임계값 역전 없는 정상적인 다단계 보호 계층을 이룬다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "셀 과전압 4.25V 사전 경고 후 4.30V 치명 차단으로 이어지는 정상적인 다단계 안전 임계값 설계이다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OEM-CRS-014",
+      "id_b": "FOX-CAN-MESSAGES_TO_SEND",
+      "reasoning": "OEM-CRS-014가 요구하는 100ms 송신 주기는 FOX-CAN-MESSAGES_TO_SEND의 10ms 주기 태스크(CAN_PeriodicTransmit) 기반 및 '반복 시간은 10ms의 배수여야 한다'는 제약을 수학적으로 정확히 충족한다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "SOH 통계 메시지의 100ms 송신 주기는 10ms의 배수 제약 및 10ms 기반 CAN 주기 송신 구조와 완전히 호환된다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-013",
+      "id_b": "OEM-CRS-016",
+      "reasoning": "OEM-CRS-016은 45℃ 초과 시 100ms 주기로 냉각 펌프 가동을 요청하는 능동 냉각 제어이고, OEM-CRS-013은 55℃ 초과 또는 5℃/min 이상 상승 시 10ms 이내에 열폭주 경고를 송신하는 고온 경보로 대상 신호·목적·임계값이 다른 정상적인 단계별 열관리 요구사항이다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "45℃ 냉각 펌프 가동 요청과 55℃ 열폭주 조기 경고는 서로 다른 신호와 단계로 동작하는 보완적 열관리 요구사항이다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

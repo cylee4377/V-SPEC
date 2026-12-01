@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-015",
+      "id_b": "RS_Diag_04005",
+      "reasoning": "RS_Diag_04005는 AUTOSAR 진단 모듈이 UDS 0x27(SecurityAccess) 및 보안 레벨 접근 제어를 관리해야 한다는 일반 기능 요구사항이고, OEM-CRS-015는 Seed-Key 인증 3회 연속 실패 시 10000ms 동안 잠금 처리하는 구체적 보안 접근 정책으로 상호 보완 관계입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항은 UDS 0x27 보안 접근 관리 기능과 구체적 실패 잠금 정책으로 상호 보완적이며 모순되지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "FOX-CAN-MESSAGES_TO_SEND",
+      "id_b": "FOX-CAN-MESSAGES_TO_RECEIVE",
+      "reasoning": "FOX-CAN-MESSAGES_TO_SEND는 10ms 태스크 주기로 CAN 메시지를 송신하는 절차이고, FOX-CAN-MESSAGES_TO_RECEIVE는 1ms 태스크 주기로 수신 큐에서 CAN 메시지를 읽어 콜백을 호출하는 수신 절차로 적용 방향과 목적이 달라 양립 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "CAN 송신 주기(10ms)와 수신 버퍼 처리 주기(1ms)는 방향과 역할이 다른 별도 동작으로 모순이 아닙니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "id_b": "FOX-BMS-SAFETY_BEHAVIOR",
+      "reasoning": "FOX-BMS-STATE_MACHINE_BEHAVIOR는 오류 발생 시 설정된 지연 시간 후 ERROR 상태로 천이하여 컨택터를 개방하는 일반 상태 머신 동작을 정의하며, FOX-BMS-SAFETY_BEHAVIOR는 그중 컨택터 용착 위험이 있는 과전류(overcurrent) 오류 시 퓨즈 차단으로 전류가 끊길 때까지 개방을 지연하는 특정 예외·구체화 안전 규칙입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "일반 ERROR 상태 천이 규칙과 과전류 시 퓨즈 차단 후 컨택터를 개방하는 특수 안전 보호 규칙은 일반 원칙과 특정 예외 관계로 모순되지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "RS_Diag_04068",
+      "id_b": "RS_Diag_04225",
+      "reasoning": "RS_Diag_04068은 카운터 기반 디바운싱 지원을, RS_Diag_04225는 시간 기반 디바운싱 지원을 요구하며, 두 요구사항 모두 이벤트별로 선택 구성할 수 있는 디바운스 메커니즘을 AUTOSAR 진단 모듈이 함께 지원하도록 정의하므로 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "카운터 기반 디바운싱과 시간 기반 디바운싱 지원 요구사항은 이벤트별로 선택 적용되는 상호 보완적 기능으로 모순이 아닙니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

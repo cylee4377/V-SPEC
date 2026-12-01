@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RS_Diag_04258",
+      "title_ko": "진단 엔티티 및 리소스 검색 API 지원",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "엔티티/리소스 검색 응답 시간 100ms 이내, 유효 URI/식별자 반환",
+      "syrs_description": "고전압 BMS 제어기는 외부 진단기 또는 상위 시스템의 요청에 따라 지원 가능한 진단 엔티티 및 리소스 목록을 100ms 이내에 탐색하여 응답할 수 있는 시스템 인터페이스를 제공해야 한다.",
+      "srs_description": "진단 통신 관리 SW 모듈은 엔티티 및 리소스 검색 API(Discovering of Entities and Resources) 호출 시 사전 정의된 진단 엔티티 ID 및 데이터 리소스 경로 목록을 파싱하여 호출자에게 정상 전달해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 전원 인가 및 정상 진단 통신 대기 상태",
+        "input_condition": "HILS 진단 클라이언트를 통해 엔티티/리소스 검색 요청 메시지 전송",
+        "expected_result": "요청 수신 후 100ms 이내에 BMS 내 등록된 모든 엔티티 및 리소스 식별자 목록이 정상 응답되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 진단 스택 초기화 완료 및 엔티티 등록 테이블 구성 완료",
+          "input_condition": "유효한 엔티티 검색 API(GetEntitiesAndResources) 호출",
+          "expected_result": "등록된 엔티티 리스트 포인터와 리소스 개수(양수)가 에러 코드 0(E_OK)과 함께 반환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 진단 스택 초기화 완료",
+          "input_condition": "출력 버퍼 포인터에 NULL 주소 전달하여 검색 API 호출",
+          "expected_result": "SW는 널 포인터 참조를 방지하고 E_NOT_OK(또는 INVALID_PARAMETER) 오류를 안전하게 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04259",
+      "title_ko": "고장 메모리 및 DTC 처리 API 관리",
+      "asil": "ASIL-B",
+      "verification": "Fault Inj.",
+      "parameters_summary": "최대 32건 DTC 저장, 건당 64Byte Freeze-Frame, 0x19/0x14 서비스 지원",
+      "syrs_description": "고전압 BMS 제어기는 배터리 시스템의 고장 감지 시 최대 32건의 DTC 및 발생 시점의 64Byte Freeze-Frame 데이터를 비휘발성 메모리에 기록하고, 진단 서비스 요청 시 이를 조회 및 소거할 수 있어야 한다.",
+      "srs_description": "진단 이벤트 관리자(Dem) 및 DCM은 고장 처리 API를 통해 고장 이벤트 상태(DTC Status) 판독, Freeze-Frame 판독(0x19), DTC 소거(0x14) 기능을 수행하고 진단 결과를 호출자에게 반환해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 환경에서 배터리 고전압 셀 과전압(4.25V 초과) 조건 강제 유인가",
+        "input_condition": "진단 테스터를 통해 DTC 판독 서비스(0x19 02 FF) 요청 메시지 전송",
+        "expected_result": "과전압 확정 DTC와 64Byte Freeze-Frame 데이터가 100ms 이내에 긍정 응답(0x59)으로 수신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "비휘발성 메모리에 1건의 DTC(DTC Status 0x2F) 등록 완료",
+          "input_condition": "Dem_GetDTCStatusAvailabilityMask() 및 고장 조회 API 호출",
+          "expected_result": "DTC 상태 바이트가 0x2F로 정확히 반환되고 함수 반환값이 DEM_STATUS_OK이어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "고장 메모리가 최대 용량(32건)으로 완전히 찬 상태(Memory Full)",
+          "input_condition": "추가 33번째 신규 고장 이벤트 발생 API 호출",
+          "expected_result": "기존 데이터 훼손 없이 우선순위 기반 덮어쓰기 정책 또는 거절 처리 플래그를 정상 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04260",
+      "title_ko": "데이터 리소스 Read/Write 접근 API 제어",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "Read(0x22)/Write(0x2E) 지원, Security Access(3회 실패 시 10000ms 차단)",
+      "syrs_description": "고전압 BMS 제어기는 외부 진단 장치로부터 배터리 팩 데이터 리소스에 대한 읽기 및 쓰기 요청이 수신될 경우, 유효한 보안 권한 및 파라미터 유효성 검증을 거쳐 처리해야 한다.",
+      "srs_description": "진단 통신 관리 모듈(DCM)은 Data Identifier(DID)에 대한 Read(0x22)/Write(0x2E) API 요청 시, 해당 리소스의 접근 권한을 확인하고 쓰기 제한 영역은 보안 인증(Security Access) 완료 시에만 허용해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "보안 세션이 잠겨 있는 기본 진단 세션 상태",
+        "input_condition": "HILS 진단기를 통해 쓰기 제한 리소스(DID 0xF190)에 쓰기 요청(0x2E) 전송",
+        "expected_result": "BMS는 부정 응답 코드 0x33(Security Access Denied)을 회신하며 데이터 변경을 차단해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "배터리 팩 전류 측정값 100A(0x03E8) 정상 업데이트 상태",
+          "input_condition": "전류 데이터 DID Read API(Dcm_ReadDataByIdentifier) 호출",
+          "expected_result": "정상 응답 버퍼에 100A 데이터가 복사되고 E_OK를 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "보안 접근 인증 과정 진행 중",
+          "input_condition": "잘못된 보안 키(Invalid Key)를 3회 연속 입력하여 Write API 호출",
+          "expected_result": "10000ms 동안 접근 차단 타이머가 동작하고 오류 코드(NRC 0x36 또는 0x37)를 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04261",
+      "title_ko": "구성 파라미터 접근 API 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "Configuration Access 파라미터 범위 검증, 비휘발성 저장 주기 100ms 이내",
+      "syrs_description": "고전압 BMS 제어기는 차량 사양 및 배터리 시스템 구성 파라미터(Configuration Data)에 대한 접근 요청 시 데이터 무결성을 검증하고 100ms 이내에 저장 또는 조회를 완료해야 한다.",
+      "srs_description": "SW 구성 관리 모듈은 Configuration Access API 호출 시 수신된 파라미터 값이 유효 범위 내에 있는지 검증하고, 허용 범위를 벗어난 경우 변경을 거부하고 오류 상태를 반환해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "Extended 진단 세션 진입 완료",
+        "input_condition": "HILS 환경에서 배터리 용량 파라미터(Configuration Data) 유효값 변경 요청",
+        "expected_result": "100ms 이내에 구성 변경이 비휘발성 메모리에 저장되고 변경 완료 긍정 응답이 수신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "구성 파라미터 쓰기 권한 획득 상태",
+          "input_condition": "셀 최대 허용 전압 설정값을 유효 상한치인 4.25V로 설정하는 API 호출",
+          "expected_result": "파라미터 변경이 성공(E_OK)하고 내부 설정 변수에 4.25V가 반영되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "구성 파라미터 쓰기 권한 획득 상태",
+          "input_condition": "셀 최대 허용 전압 설정값을 허용 범위를 초과하는 5.00V로 전달하여 API 호출",
+          "expected_result": "범위 초과 오류(OUT_OF_RANGE)를 반환하고 기존 설정값을 변경하지 않고 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04262",
+      "title_ko": "진단 동작 및 루틴 제어 API 처리",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "Routine Control(0x31) 지원, 미지원 I/O Control 요청 시 NRC 0x31 처리",
+      "syrs_description": "고전압 BMS 제어기는 진단 장치로부터 수신된 동작 제어(Operation Control) 요청을 식별하여 인가된 루틴만 실행하고, 지원되지 않는 I/O 제어 요청에 대해서는 명확한 거부 응답을 제공해야 한다.",
+      "srs_description": "DCM은 Control of Operations API 처리 시 지원되는 진단 루틴(Routine Control 0x31)은 정상 실행하되, 지원되지 않는 I/O 제어 요청이 수신될 경우 표준 부정 응답 코드(NRC 0x31: Request Out Of Range)를 생성해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 통신 상태",
+        "input_condition": "미지원 I/O 제어 서비스 요청(2F 서비스 또는 미지원 SOVD I/O control API) 전송",
+        "expected_result": "BMS는 미지원 기능을 안전하게 차단하고 부정 응답(NRC 0x31)을 100ms 이내에 회신해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "안전 요구조건(차량 정지 및 컨택터 개방 상태) 충족",
+          "input_condition": "자가 진단 루틴 시작 API(RoutineControl Start, RID 0x0200) 호출",
+          "expected_result": "루틴 제어 API가 E_OK를 반환하며 루틴 실행 상태가 'Running'으로 천이되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "차량 주행 중(컨택터 체결 및 전류 유입 중) 상태",
+          "input_condition": "컨택터 강제 개방 루틴 제어 API 호출",
+          "expected_result": "사전 안전 조건 불만족으로 인해 실행이 즉시 차단되고 NRC 0x22(Conditions Not Correct) 오류를 반환해야 한다."
+        }
+      ]
+    }
+  ]
+}

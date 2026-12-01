@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-012",
+      "id_b": "OEM-CRS-013",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "셀 과전압에 따른 컨택터 차단 로직과 급속 충전 중 배터리 팩 온도 기반 사전 경고 로직은 감시 대상 물리량 및 제어 목적이 서로 다른 정상적인 독립 요구사항입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

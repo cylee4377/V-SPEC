@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "RS_Diag_04150",
+      "id_b": "RS_Diag_04214",
+      "reasoning": "RS_Diag_04150은 ISO 14229-1의 기본 결함 메모리(primary fault memory) 지원을, RS_Diag_04214는 사용자 정의 결함 메모리(user defined fault memories) 지원을 요구하며, 두 메모리 유형은 ISO 14229-1 및 AUTOSAR 진단 스택 내에서 상호 배타적이지 않고 동시에 병존·지원 가능한 보완적 기능입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "ISO 14229-1 표준의 기본 결함 메모리와 사용자 정의 결함 메모리를 각각 지원하는 보완적 요구사항으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "RS_Diag_04006",
+      "id_b": "RS_Diag_04098",
+      "reasoning": "RS_Diag_04006은 기본 세션과 다른 진단 세션 간 일반적인 전환 관리를 정의하고, RS_Diag_04098은 그중 프로그래밍 세션($1002) 진입 시 부트로더 연동, 환경 조건 점검 및 NRC 0x78 응답 처리 절차를 구체화한 것으로 일반 원칙과 상세 구현 간의 정상적인 보완 관계입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "일반 진단 세션 전환 요구사항과 프로그래밍 세션 전환 시 부트로더 연동 상세 요구사항 간의 정상적인 구체화 관계입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "id_b": "RIT-READ_RESPONSE_MESSAGE_FORMAT",
+      "reasoning": "req_a는 외부에서 MCU로 전송하는 레지스터 읽기 요청 메시지(CAN ID 0x800, 1바이트 주소)를, req_b는 이에 대한 MCU의 읽기 응답 메시지(CAN ID 0x801, 1바이트 데이터)를 정의하며, 서로 다른 CAN ID와 통신 방향을 가진 정상적인 요청-응답 페어입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "BQ76952 레지스터 읽기를 위한 CAN 요청 메시지(0x800)와 응답 메시지(0x801)를 정의한 정상적인 통신 프로토콜 페어입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "FOX-ILCK-CIRCUIT_DESCRIPTION",
+      "id_b": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+      "reasoning": "req_a는 인터록 전류가 10mA를 초과해 닫힘 상태일 때 비교기가 핀을 Low로 당기는 하드웨어 회로와 전압·전류 센싱 구조를 기술하고, req_b는 해당 피드백 핀의 Low를 닫힘(High를 열림)으로 판별하고 회로에 명시된 ADC 측정값을 데이터베이스에 저장하는 소프트웨어 동작을 기술하여 극성과 기능이 일치하는 정상적인 HW-SW 보완 관계입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "인터록 회로의 하드웨어 감지 로직(Low=닫힘) 및 측정 구조와 이를 읽어 처리하는 소프트웨어 감시 로직 간의 일관된 보완 관계입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

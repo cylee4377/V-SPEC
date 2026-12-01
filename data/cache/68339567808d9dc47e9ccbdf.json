@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-002",
+      "id_b": "FOX-CAN-MESSAGES_TO_SEND",
+      "reasoning": "OEM-CRS-002는 CPU 부하 절감을 위해 모든 CAN 주기 송신 태스크의 실행 주기를 최소 20ms 이상으로 제한하는 반면, FOX-CAN-MESSAGES_TO_SEND는 10ms 태스크에서 CAN_PeriodicTransmit()을 매 10ms마다 호출하고 10ms 배수 주기의 송신을 요구하여 실행 주기 제약이 수학적으로 양립할 수 없습니다.",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Major",
+      "summary": "CAN 주기 송신 태스크 실행 주기를 최소 20ms 이상으로 제한하는 요구사항과 10ms 태스크에서 매 10ms마다 주기 송신 함수를 호출해야 하는 요구사항이 충돌합니다.",
+      "customer_qa_draft": "OEM-CRS-002에서는 CAN 주기 송신 태스크 실행 주기를 최소 20ms 이상으로 제한하고 있으나, FOX-CAN-MESSAGES_TO_SEND에서는 10ms 태스크 기반의 CAN_PeriodicTransmit() 호출을 요구하고 있습니다. CAN 송신 기본 태스크 주기를 10ms와 20ms 중 어느 기준으로 통일할지 확인 및 사양 개정을 요청드립니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OEM-CRS-003",
+      "id_b": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "reasoning": "OEM-CRS-003은 ERROR 상태에서 결함 해소 후 500ms 경과 시 상위 제어기(VCU)의 요청 없이 자동으로 STANDBY 상태로 복귀할 것을 요구하나, FOX-BMS-STATE_MACHINE_BEHAVIOR는 결함 해소와 더불어 외부 CAN을 통한 명시적 STANDBY 요청이 수신된 경우에만 ERROR 상태를 벗어날 수 있다고 규정하여 복구 조건이 상호 배타적입니다.",
+      "is_conflict": true,
+      "conflict_type": "복구 조건 충돌",
+      "severity": "Critical",
+      "summary": "ERROR 상태에서 STANDBY 상태로의 복귀 조건이 '상위 제어기 요청 없는 500ms 후 자동 복구'와 '외부 STANDBY 요청 필수'로 상호 모순됩니다.",
+      "customer_qa_draft": "OEM-CRS-003(결함 해소 500ms 후 VCU 요청 없이 자동 STANDBY 복귀)과 FOX-BMS-STATE_MACHINE_BEHAVIOR(결함 해소 및 CAN STANDBY 요청 수신 시에만 복귀) 간에 ERROR 상태 복구 정책이 충돌합니다. ASIL-C 안전 목표를 고려하여 최종 적용할 상태 천이 및 복구 조건을 명확히 확정해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OEM-CRS-004",
+      "id_b": "OEM-CRS-011",
+      "reasoning": "OEM-CRS-004는 셀 전압 4.20V 초과 즉시 치명 결함 확정 및 고전압 차단을 요구하는 반면, OEM-CRS-011은 더 높은 4.25V 초과 시 컨택터 차단 없는 사전 경고 및 출력 제한을 요구하여 심각도가 높은 차단 임계값이 사전 경고 임계값보다 낮게 설정된 임계값 역전이 발생했습니다.",
+      "is_conflict": true,
+      "conflict_type": "임계값 역전",
+      "severity": "Critical",
+      "summary": "셀 과전압 고전압 차단 임계값(4.20V)이 사전 경고 및 출력 제한 임계값(4.25V)보다 낮게 정의되어 다단계 보호 계층이 역전되었습니다.",
+      "customer_qa_draft": "OEM-CRS-004의 과전압 치명 결함 차단 기준(4.20V)이 OEM-CRS-011의 과전압 사전 경고 기준(4.25V)보다 낮아, 사전 경고가 동작하기 전에 고전압 차단이 먼저 발동하는 임계값 역전이 확인됩니다. 경고(Warning)와 차단(Fatal Error) 임계값의 정상적인 계층 기준을 재검토 및 수정 요청드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-005",
+      "id_b": "RIT-MEMORY_CONSTRAINTS",
+      "reasoning": "OEM-CRS-005는 고장 Freeze-frame 저장을 위해 최소 128KB 이상의 비휘발 메모리 공간을 요구하지만, RIT-MEMORY_CONSTRAINTS는 대상 MCU(STM32F334r8)의 전체 가용 Flash 메모리가 64KB로 제한됨을 명시하고 있어 하드웨어 저장 용량 상한을 명백히 초과합니다.",
+      "is_conflict": true,
+      "conflict_type": "하드웨어 제약 충돌",
+      "severity": "Major",
+      "summary": "Freeze-frame 상시 저장에 요구되는 비휘발 메모리 용량(최소 128KB)이 명시된 MCU 전체 Flash 메모리 한계(64KB)를 초과하여 단일 제어기 내에서 구현할 수 없습니다.",
+      "customer_qa_draft": "OEM-CRS-005는 Freeze-frame 저장을 위해 최소 128KB 이상의 비휘발 메모리를 요구하나, RIT-MEMORY_CONSTRAINTS 기준 MCU(STM32F334r8)의 전체 Flash 용량은 64KB입니다. 외부 비휘발 메모리(EEPROM/Flash) 추가 또는 MCU 사양 상향이 전제된 것인지, 아니면 저장 건수/용량 요구사항 축소가 필요한지 확인을 요청드립니다."
+    }
+  ]
+}

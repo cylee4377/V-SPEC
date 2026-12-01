@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "req_id": "VCU-001",
+      "status": "MODIFIED",
+      "change_summary": "인버터 디레이팅 기준 온도가 110°C에서 105°C로 낮아지고 디레이팅 토크 제한값이 150 Nm에서 120 Nm로 변경되었습니다."
+    },
+    {
+      "req_id": "VCU-002",
+      "status": "MODIFIED",
+      "change_summary": "통신 인터페이스 및 전송 속도가 파워트레인 CAN(500 kbps)에서 CAN-FD(2,000 kbps)로 변경되었습니다."
+    }
+  ]
+}

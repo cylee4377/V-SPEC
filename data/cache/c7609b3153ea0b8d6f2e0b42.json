@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "FOX-CONT-INITIALIZATION",
+      "title_ko": "컨택터 모듈 초기화 및 설정 검증",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "SPS 채널 유효 범위 검증, 등록 컨택터 채널 소속 검증, 초기화 실패 시 Failsafe 진입",
+      "syrs_description": "시스템 전원 인가 시 BMS는 등록된 모든 컨택터 및 프리차지 스위치의 하드웨어 구동 채널(SPS) 매핑 및 설정 유효성을 검증하고, 유효하지 않은 채널 할당이 감지될 경우 고전압 투입을 원천 차단해야 한다.",
+      "srs_description": "CONT_Initialize() 함수는 시스템 시작 시 호출되어 등록된 모든 컨택터의 SPS 채널 범위 및 중복 할당 여부를 검사해야 하며, 설정 불일치 감지 시 오류 코드를 반환하고 BMS 상태를 안전 상태(Safe-State)로 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 전원 인가 전, SPS 채널 설정 테이블 구성 완료 상태",
+        "input_condition": "정상 SPS 채널 범위(0~7) 외 유효하지 않은 채널 번호(0xFF)가 할당된 설정 주입 후 기동",
+        "expected_result": "BMS가 CONT_Initialize() 실패를 감지하고 시스템 초기화를 중단하며 메인 릴레이 구동 신호를 활성화하지 않아야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "컨택터 설정 구조체에 유효한 SPS 채널(Channel 0 ~ 7) 매핑",
+          "input_condition": "CONT_Initialize() 호출",
+          "expected_result": "함수가 E_OK(0x00)를 반환하고 모든 컨택터 상태 레지스터가 OPEN으로 정상 초기화되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "컨택터 2개에 동일한 SPS 채널 ID(Channel 1)가 중복 할당된 결함 설정 주입",
+          "input_condition": "CONT_Initialize() 호출",
+          "expected_result": "채널 중복 오류를 감지하여 E_NOT_OK를 반환하고 Failsafe 오류 플래그가 설정되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-CONT-SWITCHING_INTERFACE",
+      "title_ko": "컨택터 개폐 및 긴급 차단 인터페이스",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "비상 차단 응답시간 10ms 이내, 상태 불일치 판정 50ms, 피드백 진단 주기 10ms",
+      "syrs_description": "BMS는 각 고전압 스트링의 메인 및 프리차지 컨택터를 독립적으로 제어해야 하며, 비상 정지 또는 안전 결함 발생 시 10ms 이내에 모든 프리차지 및 메인 컨택터를 즉각 개방 차단해야 한다.",
+      "srs_description": "컨택터 드라이버는 CONT_CloseContactor(), CONT_OpenContactor(), CONT_ClosePrecharge(), CONT_OpenPrecharge()를 통해 SPS_RequestContactorState()를 호출하여 레지스터를 갱신해야 하며, 비상 차단 요구 시 CONT_OpenAllPrechargeContactors() 및 CONT_OpenAllContactors()를 통해 10ms 이내에 전체 차단 명령을 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "메인 컨택터 및 프리차지 컨택터가 CLOSED 상태로 전력 공급 중",
+        "input_condition": "HILS를 통해 치명 안전 결함 신호(E-Stop 트리거) 주입",
+        "expected_result": "E-Stop 신호 감지 시점부터 10ms 이내에 모든 컨택터 구동 SPS 디지털 출력이 High-Z/LOW(OPEN) 상태로 전이되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "초기 상태 컨택터 OPEN 상태",
+          "input_condition": "CONT_CloseContactor(CONT_PLUS) 호출",
+          "expected_result": "SPS_RequestContactorState()가 해당 채널 CLOSE 요구로 호출되고 내부 레지스터 상태가 REQUESTED_CLOSE로 변경되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "메인 컨택터 CLOSE 명령 유지 상태에서 50ms 이상 피드백 불일치(NO 접점 미체결) 모의 신호 주입",
+          "input_condition": "10ms 주기로 CONT_CheckFeedback() 실행",
+          "expected_result": "50ms 초과 시 CONT_OpenAllContactors()가 자동 호출되고 Fatal 진단 이벤트가 발생해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "FOX-DIAG-DETAILED_DESCRIPTION",
+      "title_ko": "진단 엔진 및 디바운스 필터 관리",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "3단계 심각도(Info, Warning, Fatal Error), CAN 경고 전송 10ms 주기, 치명 결함 지연 100ms",
+      "syrs_description": "BMS는 모든 감시 항목의 노이즈 및 일시적 외란에 의한 오진단을 방지하기 위해 파라미터별 디바운스 카운터를 적용해야 하며, 고장 심각도(Info, Warning, Fatal Error)에 따라 차별화된 시스템 안전 응답을 수행해야 한다.",
+      "srs_description": "진단 엔진은 diag_diagnosisIdConfiguration 테이블을 기반으로 감시 항목별 임계치 및 디바운스 카운터를 관리해야 하며, Warning 판정 시 컨택터 개방 없이 10ms 주기로 CAN 경고 메시지를 송신하고 Fatal Error 판정 시 100ms 지연 후 안전 상태로 천이시켜야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 정상 통신 및 운전 중 상태",
+        "input_condition": "설정된 디바운스 시간(100ms) 미만의 단일 노이즈 펄스(30ms)를 진단 파라미터 위반 신호로 인가",
+        "expected_result": "디바운스 카운터 미충족으로 오류 플래그가 확정되지 않고 시스템 경고 또는 컨택터 차단이 유발되지 않아야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "특정 진단 ID의 디바운스 임계치가 5회(50ms)로 설정된 상태",
+          "input_condition": "연속 5주기(50ms) 동안 허용 한계 초과 입력 전달",
+          "expected_result": "5번째 주기에서 진단 콜백이 호출되어 오류 플래그가 Set 상태로 전이되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 운전 상태",
+          "input_condition": "Fatal Error 진단 항목에 대해 100ms 이상 지속되는 한계 초과 결함 주입",
+          "expected_result": "100ms 지연 후 ERROR 상태 천이 콜백이 실행되고 시스템 비상 정지 함수가 트리거되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-BQ76952_CAN_CONTROL",
+      "title_ko": "BQ76952 AFE용 CAN-I2C 브리지 통신",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "I2C 게이트웨이 인터페이스, 통신 타임아웃 50ms, CAN 오류 브로드캐스트 20ms 이내",
+      "syrs_description": "BMS는 팩 분리 상태 또는 검사 모드에서 외부 툴이 CAN 네트워크를 통해 BQ76952 배터리 모니터링 IC의 내부 레지스터에 접근할 수 있도록 I2C 게이트웨이 기능을 제공해야 한다.",
+      "srs_description": "SW는 수신된 CAN 진단 명령을 STM32F334R8의 I2C 트랜잭션으로 변환하여 BQ76952와 통신해야 하며, I2C 통신 두절(50ms 이상 무응답) 감지 시 20ms 이내에 오류 플래그를 CAN 메시지로 브로드캐스트해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "배터리 팩 분리 검사 벤치에 BMS 장착 및 CAN 통신 활성화 상태",
+        "input_condition": "CAN 포트를 통해 BQ76952 셀 전압 레지스터 읽기 요청 프레임 전송",
+        "expected_result": "BMS가 I2C를 통해 BQ76952 레지스터 값을 수신한 뒤 100ms 이내에 해당 전압 데이터를 CAN 응답 프레임으로 송출해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "AFE I2C 인터페이스 정상 대기 상태",
+          "input_condition": "단일 레지스터 읽기 CAN 메시지 수신",
+          "expected_result": "I2C 마스터 트랜잭션이 성공하고 변환된 CAN 응답 프레임에 동일한 레지스터 데이터가 반환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "AFE I2C 버스 라인 풀다운(SDA/SCL Low 고장) 모의",
+          "input_condition": "레지스터 제어 CAN 요청 전송 및 50ms 통신 타임아웃 유발",
+          "expected_result": "50ms 타임아웃 감지 즉시 20ms 이내에 CAN 에러 응답 프레임이 송신되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RIT-CHARGING",
+      "title_ko": "충전 제어 핸드셰이크 및 건전성 진단",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "충전기 핸드셰이크 프로토콜, 배터리 팩 건전성 모니터링, 충전 후 셀 밸런싱 연계",
+      "syrs_description": "BMS는 충전기 연결 시 표준 핸드셰이크 통신을 완결하고 배터리 팩의 건전성(Health) 상태를 주기적으로 보고해야 하며, 충전 완료 후 셀 간 편차 해소를 위한 셀 밸런싱을 제어해야 한다.",
+      "srs_description": "충전 관리 모듈은 충전 컨트롤러와의 핸드셰이크 상태 머신을 실행하여 충전 허용 여부를 결정하고, 배터리 건전성 상태를 주기적으로 보고해야 하며, 충전 종료 이벤트 수신 후 셀 밸런싱 모듈을 구동해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 충전 대기 상태 및 HILS 충전기 시뮬레이터 연결",
+        "input_condition": "충전기 연결 신호 및 정상 핸드셰이크 파라미터 전송",
+        "expected_result": "BMS가 충전기 핸드셰이크를 완료하고 충전 승인 메시지 전송 및 메인 충전 경로를 체결해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "배터리 팩 건강 상태(SoH, 전압, 온도) 정상 범위",
+          "input_condition": "충전 개시 명령 및 완충 플래그 도달",
+          "expected_result": "충전 상태 머신이 완충(CHARGED)으로 전이되고 후속 셀 밸런싱 루틴이 활성화되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "충전 핸드셰이크 진행 중",
+          "input_condition": "배터리 팩 내부 이상(과온 또는 통신 두절) 건전성 결함 신호 주입",
+          "expected_result": "BMS가 충전 핸드셰이크를 즉각 중단하고 충전 거부 플래그를 충전 컨트롤러에 송신해야 한다."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "id_b": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "foxBMS의 기본 상태 머신(STANDBY/NORMAL/ERROR) 동작과 충전 제어기와의 핸드셰이크 및 BMS OK 신호 제어 요구사항은 상호 보완적인 기능으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "FOX-BMS-SAFETY_BEHAVIOR",
+      "id_b": "RIT-NOTIFICATION_OF_BQ76952_STATE",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "과전류 차단 시 접점 융착 방지 안전 로직과 BQ76952 모니터링 IC의 상태를 CANopen으로 전송하는 통신 요구사항은 독립적이며 충돌이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "FOX-BMS-SAFETY_BEHAVIOR",
+      "id_b": "RIT-DIAGNOSTICS",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "과전류 상황에서의 안전 차단 제어 정책과 비안전 진단 데이터(온도, 전압 등) 수집 및 브로드캐스트 요구사항 간에 기능적 상충이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "FOX-BMS-SAFETY_BEHAVIOR",
+      "id_b": "RIT-SAFETY",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "컨택터 융착 방지를 위한 과전류 차단 보호 로직과 시스템 전반의 안전 기능 범위 정의는 상위 및 하위 구현 수준의 차이일 뿐 상호 모순되지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 4,
+      "id_a": "FOX-BMS-INTERACTION_SUMMARY",
+      "id_b": "RS_Diag_04059",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "BMS 내부 데이터베이스 및 상태머신 상호작용 구조와 AUTOSAR 진단 물리 계층의 타이밍 파라미터 런타임 변경 요구사항은 상이한 계층의 규격으로 충돌이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 5,
+      "id_a": "FOX-BMS-INTERACTION_SUMMARY",
+      "id_b": "RIT-OPERATIONS",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "SW 내부 데이터 타당성 검증/상태머신 인터랙션과 차량 레벨의 BMS OK 하드웨어 인터록 신호 출력 제어는 상호 배타적이지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 6,
+      "id_a": "FOX-BMS-INTERACTION_SUMMARY",
+      "id_b": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "BMS 타당성 검증 데이터 기반 내부 상태 천이와 충전기 인터록/하트비트 기반 핸드셰이크 동작은 서로 다른 제어 흐름을 기술하며 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 7,
+      "id_a": "FOX-CAN-DESCRIPTION",
+      "id_b": "SRS_Can_01111",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "정적 배열 기반 CAN 송수신 메시지 정의 방식과 AUTOSAR CanTp(전송 계층) 아키텍처 인터페이스 요구사항 간에 논리적 충돌이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

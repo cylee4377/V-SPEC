@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "RIT-MEMORY_CONSTRAINTS",
+      "id_b": "RS_Diag_04150",
+      "reasoning": "req_a는 STM32F334r8의 전체 바이너리 크기를 64KB Flash 이내로 엄격히 제한하는 반면, req_b는 ISO 14229-1 기반의 AUTOSAR 기본 고장 메모리(Primary Fault Memory) 지원을 요구하고 있어, 제한된 64KB 메모리 자원 내에 AUTOSAR 진단 스택(DCM/DEM/NvM 등)과 BMS 응용 소프트웨어를 동시에 수용할 수 없는 심각한 용량 초과 위험이 존재합니다.",
+      "is_conflict": true,
+      "conflict_type": "하드웨어 제약 충돌",
+      "severity": "Major",
+      "summary": "64KB Flash 메모리 상한 제약과 ISO 14229-1 기반 AUTOSAR 고장 메모리 구현 요구사항 간에 심각한 하드웨어 자원 초과 충돌이 발생합니다.",
+      "customer_qa_draft": "단일 BMS 제어기(STM32F334r8, Flash 64KB 제한)에 ISO 14229-1 기반 AUTOSAR 고장 메모리 및 관련 진단 스택을 모두 탑재할 경우 Flash 용량 상한을 초과할 가능성이 높습니다. MCU 메모리 사양 상향 또는 경량화된 진단 프로토콜/고장 기록 범위 축소에 대한 검토 및 기준 확정을 요청드립니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "RIT-CONTROL_OF_THE_BMS_OK_SIGNAL",
+      "id_b": "FOX-BMS-STATE_MACHINE_BEHAVIOR",
+      "reasoning": "req_a는 오류 상태(Error state) 탈출을 위해 특정 연속 CAN 메시지 시퀀스(specific series of CAN messages) 입력을 요구하는 반면, req_b는 결함 원인 제거 후 상태 머신으로 단일 STANDBY 요청을 전송해야만 ERROR 상태에서 벗어날 수 있도록 규정하여 두 문서 간 결함 복구 절차 및 CAN 명령 방식이 서로 다릅니다.",
+      "is_conflict": true,
+      "conflict_type": "복구 조건 충돌",
+      "severity": "Major",
+      "summary": "BMS 오류 상태에서의 복구 조건 및 CAN 해제 명령 방식(연속 특정 CAN 메시지 시퀀스 vs 결함 원인 제거 후 STANDBY 요청)이 상충합니다.",
+      "customer_qa_draft": "오류 상태 진입 후 복구 시, 특정 연속 CAN 메시지 시퀀스를 통한 리셋 방식(RIT-CONTROL_OF_THE_BMS_OK_SIGNAL)과 결함 원인 제거 후 STANDBY 상태 전환 요청 방식(FOX-BMS-STATE_MACHINE_BEHAVIOR) 중 단일 제어기에 적용할 공식 오류 복구 시퀀스를 명확히 통합·확정해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "RIT-READ_REQUEST_MESSAGE_FORMAT",
+      "id_b": "RS_Diag_04005",
+      "reasoning": "req_b는 외부 진단/서비스 접근 시 UDS 0x27(SecurityAccess)을 통해 보안 레벨 및 접근 권한을 검증하도록 요구하나, req_a는 별도의 보안 인증이나 UDS 계층 없이 확장 CAN ID 0x800(DLC 1)의 원시 메시지만으로 핵심 배터리 감시 IC(BQ76952) 레지스터에 직접 읽기 접근을 허용하고 있습니다.",
+      "is_conflict": true,
+      "conflict_type": "보안 접근 충돌",
+      "severity": "Major",
+      "summary": "UDS 0x27 기반 보안 접근 통제 요구사항과 비인증 원시 CAN 메시지(0x800)를 통한 BQ76952 레지스터 직접 읽기 허용 요구사항이 충돌합니다.",
+      "customer_qa_draft": "외부 CAN ID 0x800을 이용한 BQ76952 레지스터 직접 읽기 기능이 AUTOSAR UDS 0x27(SecurityAccess) 보안 레벨 통제 없이 허용되어 보안 정책과 상충합니다. 해당 기능을 UDS 서비스 및 SecurityAccess 인증 하위로 편입할지, 아니면 양산 환경에서 비활성화/차단할지 확인 부탁드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-001",
+      "id_b": "FOX-BMS-SAFETY_BEHAVIOR",
+      "reasoning": "req_a는 500A 초과 과전류 감지 시 퓨즈 용단 여부와 무관하게 5ms 이내에 모든 메인 컨택터를 즉시 강제 개방하도록 요구하는 반면, req_b는 컨택터 용착 방지를 위해 퓨즈가 용단되어 전류가 차단될 때까지 대기한 후에만 컨택터를 개방하도록 정반대의 안전 동작을 강제합니다.",
+      "is_conflict": true,
+      "conflict_type": "안전 로직 충돌",
+      "severity": "Critical",
+      "summary": "과전류 발생 시 퓨즈 용단 여부와 무관하게 5ms 내 즉시 컨택터를 개방하라는 요구와 퓨즈 용단 후 전류 차단 시까지 대기 후 개방하라는 요구가 정면 충돌합니다.",
+      "customer_qa_draft": "과전류(500A 초과 등) 발생 시 퓨즈 용단과 무관하게 5ms 이내 즉시 컨택터를 개방할지(OEM-CRS-001), 컨택터 용착 방지를 위해 퓨즈 용단 완료 후 개방할지(FOX-BMS-SAFETY_BEHAVIOR) 안전 동작 우선순위가 상충합니다. 컨택터 차단 정격 및 ASIL 안전 목표를 고려하여 최종 차단 시퀀스 기준을 확정해 주시기 바랍니다."
+    }
+  ]
+}

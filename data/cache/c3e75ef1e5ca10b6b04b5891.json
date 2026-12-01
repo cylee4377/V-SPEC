@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-012",
+      "id_b": "OEM-CRS-013",
+      "reasoning": "OEM-CRS-012는 셀 과전압(4.30V 초과) 시 100ms 이내 컨택터를 개방하는 차단 로직이고, OEM-CRS-013은 급속 충전 중 온도(55℃ 초과 또는 5℃/min 이상) 조건에서 10ms 이내 CAN 경고를 송신하는 로직으로 감시 대상과 동작 목적이 서로 달라 동일 시스템 내에서 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "두 요구사항은 각각 셀 과전압 차단과 열폭주 조기 경고라는 독립적인 안전·경고 기능을 정의하고 있어 상호 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

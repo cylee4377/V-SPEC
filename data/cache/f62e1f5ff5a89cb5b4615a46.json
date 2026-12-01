@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OEM-CRS-006",
+      "id_b": "FOX-ILCK-SOFTWARE_DESCRIPTION",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "foxBMS 인터록 소프트웨어는 단선 시 DIAG 모듈로 에러를 보고하는 메커니즘을 설명하며, OEM의 주행 중 컨택터 유지 및 경고등 점등 정책과 직접 충돌하지 않고 공존 가능합니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OEM-CRS-007",
+      "id_b": "FOX-CAN-MESSAGES_TO_RECEIVE",
+      "is_conflict": true,
+      "conflict_type": "실시간 아키텍처 충돌",
+      "severity": "Major",
+      "summary": "OEM 요구사항은 수신 인터럽트(ISR) 내에서 큐를 거치지 않고 DB에 직접 기록하도록 요구하나, 코어 아키텍처는 ISR 내 DB 직접 접근을 명시적으로 금지하고 수신 큐와 1ms 태스크를 통해 간접 처리하도록 설계되어 정면 충돌합니다.",
+      "customer_qa_draft": "[요구사항 개정 요청] OEM-CRS-007은 CAN ISR 내부에서 DB 직접 갱신을 요구하고 있으나, 이는 foxBMS 및 RTOS 아키텍처의 ISR-태스크 동기화 및 자원 보호 원칙에 위배됩니다. 수신 큐(RxQueue)를 통한 1ms 주기 태스크 기반 DB 갱신 구조를 수용하거나, ISR 전용 무잠금(Lock-free) 버퍼 구조로 요구사항 사양을 변경해 주실 것을 제안합니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OEM-CRS-008",
+      "id_b": "RS_Diag_04068",
+      "is_conflict": true,
+      "conflict_type": "진단 정책 충돌",
+      "severity": "Major",
+      "summary": "AUTOSAR 진단 규격은 신호 품질 향상 및 지터 방지를 위해 디바운스 카운터 메커니즘 적용을 필수로 규정하지만, OEM 요구사항은 디바운스 지연을 전면 배제하고 0ms 단일 샘플 감지로 즉시 DTC를 확정하도록 강제하여 표준 진단 정책과 충돌합니다.",
+      "customer_qa_draft": "[진단 사양 협의] OEM-CRS-008에서 모든 고장에 대해 0ms 단일 샘플 즉시 DTC 확정을 요구하고 있으나, 노이즈 및 과도 신호에 의한 오진단을 방지하기 위해 AUTOSAR RS_Diag_04068 표준 디바운스 메커니즘 적용이 필수적입니다. 치명 결함과 일반 결함을 분리하여 결함 유형별 디바운스 카운터 적용을 허용하는 방향으로 개정을 요청드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OEM-CRS-009",
+      "id_b": "SRS_Can_01055",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "AUTOSAR 사양은 드라이버가 Bus-Off 상태를 CanIf에 콜백으로 통지하는 표준 인터페이스를 규정한 것이며, 통지 이후 상위 레벨에서 자동 복구를 수행하지 않고 영구 중지하는 OEM 정책과 양립 가능합니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 4,
+      "id_a": "OEM-CRS-010",
+      "id_b": "RIT-PERFORMANCE_OF_HANDSHAKE_WITH_CHARGE_CON",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "RIT 사양은 충전 안전 상태 판단 시 OK 신호를 비활성화할 수 있다는 제어 핸드셰이크 권한을 설명하며, 특정 온도 조건에서 전류 감쇄(Derating)를 수행하는 세부 안전 정책과 논리적 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 5,
+      "id_a": "OEM-CRS-011",
+      "id_b": "OEM-CRS-012",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "4.25V에서 사전 경고 및 출력 제한 후 4.30V에서 컨택터 차단으로 이어지는 정상적인 계층형 다단계 안전 보호 로직입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 6,
+      "id_a": "OEM-CRS-014",
+      "id_b": "FOX-CAN-MESSAGES_TO_SEND",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "OEM이 요구한 100ms 송신 주기는 foxBMS의 10ms 주기 태스크 기반 송신 규칙(10의 배수)을 완벽히 만족하므로 정상적으로 구현 가능합니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 7,
+      "id_a": "OEM-CRS-013",
+      "id_b": "OEM-CRS-016",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "45℃ 초과 시 냉각 펌프 가동을 요청하고 55℃ 초과 시 열폭주 조기 경고를 송신하는 정상적인 다단계 열관리 및 안전 경고 프로세스입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

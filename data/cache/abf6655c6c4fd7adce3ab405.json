@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "RS_Diag_04268",
+      "title_ko": "SOVD 클라이언트 OAuth 인증 제어",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "OAuth 기반 클라이언트 인증, 보안 토큰 검증, 세션 보안 관리",
+      "syrs_description": "BMS 제어기는 외부 진단 툴 또는 서비스 지향 차량 진단(SOVD) 클라이언트의 접근 요청 시 OAuth 기반 보안 인증 방식을 통해 적법한 클라이언트인지 검증하고 비인가 접근을 차단해야 한다.",
+      "srs_description": "BMS 진단 통신 모듈(DCM/SOVD 어댑터)은 SOVD 클라이언트로부터 전송된 OAuth 보안 토큰을 수신하여 유효성을 검증해야 하며, 유효한 토큰이 확인된 경우에 한하여 진단 세션 권한을 부여하고 인증 실패 시 접근을 차단해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS와 진단 테스터 간 SOVD 네트워크 통신이 체결되어 있다.",
+        "input_condition": "외부 테스터에서 유효한 OAuth 토큰을 포함한 SOVD 인증 요청 프레임을 전송한다.",
+        "expected_result": "BMS가 토큰 검증을 정상 완료하고 인증 성공 응답을 반환하며 진단 데이터 접근을 허용한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SOVD 인증 핸들러 태스크가 활성화 상태이다.",
+          "input_condition": "정상 서명된 OAuth 액세스 토큰을 매개변수로 전달하여 인증 API를 호출한다.",
+          "expected_result": "인증 결과로 STATUS_OK를 반환하고 클라이언트 인증 상태 플래그를 TRUE로 설정한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SOVD 인증 핸들러 태스크가 활성화 상태이다.",
+          "input_condition": "만료되거나 서명이 위조된 OAuth 토큰을 전달하여 인증 API를 호출한다.",
+          "expected_result": "인증 에러 코드를 반환하고 클라이언트 접근 권한을 거부하며 인증 상태 플래그를 FALSE로 유지한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04269",
+      "title_ko": "SOVD 클래식 진단 어댑터 변환 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "SOVD-UDS 프로토콜 변환, Classic Diagnostic Adapter 지원",
+      "syrs_description": "BMS 시스템은 SOVD 기반 진단 요청 메시지를 수신하여 Classic UDS 진단 서비스 요청으로 변환하고, 그 결과를 다시 SOVD 응답으로 변환하여 송신하는 Classic Diagnostic Adapter 기능을 제공해야 한다.",
+      "srs_description": "진단 통신 관리자(DCM)의 SOVD 어댑터 SW 계층은 SOVD 형식의 서비스 요청을 ISO 14229 UDS 요청 메시지로 맵핑하여 내부 진단 스택에 전달하고, UDS 응답을 SOVD 규격으로 재구성하여 전송해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 진단 시스템이 가동 중이며 HILS 환경에서 SOVD 프로토콜 스택이 연결되어 있다.",
+        "input_condition": "SOVD 어댑터를 통해 배터리 셀 전압 판독 요청(SOVD Read Data)을 주입한다.",
+        "expected_result": "내부 UDS Service 0x22로 변환 처리되어 정상 데이터가 판독되고, 최종 SOVD 응답 프레임이 정상 출력된다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SOVD 2 UDS 변환 모듈이 초기화되어 있다.",
+          "input_condition": "유효한 SOVD Read Resource 식별자를 포함한 요청 구조체를 입력한다.",
+          "expected_result": "대응하는 UDS DID 식별자로 정확히 매핑되고 내부 UDS 라우팅 함수가 호출된다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SOVD 2 UDS 변환 모듈이 초기화되어 있다.",
+          "input_condition": "지원되지 않거나 잘못된 형식의 SOVD 요청 식별자를 주입한다.",
+          "expected_result": "변환 에러를 감지하고 매핑 실패 상태 코드 및 Not Supported 응답 메시지를 생성한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04270",
+      "title_ko": "진단 인에이블 조건 변경 통지",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "Enable Condition 상태 변경 감지, 모니터링 애플리케이션 통지 이벤트",
+      "syrs_description": "BMS 제어기는 진단 고장 감시를 위한 활성화 조건(Enable Condition)의 상태 변화가 발생했을 때, 연계된 고장 모니터링 애플리케이션에 해당 상태 변경 이벤트를 실시간으로 통지해야 한다.",
+      "srs_description": "진단 이벤트 관리자(DEM)는 특정 진단 이벤트에 할당된 Enable Condition의 충족/불충족 상태가 천이될 때, 등록된 감시 애플리케이션의 콜백 함수 또는 통지 인터페이스를 즉시 호출하여 상태 변경을 반영해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS 제어기 전원 인가 상태이며 저전압 및 고전압 모니터링이 활성화되어 있다.",
+        "input_condition": "HILS에서 저전압 전원(KL30)을 정상 범위 외로 변경하여 저전압 감시 Enable Condition을 불충족 상태로 전환한다.",
+        "expected_result": "진단 시스템이 Enable Condition 비활성화를 감지하고 해당 진단 모니터링 기능의 실행을 중단한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "DEM 모듈이 정상 가동 중이며 모니터링 컴포넌트의 콜백 함수가 등록되어 있다.",
+          "input_condition": "특정 Enable Condition ID의 상태를 Inactive에서 Active로 변경하는 API를 호출한다.",
+          "expected_result": "등록된 콜백 함수가 호출되어 새로운 상태 플래그(Active)가 전달되고 진단 실행 플래그가 갱신된다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "DEM 모듈이 정상 가동 중이다.",
+          "input_condition": "유효하지 않은 Enable Condition ID를 대상으로 상태 변경 API를 호출한다.",
+          "expected_result": "함수는 에러 코드(DEM_E_PARAM_INVALID)를 반환하고 기존 모니터링 상태에 영향을 주지 않는다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04271",
+      "title_ko": "UDS 0x29 인증서 전송 처리",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "0x29 (ISO 14229-1:2020 Authentication), Sub-function TransmitCertificate",
+      "syrs_description": "BMS 시스템은 ISO 14229-1:2020 기반 진단 서비스 0x29(Authentication)의 TransmitCertificate 부기능을 지원하여 외부 클라이언트가 전달한 인증서를 수신 및 파싱하고 보안 저장소에 기록할 수 있어야 한다.",
+      "srs_description": "진단 통신 관리자(DCM)는 UDS 0x29 서비스 요청 수신 시 Sub-function TransmitCertificate를 판별하고, 인증서 데이터를 검증하여 내부 AUTOSAR 보안 모듈(Crypto/KeyM) 또는 애플리케이션으로 안전하게 전달해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 Extended Session에 진입해 있고 테스터 통신이 연결되어 있다.",
+        "input_condition": "CAN 진단 채널을 통해 0x29 서비스 및 TransmitCertificate 부기능과 유효한 인증서 페이로드를 송신한다.",
+        "expected_result": "BMS는 인증서를 성공적으로 저장하고 UDS 0x69 긍정 응답(Positive Response)을 테스터로 회신한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "DCM 0x29 서비스 핸들러가 대기 상태이다.",
+          "input_condition": "서비스 ID 0x29 및 유효한 TransmitCertificate 헤더와 규격화된 X.509 인증서 버퍼를 주입한다.",
+          "expected_result": "버퍼 파싱이 성공하고 키 관리 모듈(KeyM)에 인증서 저장이 정상 요청되며 NRC 없이 긍정 응답을 준비한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "DCM 0x29 서비스 핸들러가 대기 상태이다.",
+          "input_condition": "손상된 길이 필드 또는 손상된 인증서 포맷의 0x29 요청 메시지를 주입한다.",
+          "expected_result": "인증서 유효성 검증 실패를 감지하고 부정 응답(Negative Response Code 0x13 또는 0x31)을 반환한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "RS_Diag_04272",
+      "title_ko": "보안 데이터 코딩 및 무결성 검증",
+      "asil": "ASIL-C",
+      "verification": "SW Test",
+      "parameters_summary": "제조사 서명 인증서, 공개키 기반 서명 검증, 코딩 데이터 무결성 보호",
+      "syrs_description": "BMS 제어기는 보안 데이터 코딩(Secure Data Coding) 요청 시 제조사 공개키 인증서 기반으로 쓰기 데이터의 디지털 서명을 검증해야 하며, 서명이 일치하여 무결성이 확인된 파라미터만 비휘발 메모리에 반영해야 한다.",
+      "srs_description": "진단 데이터 관리 SW는 보안 코딩 요청 수신 시 서명 검증 알고리즘을 수행하여 입력 데이터와 인증서 내 서명의 일치 여부를 판별해야 하며, 검증 성공 시에만 데이터 쓰기를 허용하고 위변조 감지 시 코딩을 거부해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "BMS가 코딩 허용 상태(충방전 중지, 정지 상태)에 진입해 있다.",
+        "input_condition": "제조사 루트 서명이 포함된 인증서와 일치하는 전자서명이 부여된 배터리 파라미터 코딩 프레임을 전송한다.",
+        "expected_result": "BMS가 서명 검증을 완료하여 코딩 데이터를 비휘발 메모리에 정상 반영하고 긍정 응답을 출력한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "보안 코딩 루틴이 활성화되어 있고 서명 검증 암호화 모듈이 초기화되어 있다.",
+          "input_condition": "공개키 인증서와 유효한 서명을 갖는 코딩 데이터 블록을 입력 함수로 전달한다.",
+          "expected_result": "서명 검증 함수가 SUCCESS를 반환하고 NVM 쓰기 트리거 플래그가 세트된다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "보안 코딩 루틴이 활성화되어 있다.",
+          "input_condition": "데이터 바이트가 임의로 1비트 변조된 코딩 데이터 블록을 서명과 함께 입력한다.",
+          "expected_result": "서명 무결성 검증 실패(SIGNATURE_MISMATCH)를 감지하고 NVM 쓰기를 차단하며 거부 응답을 반환한다."
+        }
+      ]
+    }
+  ]
+}

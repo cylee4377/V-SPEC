@@ -1,0 +1,116 @@
+{
+  "evaluated_at": "2026-12-01",
+  "model": "gemini-3.8-flash",
+  "elapsed_sec": 144.6,
+  "dataset": {
+    "v1_total": 276,
+    "v2_total": 355,
+    "baseline_srs_total": 31
+  },
+  "module_a": {
+    "benchmark_total_pairs": 25,
+    "confusion_matrix": {
+      "TP": 13,
+      "FN": 0,
+      "FP": 0,
+      "TN": 12
+    },
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "f1_pct": 100.0,
+    "recall_passed": true,
+    "precision_passed": true,
+    "missed_conflicts_fn": [],
+    "false_positives_fp": [],
+    "rag_retrieval_coverage": {
+      "total_rag_pairs": 942,
+      "conflict_recall_pct": 84.62,
+      "conflict_hits": "11/13",
+      "hard_negative_hits": "8/12"
+    }
+  },
+  "module_b": {
+    "total_evaluated": 358,
+    "correct_count": 354,
+    "accuracy_pct": 98.88,
+    "passed": true,
+    "llm_hard_subset_accuracy_pct": 87.88,
+    "llm_hard_subset_detail": "29/33",
+    "dedup_ratio_pct": 75.2,
+    "hash_exact_skipped": 240,
+    "srs_impact_match": "1/2",
+    "errors": [
+      {
+        "req_id": "SRS_Can_01161",
+        "gt": "UNCHANGED",
+        "pred": "MODIFIED",
+        "subtype": "wording_or_format_only"
+      },
+      {
+        "req_id": "SRS_Can_01018",
+        "gt": "UNCHANGED",
+        "pred": "MODIFIED",
+        "subtype": "wording_or_format_only"
+      },
+      {
+        "req_id": "SRS_Can_01074",
+        "gt": "MODIFIED",
+        "pred": "UNCHANGED",
+        "subtype": "semantic_change"
+      },
+      {
+        "req_id": "FOX-CAN-MESSAGES_TO_SEND",
+        "gt": "MODIFIED",
+        "pred": "UNCHANGED",
+        "subtype": "semantic_change"
+      }
+    ]
+  },
+  "module_c_summary": {
+    "target_crs_count": 88,
+    "syrs_count": 88,
+    "srs_count": 88,
+    "syrts_count": 88,
+    "srts_count": 176,
+    "hold_qa_count": 11
+  },
+  "module_c_validation": {
+    "id_integrity": {
+      "total_references": 114,
+      "invalid_count": 0,
+      "invalid_id_rate_pct": 0.0,
+      "invalid_ids": [],
+      "passed": true
+    },
+    "traceability_coverage": {
+      "target_crs_count": 88,
+      "mapped_crs_count": 88,
+      "coverage_pct": 100.0,
+      "unmapped_crs_ids": [],
+      "orphan_crs_ids": [],
+      "passed": true
+    },
+    "parameter_fidelity": {
+      "total_checked_parameters": 28,
+      "preserved_parameters": 28,
+      "fidelity_pct": 100.0,
+      "missing_details": [],
+      "passed": true
+    }
+  },
+  "exported_files": {
+    "word": {
+      "syrs": "C:\\Users\\cylee\\Desktop\\기말 최종 프로젝트\\bms-crs-poc\\output\\BMS_SyRS_v2.0_Draft.docx",
+      "srs": "C:\\Users\\cylee\\Desktop\\기말 최종 프로젝트\\bms-crs-poc\\output\\BMS_SRS_v2.0_Draft.docx",
+      "syrts": "C:\\Users\\cylee\\Desktop\\기말 최종 프로젝트\\bms-crs-poc\\output\\BMS_SyRTS_v2.0_Draft.docx",
+      "srts": "C:\\Users\\cylee\\Desktop\\기말 최종 프로젝트\\bms-crs-poc\\output\\BMS_SRTS_v2.0_Draft.docx"
+    },
+    "excel": "C:\\Users\\cylee\\Desktop\\기말 최종 프로젝트\\bms-crs-poc\\output\\BMS_RTM_v2.0.xlsx"
+  },
+  "api_stats": {
+    "api_calls": 7,
+    "cache_hits": 24,
+    "prompt_tokens": 18491,
+    "output_tokens": 8153
+  }
+}

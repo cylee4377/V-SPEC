@@ -791,7 +791,7 @@ if active_tab == "Home":
         st.markdown(
             '<div class="vspec-hero-text">'
             '<h1>자동차 사양서, 자동으로 완성하다</h1>'
-            '<p>CRS 모순 검출 · 변경분 추출 · V-모델 4종 사양서</p>'
+            '<p>수백 개 한·영 CRS의 수작업 반복 검토와 설계 모순을 개발 전에 끝내는 V-모델 워크벤치</p>'
             f'{VMODEL_SVG}'
             '</div>',
             unsafe_allow_html=True,
@@ -812,17 +812,17 @@ if active_tab == "Home":
             '<div class="vspec-stat-col">'
             '<div class="vspec-stat-big">75.2<span>%</span></div>'
             '<div class="vspec-stat-title">중복 자동 제거</div>'
-            '<div class="vspec-stat-desc">기존 CRS 대비 변경분만 선별</div>'
+            '<div class="vspec-stat-desc">기존 양산 CRS와 겹치는 수백 건의 수작업 반복 검토 제거</div>'
             '</div>'
             '<div class="vspec-stat-col">'
             '<div class="vspec-stat-big">100<span>%</span></div>'
             '<div class="vspec-stat-title">정합성 모순 검출</div>'
-            '<div class="vspec-stat-desc">개발 전 문서 간 충돌 사전 차단</div>'
+            '<div class="vspec-stat-desc">문서 간 수치·안전 로직 충돌로 인한 후반부 재작업 차단</div>'
             '</div>'
             '<div class="vspec-stat-col">'
             '<div class="vspec-stat-big">4<span>종</span></div>'
             '<div class="vspec-stat-title">사양서 · RTM 생성</div>'
-            '<div class="vspec-stat-desc">SyRS · SRS · SyRTS · SRTS 자동 작성</div>'
+            '<div class="vspec-stat-desc">수작업 ID 누락·오기 없이 SyRS·SRS·시험사양서 자동 작성</div>'
             '</div>'
             '</div>',
             unsafe_allow_html=True,

@@ -146,80 +146,104 @@ html, body, [class*="css"] {
     background: rgba(255,255,255,0.08) !important;
 }
 
-/* 프로젝트 브리핑 모달 전용 스타일 */
-.brief-sec-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #3E6AE1;
-    margin-bottom: 4px;
-}
-.brief-sec-title {
+/* 프로젝트 브리핑 모달 전용 에디토리얼 스타일 (순백색 + 얇은 선 + 타이포 위계) */
+.brief-head {
     font-family: 'SUIT', 'Pretendard', sans-serif;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     color: #111317;
-    margin-bottom: 12px;
+    margin: 6px 0 6px 0;
+}
+.brief-sub {
+    font-size: 13.5px;
+    color: #6B7280;
+    margin: 0 0 24px 0;
+    word-break: keep-all;
 }
 .brief-why-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 28px;
+    margin: 8px 0 24px 0;
 }
-.brief-why-card {
-    border: 1px solid #E5E7EB;
-    border-radius: 4px;
-    padding: 14px 16px;
-    background: #FAFAFB;
+.brief-why-col {
+    border-top: 1px solid #D1D5DB;
+    padding-top: 16px;
     word-break: keep-all;
 }
-.brief-why-card strong {
-    display: block;
-    font-size: 13.5px;
+.brief-why-num {
+    font-family: 'SUIT', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     color: #111317;
-    margin-bottom: 5px;
+    line-height: 1.1;
+    margin-bottom: 10px;
 }
-.brief-why-card span {
+.brief-why-num em { font-style: normal; color: #3E6AE1; }
+.brief-why-col strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111317;
+    margin-bottom: 6px;
+}
+.brief-why-col span {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #5C5E62;
+}
+.brief-flow-note {
+    border-top: 1px solid #E5E7EB;
+    padding-top: 14px;
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
     font-size: 12.5px;
     line-height: 1.55;
-    color: #4B5563;
+    color: #5C5E62;
+    word-break: keep-all;
+}
+.brief-flow-note strong {
+    display: block;
+    color: #111317;
+    font-size: 12.5px;
+    margin-bottom: 3px;
 }
 .brief-result-grid {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
-    gap: 18px;
-    align-items: stretch;
-    margin-bottom: 22px;
+    gap: 32px;
+    align-items: center;
+    margin: 4px 0 22px 0;
 }
-.brief-kpi-box {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+.brief-kpi-list {
+    border-top: 1px solid #E5E7EB;
 }
-.brief-kpi-cell {
-    border: 1px solid #E5E7EB;
-    border-radius: 4px;
-    padding: 12px 14px;
-    background: #FFFFFF;
+.brief-kpi-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 13px 0;
+    border-bottom: 1px solid #E5E7EB;
+    gap: 12px;
 }
-.brief-kpi-cell .bk-num {
+.brief-kpi-row .bkr-lbl {
+    font-size: 13px;
+    color: #4B5563;
+}
+.brief-kpi-row .bkr-val {
     font-family: 'SUIT', sans-serif;
-    font-size: 22px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 600;
     color: #111317;
-    line-height: 1.15;
+    white-space: nowrap;
 }
-.brief-kpi-cell .bk-num em {
+.brief-kpi-row .bkr-val em {
     font-style: normal;
     color: #3E6AE1;
-}
-.brief-kpi-cell .bk-lbl {
-    font-size: 11.5px;
-    color: #6B7280;
-    margin-top: 4px;
-    word-break: keep-all;
 }
 
 /* ===== 2. Home 풀폭 다크 히어로 & CTA 버튼 ===== */
@@ -844,137 +868,154 @@ def _show_workspace_guide() -> None:
     if st.button("확인하고 시작하기", key="close_ws_guide", type="primary", width="stretch"):
         st.rerun()
 
-@st.dialog("V-SPEC 프로젝트 브리핑", width="large")
+@st.dialog("V-SPEC 프로젝트 소개", width="large")
 def _show_project_briefing() -> None:
-    """심사위원·평가자 설득용 목적 · 방법(플로우 SVG) · 결과(튜닝 차트 SVG) 브리핑 팝업입니다."""
-    flow_svg = (
-        '<div style="background:#111317; border-radius:6px; padding:18px 16px 14px 16px; margin-bottom:14px;">'
-        '<svg viewBox="0 0 820 285" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
-        # 컬럼 헤더
-        '<text x="105" y="18" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">INPUT · 입력 3종</text>'
-        '<text x="415" y="18" text-anchor="middle" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">AI ENGINE · 구분 · 검증 · 생성</text>'
-        '<text x="715" y="18" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">OUTPUT · 자동 생성 5종</text>'
-        # 입력 박스 3개
-        '<rect x="16" y="34" width="178" height="62" rx="4" fill="#1A1E26" stroke="#374151" stroke-width="1.2"/>'
-        '<text x="28" y="56" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">① 기존 양산 CRS (v1)</text>'
-        '<text x="28" y="75" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">과거 기준 사양 3권 · 276건</text>'
-        '<text x="28" y="89" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="9.5">중복 제거·변경 대조 기준</text>'
+    """에디토리얼 키노트 3탭(목적 · 방법 · 결과) 브리핑 팝업입니다."""
+    t_why, t_how, t_res = st.tabs(["목적", "방법", "결과"])
 
-        '<rect x="16" y="112" width="178" height="64" rx="4" fill="#1A1E26" stroke="#3E6AE1" stroke-width="1.6"/>'
-        '<text x="28" y="134" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">② 신규 수주 CRS (v2)</text>'
-        '<text x="28" y="153" fill="#93B4FF" font-family="Pretendard, sans-serif" font-size="11">신규 고객 요구 5권 · 355건</text>'
-        '<text x="28" y="167" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">한·영 혼용 PDF/RST/DOCX</text>'
+    with t_why:
+        st.markdown(
+            '<div class="brief-head">왜 V-SPEC을 만들었는가</div>'
+            '<div class="brief-sub">자동차 전장 수주(RFQ) 단계에서 반복되는 3가지 수작업 병목을 개발 착수 전에 해소합니다.</div>'
+            '<div class="brief-why-grid">'
+            '<div class="brief-why-col">'
+            '<div class="brief-why-num">75<em>%</em></div>'
+            '<strong>반복 중복 검토</strong>'
+            '<span>수백 페이지 한·영 CRS 중 대다수가 기존 양산 사양과 겹쳐 초기 검토 공수가 과다 소요됩니다.</span>'
+            '</div>'
+            '<div class="brief-why-col">'
+            '<div class="brief-why-num">13<em>건</em></div>'
+            '<strong>숨은 안전 로직 모순</strong>'
+            '<span>복수 문서에 흩어진 수치·타이밍·Failsafe 충돌을 놓치면 개발 후반부 치명적 재작업이 발생합니다.</span>'
+            '</div>'
+            '<div class="brief-why-col">'
+            '<div class="brief-why-num">0<em>%</em></div>'
+            '<strong>추적성 오류 차단</strong>'
+            '<span>4종 V-모델 사양서와 RTM을 수작업 작성할 때 생기는 ID 누락·오기를 프로그램적으로 차단합니다.</span>'
+            '</div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
-        '<rect x="16" y="192" width="178" height="62" rx="4" fill="#1A1E26" stroke="#374151" stroke-width="1.2"/>'
-        '<text x="28" y="214" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">③ 사내 기준 템플릿</text>'
-        '<text x="28" y="233" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">BMS_SRS_v1.0.docx · 31건</text>'
-        '<text x="28" y="247" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="9.5">사양 양식·영향도 추적 기준</text>'
+    with t_how:
+        flow_svg = (
+            '<svg viewBox="0 0 820 250" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
+            # 컬럼 헤더 (에디토리얼 톤)
+            '<text x="102" y="18" text-anchor="middle" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="600">입력 문서 (3종 구분)</text>'
+            '<text x="412" y="18" text-anchor="middle" fill="#111317" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="600">AI 엔진 처리 흐름</text>'
+            '<text x="718" y="18" text-anchor="middle" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="600">자동 생성 산출물 (5종)</text>'
+            # 입력 3종 (화이트 + 얇은 회색 선)
+            '<rect x="12" y="34" width="180" height="58" rx="4" fill="#FAFAFB" stroke="#E5E7EB" stroke-width="1.2"/>'
+            '<text x="26" y="57" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">기존 양산 CRS (v1)</text>'
+            '<text x="26" y="76" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11">과거 기준 사양 3권 · 276건</text>'
 
-        # 중앙 엔진 박스 3개
-        '<rect x="250" y="34" width="330" height="64" rx="4" fill="#161A22" stroke="#3E6AE1" stroke-width="1.3"/>'
-        '<text x="264" y="55" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">MODULE A · v2 내부 교차 모순 검출</text>'
-        '<text x="264" y="73" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="11.5">한·영 하이브리드 RAG + gemini-4-neon (2-Tier)</text>'
-        '<text x="264" y="89" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="10.5">→ 모순 13건 검출 · Critical(보류) / Major(주의) 자동 연동</text>'
+            '<rect x="12" y="106" width="180" height="58" rx="4" fill="#FFFFFF" stroke="#111317" stroke-width="1.4"/>'
+            '<circle cx="24" cy="125" r="3" fill="#3E6AE1"/>'
+            '<text x="34" y="129" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">신규 수주 CRS (v2)</text>'
+            '<text x="26" y="148" fill="#4B5563" font-family="Pretendard, sans-serif" font-size="11">한·영 신규 요구 5권 · 355건</text>'
 
-        '<rect x="250" y="112" width="330" height="64" rx="4" fill="#161A22" stroke="#4B5563" stroke-width="1.2"/>'
-        '<text x="264" y="133" fill="#E5E7EB" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">MODULE B · v1 ↔ v2 2단계 Diff &amp; 영향도</text>'
-        '<text x="264" y="151" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="11.5">해시 고속 스킵(240건) + flash 의미 비교</text>'
-        '<text x="264" y="167" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="10.5">→ 중복 75.2% 제거 · 변경/신규 88건 선별 · SRS 영향도</text>'
+            '<rect x="12" y="178" width="180" height="58" rx="4" fill="#FAFAFB" stroke="#E5E7EB" stroke-width="1.2"/>'
+            '<text x="26" y="201" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">사내 기준 템플릿</text>'
+            '<text x="26" y="220" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11">BMS_SRS_v1.0.docx · 31건</text>'
 
-        '<rect x="250" y="190" width="330" height="66" rx="4" fill="#161A22" stroke="#3E6AE1" stroke-width="1.3"/>'
-        '<text x="264" y="211" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">MODULE C · 4종 사양서 생성 + 무결성 검증기</text>'
-        '<text x="264" y="229" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="11.5">선별 88건 + 사내 템플릿 양식 + 모듈 A 보류 태그 결합</text>'
-        '<text x="264" y="245" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="10.5">→ 존재하지 않는 ID 0.0% · 핵심 수치 보존율 100.0% 보장</text>'
+            # 중앙 엔진 3단계
+            '<rect x="252" y="34" width="320" height="58" rx="4" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/>'
+            '<text x="268" y="56" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">1. 모순 검출  ·  v2 내부 교차 검증</text>'
+            '<text x="268" y="75" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11">한·영 하이브리드 RAG + neon → 모순 13건 · 보류 태그</text>'
 
-        # 출력 박스 2개
-        '<rect x="626" y="46" width="178" height="86" rx="4" fill="#1A1E26" stroke="#3E6AE1" stroke-width="1.5"/>'
-        '<text x="638" y="70" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">Word 4종 사양서 (.docx)</text>'
-        '<text x="638" y="90" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5">SyRS (88) · SRS (88)</text>'
-        '<text x="638" y="106" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5">SyRTS (88) · SRTS (176)</text>'
-        '<text x="638" y="122" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="10">총 440개 V-모델 초안 자동 작성</text>'
+            '<rect x="252" y="106" width="320" height="58" rx="4" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/>'
+            '<text x="268" y="128" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">2. 변경분 추출  ·  v1 ↔ v2 2단계 Diff</text>'
+            '<text x="268" y="147" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11">해시 스킵 + 의미 비교 → 중복 75.2% 제거 · 88건 선별</text>'
 
-        '<rect x="626" y="152" width="178" height="86" rx="4" fill="#1A1E26" stroke="#4B5563" stroke-width="1.3"/>'
-        '<text x="638" y="176" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">통합 RTM · Q&amp;A (.xlsx)</text>'
-        '<text x="638" y="196" fill="#E5E7EB" font-family="Pretendard, sans-serif" font-size="11">고객 개정 요청서 (13건)</text>'
-        '<text x="638" y="212" fill="#E5E7EB" font-family="Pretendard, sans-serif" font-size="11">양방향 추적성 매트릭스</text>'
-        '<text x="638" y="228" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">7 Sheets · 보류/주의 태깅</text>'
+            '<rect x="252" y="178" width="320" height="58" rx="4" fill="#FFFFFF" stroke="#3E6AE1" stroke-width="1.4"/>'
+            '<text x="268" y="200" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">3. 사양서 생성 &amp; 무결성 검증</text>'
+            '<text x="268" y="219" fill="#3E6AE1" font-family="Pretendard, sans-serif" font-size="11">선별 88건 + 사내 템플릿 결합 · ID 오류 0% · 수치 100%</text>'
 
-        # 연결선 (입력 -> 중앙)
-        '<path d="M194 65 L222 65 L222 134 L248 134" stroke="#6B7280" stroke-width="1.4"/>'
-        '<path d="M194 144 L248 144" stroke="#3E6AE1" stroke-width="1.6"/>'
-        '<path d="M194 144 L222 144 L222 66 L248 66" stroke="#3E6AE1" stroke-width="1.6"/>'
-        '<path d="M194 223 L248 223" stroke="#6B7280" stroke-width="1.4"/>'
-        '<path d="M194 223 L222 223 L222 158 L248 158" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="3 3"/>'
-        # 중앙 내부 연동선 (A/B -> C)
-        '<path d="M415 98 L415 112" stroke="#3E6AE1" stroke-width="1.2" stroke-dasharray="3 3"/>'
-        '<path d="M415 176 L415 190" stroke="#3E6AE1" stroke-width="1.6"/>'
-        # 중앙 -> 출력
-        '<path d="M580 66 L604 66 L604 185 L624 185" stroke="#6B7280" stroke-width="1.3"/>'
-        '<path d="M580 223 L604 223 L604 90 L624 90" stroke="#3E6AE1" stroke-width="1.6"/>'
-        '<path d="M580 223 L624 205" stroke="#3E6AE1" stroke-width="1.4"/>'
-        # 하단 캡션
-        '<text x="410" y="276" text-anchor="middle" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="10.5">기존(v1)은 중복 제거 기준 · 신규(v2)는 모순/변경 분석 대상 · 사내 템플릿은 양식/영향도 기준으로 명확히 분리 처리</text>'
-        '</svg></div>'
-    )
+            # 출력 2그룹
+            '<rect x="628" y="48" width="180" height="76" rx="4" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>'
+            '<text x="642" y="72" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">Word 4종 사양서</text>'
+            '<text x="642" y="92" fill="#4B5563" font-family="Pretendard, sans-serif" font-size="11">SyRS · SRS · SyRTS · SRTS</text>'
+            '<text x="642" y="109" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="10.5">총 440개 항목 자동 작성 (.docx)</text>'
 
-    tuning_svg = (
-        '<div style="background:#111317; border-radius:4px; padding:14px 16px 10px 16px; height:100%;">'
-        '<div style="font-family:\'JetBrains Mono\',monospace; font-size:10.5px; color:#93B4FF; margin-bottom:6px;">MODULE A · ZERO-LEAKAGE 5-ROUND TUNING</div>'
-        '<svg viewBox="0 0 360 155" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
-        '<line x1="36" y1="22" x2="340" y2="22" stroke="#262B36" stroke-width="1" stroke-dasharray="3 3"/>'
-        '<line x1="36" y1="72" x2="340" y2="72" stroke="#262B36" stroke-width="1" stroke-dasharray="3 3"/>'
-        '<line x1="36" y1="122" x2="340" y2="122" stroke="#374151" stroke-width="1.2"/>'
-        '<text x="30" y="26" text-anchor="end" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="9">100%</text>'
-        '<text x="30" y="76" text-anchor="end" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="9">50%</text>'
-        '<text x="30" y="126" text-anchor="end" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="9">0%</text>'
-        '<polyline points="62,84 128,68 194,60 260,45 326,22" fill="none" stroke="#3E6AE1" stroke-width="2.5"/>'
-        '<circle cx="62" cy="84" r="4" fill="#111317" stroke="#9CA3AF" stroke-width="2"/>'
-        '<text x="62" y="100" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">38.5%</text>'
-        '<text x="62" y="140" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">R1</text>'
-        '<circle cx="128" cy="68" r="4" fill="#111317" stroke="#9CA3AF" stroke-width="2"/>'
-        '<text x="128" y="58" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, monospace" font-size="9.5">53.9%</text>'
-        '<text x="128" y="140" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">R2</text>'
-        '<circle cx="194" cy="60" r="4" fill="#111317" stroke="#93B4FF" stroke-width="2"/>'
-        '<text x="194" y="50" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, monospace" font-size="9.5">61.5%</text>'
-        '<text x="194" y="140" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">R3</text>'
-        '<circle cx="260" cy="45" r="4.5" fill="#111317" stroke="#3E6AE1" stroke-width="2"/>'
-        '<text x="260" y="35" text-anchor="middle" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="9.5">76.9%</text>'
-        '<text x="260" y="140" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">R4</text>'
-        '<circle cx="326" cy="22" r="5.5" fill="#3E6AE1" stroke="#FFFFFF" stroke-width="1.8"/>'
-        '<text x="326" y="12" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">100%</text>'
-        '<text x="326" y="140" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">R5</text>'
-        '</svg>'
-        '<div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:2px;">정답지 유출 0% · 전 라운드 Precision 100% (오탐 0건)</div>'
-        '</div>'
-    )
+            '<rect x="628" y="144" width="180" height="76" rx="4" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>'
+            '<text x="642" y="168" fill="#111317" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="600">통합 RTM · Q&amp;A</text>'
+            '<text x="642" y="188" fill="#4B5563" font-family="Pretendard, sans-serif" font-size="11">고객 개정 요청서 + 추적성</text>'
+            '<text x="642" y="205" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="10.5">7개 시트 통합 출력 (.xlsx)</text>'
 
-    st.markdown(
-        '<div class="brief-sec-label">01 · WHY (목적)</div>'
-        '<div class="brief-sec-title">자동차 전장 수주(RFQ) 단계의 3대 수작업 병목 해결</div>'
-        '<div class="brief-why-grid">'
-        '<div class="brief-why-card"><strong>반복 중복 검토 낭비</strong><span>수백 페이지 한·영 CRS 중 75% 이상이 기존 양산 사양과 중복되어 초기 검토 공수가 과다 소요됨</span></div>'
-        '<div class="brief-why-card"><strong>숨은 안전 로직 모순 누락</strong><span>복수 문서에 흩어진 수치·타이밍·Failsafe 충돌을 놓치면 개발 후반부 치명적 재작업 발생</span></div>'
-        '<div class="brief-why-card"><strong>수작업 사양·추적성 오류</strong><span>4종 V-모델 사양서와 RTM을 수작업 작성할 때 발생하는 ID 누락·오기로 기능안전 심사 리스크 초래</span></div>'
-        '</div>'
-        '<div class="brief-sec-label">02 · HOW (방법 — 문서 구분 및 자동 생성 플로우)</div>'
-        '<div class="brief-sec-title">기존 CRS · 신규 CRS · 사내 템플릿을 분리해 5종 산출물로 자동 변환</div>'
-        f'{flow_svg}'
-        '<div class="brief-sec-label" style="margin-top:18px;">03 · RESULT (실측 검증 결과)</div>'
-        '<div class="brief-sec-title">공식 표준 355건(AUTOSAR · foxBMS · RIT-EVT) 전 KPI 100% 초과 달성</div>'
-        '<div class="brief-result-grid">'
-        f'{tuning_svg}'
-        '<div class="brief-kpi-box">'
-        '<div class="brief-kpi-cell"><div class="bk-num">100<em>%</em></div><div class="bk-lbl">모순 검출 Recall / Precision<br/>(TP=13, FP=0)</div></div>'
-        '<div class="brief-kpi-cell"><div class="bk-num">98.9<em>%</em></div><div class="bk-lbl">변경분(Diff) 분류 정확도<br/>(중복 75.2% 자동 제거)</div></div>'
-        '<div class="brief-kpi-cell"><div class="bk-num">0.0<em>%</em></div><div class="bk-lbl">ID 할루시네이션 비율<br/>(핵심 수치 보존 100%)</div></div>'
-        '<div class="brief-kpi-cell"><div class="bk-num">440<em>건</em></div><div class="bk-lbl">4종 사양서·RTM 자동 생성<br/>(VCU 타 제어기 확장 검증)</div></div>'
-        '</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-    if st.button("워크벤치에서 직접 체험하기", key="brief_go_ws", type="primary", width="stretch"):
-        st.session_state["active_tab"] = "Workspace"
-        st.rerun()
+            # 연결선 (절제된 얇은 선)
+            '<path d="M192 63 L222 63 L222 126 L250 126" stroke="#D1D5DB" stroke-width="1.3"/>'
+            '<path d="M192 135 L250 135" stroke="#3E6AE1" stroke-width="1.5"/>'
+            '<path d="M192 135 L222 135 L222 63 L250 63" stroke="#3E6AE1" stroke-width="1.5"/>'
+            '<path d="M192 207 L250 207" stroke="#D1D5DB" stroke-width="1.3"/>'
+            '<path d="M412 92 L412 106" stroke="#D1D5DB" stroke-width="1.2" stroke-dasharray="3 3"/>'
+            '<path d="M412 164 L412 178" stroke="#3E6AE1" stroke-width="1.4"/>'
+            '<path d="M572 63 L600 63 L600 176 L626 176" stroke="#D1D5DB" stroke-width="1.3"/>'
+            '<path d="M572 207 L600 207 L600 86 L626 86" stroke="#3E6AE1" stroke-width="1.5"/>'
+            '<path d="M572 207 L626 192" stroke="#D1D5DB" stroke-width="1.3"/>'
+            '</svg>'
+        )
+        st.markdown(
+            '<div class="brief-head">문서를 어떻게 구분하고, 무엇을 새로 만드는가</div>'
+            '<div class="brief-sub">기존 사양 · 신규 요구 · 사내 양식을 역할별로 분리해 중복 없는 5종 산출물로 자동 변환합니다.</div>'
+            f'{flow_svg}'
+            '<div class="brief-flow-note">'
+            '<div><strong>기존 CRS (v1)</strong>이미 검증된 양산 기준선으로, 신규 문서에서 중복 항목을 자동 제거하는 대조 기준입니다.</div>'
+            '<div><strong>신규 CRS (v2)</strong>이번 수주에서 받은 한·영 요구사양으로, 내부 모순 검출과 변경분 추출의 핵심 대상입니다.</div>'
+            '<div><strong>사내 템플릿 (SRS v1.0)</strong>생성될 4종 사양서의 양식 기준이자, 변경으로 인해 수정이 필요한 기존 조항을 추적합니다.</div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+    with t_res:
+        tuning_svg = (
+            '<svg viewBox="0 0 380 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
+            '<text x="38" y="14" fill="#6B7280" font-family="Pretendard, sans-serif" font-size="11" font-weight="600">모순 검출 재현율(Recall) 5단계 개선 추이</text>'
+            '<line x1="38" y1="34" x2="362" y2="34" stroke="#F3F4F6" stroke-width="1"/>'
+            '<line x1="38" y1="88" x2="362" y2="88" stroke="#F3F4F6" stroke-width="1"/>'
+            '<line x1="38" y1="142" x2="362" y2="142" stroke="#E5E7EB" stroke-width="1.2"/>'
+            '<text x="32" y="38" text-anchor="end" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">100%</text>'
+            '<text x="32" y="92" text-anchor="end" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">50%</text>'
+            '<text x="32" y="146" text-anchor="end" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="9.5">0%</text>'
+            '<polyline points="66,100 134,84 202,75 270,59 338,34" fill="none" stroke="#3E6AE1" stroke-width="2.2"/>'
+            '<circle cx="66" cy="100" r="4" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="2"/>'
+            '<text x="66" y="117" text-anchor="middle" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="10">38.5%</text>'
+            '<text x="66" y="160" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10">R1</text>'
+            '<circle cx="134" cy="84" r="4" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="2"/>'
+            '<text x="134" y="73" text-anchor="middle" fill="#6B7280" font-family="JetBrains Mono, monospace" font-size="10">53.9%</text>'
+            '<text x="134" y="160" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10">R2</text>'
+            '<circle cx="202" cy="75" r="4" fill="#FFFFFF" stroke="#3E6AE1" stroke-width="2"/>'
+            '<text x="202" y="64" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="10">61.5%</text>'
+            '<text x="202" y="160" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10">R3</text>'
+            '<circle cx="270" cy="59" r="4.5" fill="#FFFFFF" stroke="#3E6AE1" stroke-width="2"/>'
+            '<text x="270" y="48" text-anchor="middle" fill="#3E6AE1" font-family="JetBrains Mono, monospace" font-size="10">76.9%</text>'
+            '<text x="270" y="160" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10">R4</text>'
+            '<circle cx="338" cy="34" r="5.5" fill="#3E6AE1" stroke="#FFFFFF" stroke-width="2"/>'
+            '<text x="338" y="23" text-anchor="middle" fill="#111317" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">100%</text>'
+            '<text x="338" y="160" text-anchor="middle" fill="#111317" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">R5</text>'
+            '<text x="202" y="176" text-anchor="middle" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="10">정답지 유출 0%(Zero-Leakage) · 전 라운드 Precision 100%</text>'
+            '</svg>'
+        )
+        st.markdown(
+            '<div class="brief-head">공식 표준 355건 실측 검증 결과</div>'
+            '<div class="brief-sub">AUTOSAR R21/23 · foxBMS 2 · RIT-EVT 원문 기준 전 KPI 목표를 초과 달성했습니다.</div>'
+            '<div class="brief-result-grid">'
+            f'<div>{tuning_svg}</div>'
+            '<div class="brief-kpi-list">'
+            '<div class="brief-kpi-row"><span class="bkr-lbl">모순 검출 Recall / Precision</span><span class="bkr-val">100<em>%</em> / 100<em>%</em></span></div>'
+            '<div class="brief-kpi-row"><span class="bkr-lbl">변경분(Diff) 분류 정확도</span><span class="bkr-val">98.88<em>%</em></span></div>'
+            '<div class="brief-kpi-row"><span class="bkr-lbl">ID 오류율 / 핵심 수치 보존</span><span class="bkr-val">0.0<em>%</em> / 100<em>%</em></span></div>'
+            '<div class="brief-kpi-row"><span class="bkr-lbl">자동 생성 · 타 제어기 실증</span><span class="bkr-val">440<em>건</em> · VCU</span></div>'
+            '</div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+    _, btn_right = st.columns([2.5, 1.3])
+    with btn_right:
+        if st.button("워크벤치로 이동 →", key="brief_go_ws", type="primary", width="stretch"):
+            st.session_state["active_tab"] = "Workspace"
+            st.rerun()
 
 
 with st.container(key="vspec_navbar"):

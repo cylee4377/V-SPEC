@@ -729,6 +729,25 @@ if "target_ecu" not in st.session_state:
     st.session_state["target_ecu"] = "EV High-Voltage BMS"
 if "pipeline_result" not in st.session_state:
     st.session_state["pipeline_result"] = load_default_snapshot()
+if "ws_guide_seen" not in st.session_state:
+    st.session_state["ws_guide_seen"] = False
+
+
+@st.dialog("체험 안내")
+def _show_workspace_guide() -> None:
+    """Workspace 첫 진입 시 1회 표시되는 미니멀 이용 안내 팝업입니다."""
+    st.markdown(
+        """
+        **1) EV BMS 전체 검증 (355건)** — 완료된 결과가 로드되어 있어 상단 `Conflicts · Changes · Specs & RTM` 탭에서 바로 확인할 수 있습니다.
+
+        **2) VCU 실시간 AI 체험 (7건)** — 파일 없이 버튼 한 번으로 약 10초 만에 실시간 AI 분석을 직접 체험할 수 있습니다.
+
+        **3) 내 파일 직접 업로드** — `.pdf / .rst / .docx` 사양서를 올리거나 내장 샘플을 내려받아 테스트할 수 있습니다.
+        """
+    )
+    st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+    if st.button("확인하고 시작하기", key="close_ws_guide", type="primary", width="stretch"):
+        st.rerun()
 
 with st.container(key="vspec_navbar"):
     c_brand, c_t0, c_t1, c_t2, c_t3, c_t4, c_ecu = st.columns([2.2, 0.75, 0.95, 0.85, 0.85, 1.15, 2.25])
@@ -838,18 +857,15 @@ if active_tab == "Home":
             )
             st.dataframe(abl_df, width="stretch", hide_index=True)
 
-        st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
-        st.info(
-            "평가자 체험 안내: 현재 EV BMS 355건 전체 2-Tier 검증 결과(모순 13건 · 사양서 88건)가 초기 로드되어 있어 "
-            "Conflicts / Changes / Specs & RTM 탭에서 즉시 확인하실 수 있습니다. "
-            "실시간 AI 동작을 직접 테스트하려면 Workspace 탭에서 '실시간 AI 라이브 체험 (VCU 미니 CRS 7건)'을 실행하거나 CRS 파일을 업로드해 보세요."
-        )
-
 
 # =====================================================================
 # TAB 2: WORKSPACE (다크 커맨드 배너 + 3모드 컨트롤 + 2열 수평 바 차트)
 # =====================================================================
 elif active_tab == "Workspace":
+    if not st.session_state.get("ws_guide_seen", False):
+        st.session_state["ws_guide_seen"] = True
+        _show_workspace_guide()
+
     res = st.session_state.get("pipeline_result")
 
     # 상단 풀폭 다크 커맨드 배너 + 4열 대형 KPI (HTML 시안과 동일)

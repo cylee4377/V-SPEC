@@ -738,14 +738,23 @@ def _show_workspace_guide() -> None:
     """Workspace 첫 진입 시 1회 표시되는 미니멀 이용 안내 팝업입니다."""
     st.markdown(
         """
-        **1) EV BMS 전체 검증 (355건)** — 완료된 결과가 로드되어 있어 상단 `Conflicts · Changes · Specs & RTM` 탭에서 바로 확인할 수 있습니다.
-
-        **2) VCU 실시간 AI 체험 (7건)** — 파일 없이 버튼 한 번으로 약 10초 만에 실시간 AI 분석을 직접 체험할 수 있습니다.
-
-        **3) 내 파일 직접 업로드** — `.pdf / .rst / .docx` 사양서를 올리거나 내장 샘플을 내려받아 테스트할 수 있습니다.
-        """
+        <div style="word-break:keep-all; line-height:1.65; font-size:14px; color:#1F2937; margin:4px 0 26px 0;">
+          <div style="margin-bottom:16px;">
+            <div style="font-weight:700; color:#111317; margin-bottom:3px;">1) EV BMS 전체 검증 (355건)</div>
+            <div style="color:#4B5563;">완료된 결과가 로드되어 있어 상단 <span style="font-family:'JetBrains Mono',monospace; font-size:12px; background:#F3F4F6; color:#111317; padding:1px 6px; border-radius:3px;">Conflicts · Changes · Specs &amp; RTM</span> 탭에서 바로 확인할 수 있습니다.</div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div style="font-weight:700; color:#111317; margin-bottom:3px;">2) VCU 실시간 AI 체험 (7건)</div>
+            <div style="color:#4B5563;">파일 없이 버튼 한 번으로 약 10초 만에 실시간 AI 분석을 직접 체험할 수 있습니다.</div>
+          </div>
+          <div>
+            <div style="font-weight:700; color:#111317; margin-bottom:3px;">3) 내 파일 직접 업로드</div>
+            <div style="color:#4B5563;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; background:#F3F4F6; color:#111317; padding:1px 6px; border-radius:3px;">.pdf / .rst / .docx</span> 사양서를 올리거나 내장 샘플을 내려받아 테스트할 수 있습니다.</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
     if st.button("확인하고 시작하기", key="close_ws_guide", type="primary", width="stretch"):
         st.rerun()
 

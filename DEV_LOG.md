@@ -347,3 +347,17 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
 * **문구·지표 정합성 정비**:
   * `app.py` Home 탭 KPI 표의 ID 참조 무결성 분모 오기(`0/98` → `0/114`) 수정 및 평가자 체험 안내 배너 추가.
   * 루트 [POC.docx](../POC.docx) 6번 섹션의 구버전 `Chroma/FAISS` 문구를 실제 구현 스택(`BM25 + 임베딩 float16 .npz 압축 캐시`)으로 정비.
+
+---
+
+## [2026-12-02] Step 5.3 — V-SPEC UI/UX HTML 시안 정합 개편 및 Streamlit Cloud 재배포
+
+### 1. 반영 내역 (`app.py`)
+* **상단 단일 다크 네비게이션 바 통합**: `st.tabs()`를 `st.session_state["active_tab"]` 기반 네비게이션(`.st-key-vspec_navbar`)으로 교체해 `[V-SPEC 로고] — [5개 탭] — [ECU 배지]`를 HTML 시안과 동일한 검은색 1줄 헤더로 통합하고, 선택된 탭 글자가 흰 배경에 묻히던 버그(`Home`, `Specs & RTM`, 하단 `RTM (88)` 서브 탭)를 전면 수정.
+* **`Home` 히어로 CTA 버튼 2종 복원**: `[워크벤치 시작하기]`(`→ Workspace`) 및 `[생성 결과 보기]`(`→ Specs & RTM`) 실제 클릭 이동 버튼 구현.
+* **`Workspace` HTML 시안 복원**: 상단 풀폭 다크 커맨드 배너 + 4열 대형 화이트 KPI(`355 | 75.2% | 13 | 440`) + 중앙 정렬 컨트롤 패널 + 하단 2열 미니멀 수평 프로그레스 바(`V-모델 파이프라인 처리 흐름` + `5대 제어기 영역별 분포`, 실제 실행 결과 동적 연동)로 개편.
+* **전 탭 중앙 여백(`1120px`) 및 `Specs & RTM` 다운로드 버튼 개편**: `Conflicts` · `Changes` · `Specs & RTM` 상단 헤더 바 통일, 좌우 여백 확보, `Specs & RTM` 5종 다운로드 버튼을 콤팩트 좌측 정렬 그룹으로 개편.
+
+### 2. 검증 및 배포
+* `AppTest` 5개 탭 순회 + 히어로 CTA 2종 + 3모드 ECU 자동 연동 검증: **예외 0건 (`PASS`)**.
+* GitHub `cylee4377/V-SPEC` `main` 브랜치 푸시 완료 (`https://v-spec.streamlit.app` 자동 반영).

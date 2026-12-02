@@ -3,9 +3,9 @@ V-SPEC — 자동차 제어기(ECU) V-모델 CRS 자동 검토 · 사양서 생�
 
 특징:
 - 무채색 테슬라 미니멀 디자인 (이모지 0개 · 그라데이션 0% · V-라인 SVG 로고 · Michroma + SUIT)
+- HTML 시안(ui_preview.html)과 동일한 단일 다크 네비게이션 바 · 풀폭 히어로 · 1120px 중앙 정렬 본문
 - 100% 실제 Python 파이프라인(parser -> RAG -> 모듈 A/B/C -> validator -> exporter) 실시간 연동
-- 동일 요청은 data/cache/ 자동 캐시 히트(0원), 신규/수정 파일 업로드 시 즉시 라이브 Gemini API 실행
-- 과금 최적화: gemini-3.8-flash 기본 + thinking_budget=512 + 모듈 A 상위 점수 max_pairs=40 상한
+- 3가지 평가자 친화 모드: EV BMS 355건(2-Tier 완료) / VCU 7건 실시간 라이브 체험 / 내 CRS 직접 업로드
 """
 
 from __future__ import annotations
@@ -35,13 +35,14 @@ DATA_V1_DIR = BASE_DIR / "data" / "v1_baseline"
 DATA_V2_DIR = BASE_DIR / "data" / "v2_new"
 DEMO_DIR = BASE_DIR / "demo_samples"
 BASELINE_SRS_PATH = BASE_DIR / "BMS_SRS_v1.0.docx"
-EVAL_METRICS_PATH = BASE_DIR / "eval" / "eval_metrics.json"
 SNAPSHOT_PATH = BASE_DIR / "data" / "cache" / "default_snapshot.json"
 OUTPUT_DIR = BASE_DIR / "output"
 
 MODE_BMS = "기본 EV BMS 전체 검증 (355건 · 2-Tier 완료 결과)"
 MODE_VCU = "실시간 AI 라이브 체험 (VCU 미니 CRS 7건 · 약 10초)"
 MODE_UPLOAD = "내 제어기 CRS 파일 직접 업로드 (.pdf / .rst / .docx)"
+
+NAV_TABS = ["Home", "Workspace", "Conflicts", "Changes", "Specs & RTM"]
 
 # =====================================================================
 # 1. 페이지 설정 및 무채색 테슬라 미니멀 CSS
@@ -62,28 +63,52 @@ CUSTOM_CSS = """
 #MainMenu, footer, header[data-testid="stHeader"] { display: none !important; }
 div[data-testid="stAppViewBlockContainer"], .block-container {
     padding-top: 0 !important;
-    padding-bottom: 3rem !important;
+    padding-bottom: 4rem !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
     max-width: 100% !important;
 }
 section[data-testid="stMain"] > div { padding: 0 !important; }
+div[data-testid="stVerticalBlock"] { gap: 0 !important; }
+
 html, body, [class*="css"] {
     font-family: 'Pretendard', 'SUIT', -apple-system, 'Malgun Gothic', sans-serif;
     color: #171A20;
 }
 
-/* 상단 V-SPEC 풀폭 네비게이션 헤더 */
-.vspec-topbar {
-    background: #111317;
-    color: #FFFFFF;
-    padding: 15px 48px;
-    border-radius: 0;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0;
+/* ===== 1. 상단 단일 다크 네비게이션 바 (HTML 시안과 동일) ===== */
+.st-key-vspec_navbar {
+    background: #111317 !important;
+    border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+    padding: 10px 44px !important;
+    margin: 0 !important;
+}
+.st-key-vspec_navbar [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    gap: 4px !important;
+}
+.st-key-vspec_navbar .stButton > button {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    color: #9CA3AF !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    padding: 8px 10px !important;
+    min-height: 36px !important;
+    box-shadow: none !important;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+.st-key-vspec_navbar .stButton > button:hover {
+    color: #FFFFFF !important;
+    background: transparent !important;
+}
+.st-key-vspec_navbar .stButton > button[kind="primary"] {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #FFFFFF !important;
+    background: transparent !important;
 }
 .vspec-brand {
     display: inline-flex;
@@ -93,59 +118,36 @@ html, body, [class*="css"] {
     font-size: 14px;
     letter-spacing: 0.28em;
     color: #FFFFFF;
+    padding: 6px 0;
+    white-space: nowrap;
+}
+.vspec-ecu-wrap {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
 }
 .vspec-ecu-pill {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     color: #D1D5DB;
     border: 1px solid rgba(255,255,255,0.22);
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 3px;
+    white-space: nowrap;
 }
 
-/* Streamlit 탭 바 풀폭 다크 스타일 (HTML 프리뷰와 동일하게 상단 통합) */
-.stTabs [data-baseweb="tab-list"] {
-    background: #111317;
-    padding: 0 48px;
-    gap: 32px;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    margin-top: -1rem;
-    justify-content: center;
+/* ===== 2. Home 풀폭 다크 히어로 & CTA 버튼 ===== */
+.st-key-vspec_home_hero {
+    background: #111317 !important;
+    padding: 56px 24px 52px 24px !important;
+    border-bottom: 1px solid #232730 !important;
+    margin: 0 !important;
 }
-.stTabs [data-baseweb="tab"] {
-    font-size: 14px;
-    font-weight: 500;
-    color: #9CA3AF !important;
-    padding: 12px 6px;
-}
-.stTabs [aria-selected="true"] {
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-}
-.stTabs [data-baseweb="tab-highlight"] {
-    background-color: #FFFFFF !important;
-}
-/* 탭 내부 일반 콘텐츠는 중앙 정렬 여백 확보 */
-.stTabs [data-baseweb="tab-panel"] {
-    padding: 0 !important;
-}
-.vspec-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 40px 40px 24px 40px;
-}
-
-/* 히어로 섹션 (100% 풀폭 무채색 딥 블랙) */
-.vspec-hero {
-    background: #111317;
-    color: #FFFFFF;
-    padding: 58px 40px 54px;
-    border-radius: 0;
+.vspec-hero-text {
     text-align: center;
-    margin: 0;
-    border-bottom: 1px solid #232730;
+    color: #FFFFFF;
 }
-.vspec-hero h1 {
+.vspec-hero-text h1 {
     font-family: 'SUIT', 'Pretendard', sans-serif;
     font-size: 44px;
     font-weight: 600;
@@ -153,40 +155,96 @@ html, body, [class*="css"] {
     color: #FFFFFF;
     margin: 0 0 12px 0;
 }
-.vspec-hero p {
+.vspec-hero-text p {
     font-size: 16px;
     color: #9CA3AF;
-    margin: 0 0 32px 0;
+    margin: 0 0 28px 0;
+}
+.st-key-vspec_home_hero .stButton > button[kind="primary"] {
+    background: #3E6AE1 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #3E6AE1 !important;
+    border-radius: 4px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    padding: 10px 18px !important;
+    margin-top: 22px !important;
+}
+.st-key-vspec_home_hero .stButton > button[kind="primary"]:hover {
+    background: #345AC4 !important;
+    border-color: #345AC4 !important;
+}
+.st-key-vspec_home_hero .stButton > button[kind="secondary"] {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255,255,255,0.28) !important;
+    border-radius: 4px !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    padding: 10px 18px !important;
+    margin-top: 22px !important;
+}
+.st-key-vspec_home_hero .stButton > button[kind="secondary"]:hover {
+    border-color: #FFFFFF !important;
+    background: rgba(255,255,255,0.06) !important;
 }
 
-/* 대형 숫자 카드 3열 */
+/* ===== 3. Workspace 풀폭 다크 커맨드 배너 ===== */
+.st-key-vspec_ws_hero {
+    background: #111317 !important;
+    padding: 42px 24px 40px 24px !important;
+    border-bottom: 1px solid #232730 !important;
+    margin: 0 !important;
+}
+.ws-hero-title {
+    text-align: center;
+    color: #FFFFFF;
+    font-family: 'SUIT', 'Pretendard', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px 0;
+}
+.ws-hero-sub {
+    text-align: center;
+    color: #9CA3AF;
+    font-size: 14px;
+    margin: 0 0 28px 0;
+}
+.ws-kpi-strip {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+}
+.ws-kpi-item {
+    border-right: 1px solid rgba(255,255,255,0.10);
+    padding: 4px 12px;
+}
+.ws-kpi-item:last-child { border-right: none; }
+.ws-kpi-num {
+    font-family: 'SUIT', sans-serif;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    line-height: 1.15;
+}
+.ws-kpi-label {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin-top: 6px;
+}
+
+/* ===== 4. Home 대형 3열 지표 & Workspace 2열 수평 바 차트 ===== */
 .vspec-stat-grid {
-    max-width: 1120px;
-    margin: 48px auto 32px auto;
-    padding: 0 40px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 44px;
-}
-/* Streamlit 기본 위젯들(expander, dataframe, form 등) 중앙 여백 */
-div[data-testid="stExpander"],
-div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"],
-div[data-testid="stDataFrame"],
-div[data-testid="stAlert"],
-div[data-testid="stMetric"],
-div[data-testid="stHeading"],
-div[data-testid="stCaptionContainer"],
-div[data-testid="stCheckbox"],
-div[data-testid="stSelectbox"],
-div[data-testid="stArrowVegaLiteChart"] {
-    max-width: 1120px;
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
-.vspec-padded {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 40px;
+    margin: 44px 0 32px 0;
 }
 .vspec-stat-col {
     border-top: 1px solid #D1D5DB;
@@ -205,59 +263,145 @@ div[data-testid="stArrowVegaLiteChart"] {
 .vspec-stat-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
 .vspec-stat-desc { font-size: 13px; color: #5C5E62; }
 
-/* 모순 비교 카드 */
+.ws-chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    margin: 34px 0 24px 0;
+}
+.ws-chart-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #171A20;
+    margin-bottom: 4px;
+}
+.ws-chart-sub {
+    font-size: 12.5px;
+    color: #6B7280;
+    margin-bottom: 20px;
+}
+.ws-bar-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 56px;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+.ws-bar-label {
+    color: #1F2937;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ws-bar-track {
+    height: 7px;
+    background: #E5E7EB;
+    border-radius: 2px;
+    overflow: hidden;
+}
+.ws-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+}
+.ws-bar-val {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: #374151;
+}
+
+/* ===== 5. 콘텐츠 탭 상단 헤더 바 (Conflicts / Changes / Specs & RTM) ===== */
+.vspec-page-header {
+    background: #FAFAFB;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 28px 0 22px 0;
+    margin-bottom: 28px;
+}
+.vspec-page-header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+.vspec-page-title {
+    font-family: 'SUIT', 'Pretendard', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #171A20;
+    margin: 0 0 6px 0;
+}
+.vspec-page-sub {
+    font-size: 13.5px;
+    color: #6B7280;
+    margin: 0;
+}
+
+/* Workspace 컨트롤 패널 박스 */
+.st-key-vspec_ws_panel {
+    background: #FAFAFB !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 6px !important;
+    padding: 20px 24px !important;
+    margin-top: 28px !important;
+}
+
+/* ===== 6. 모순 비교 카드 & Diff 박스 (넉넉한 여백) ===== */
 .conflict-card {
     border: 1px solid #E5E7EB;
     border-radius: 4px;
     background: #FFFFFF;
-    margin-bottom: 16px;
+    margin-bottom: 22px;
     overflow: hidden;
 }
 .conflict-head {
-    padding: 12px 18px;
+    padding: 14px 22px;
     border-bottom: 1px solid #E5E7EB;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
 }
 .conflict-split {
     display: grid;
     grid-template-columns: 1fr 1fr;
 }
 .conflict-col {
-    padding: 14px 18px;
+    padding: 18px 22px;
     font-size: 13.5px;
-    line-height: 1.6;
+    line-height: 1.65;
+    color: #1F2937;
 }
 .conflict-col:first-child { border-right: 1px solid #E5E7EB; }
 .conflict-doc {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: #5C5E62;
-    margin-bottom: 6px;
+    font-size: 11.5px;
+    color: #6B7280;
+    margin-bottom: 8px;
 }
 .conflict-qa {
     background: #F8F9FA;
     border-top: 1px solid #E5E7EB;
-    padding: 12px 18px;
-    font-size: 13px;
+    padding: 14px 22px;
+    font-size: 13.5px;
+    line-height: 1.65;
     color: #374151;
 }
 
-/* Diff 박스 */
 .diff-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     border: 1px solid #E5E7EB;
     border-radius: 4px;
     overflow: hidden;
-    margin: 12px 0 24px 0;
-    font-size: 13px;
+    margin: 14px 0 28px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
 }
-.diff-old { background: #FEF2F2; padding: 14px 18px; border-right: 1px solid #E5E7EB; }
-.diff-new { background: #F0FDF4; padding: 14px 18px; }
+.diff-old { background: #FEF2F2; padding: 16px 20px; border-right: 1px solid #E5E7EB; }
+.diff-new { background: #F0FDF4; padding: 16px 20px; }
 
 /* 배지 */
 .vbadge {
@@ -265,7 +409,7 @@ div[data-testid="stArrowVegaLiteChart"] {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 600;
-    padding: 2px 8px;
+    padding: 3px 8px;
     border-radius: 3px;
 }
 .vb-crit { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
@@ -275,28 +419,52 @@ div[data-testid="stArrowVegaLiteChart"] {
 
 /* 텔레메트리 바 */
 .telemetry-bar {
-    max-width: 1120px;
-    margin: 20px auto 0 auto;
+    margin-top: 20px;
     background: #F4F5F7;
     border: 1px solid #E5E7EB;
     border-radius: 4px;
-    padding: 10px 16px;
+    padding: 11px 16px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: #4B5563;
 }
 
-/* 버튼 각진 테슬라 스타일 */
+/* Specs & RTM 내부 서브 탭(RTM / SyRS / SRS / SyRTS / SRTS) 가독성 보장 */
+.stTabs [data-baseweb="tab-list"] {
+    background: transparent !important;
+    gap: 20px !important;
+    border-bottom: 1px solid #E5E7EB !important;
+    margin-bottom: 16px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    color: #6B7280 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    padding: 10px 4px !important;
+}
+.stTabs [aria-selected="true"] {
+    color: #171A20 !important;
+    font-weight: 700 !important;
+}
+.stTabs [data-baseweb="tab-highlight"] {
+    background-color: #3E6AE1 !important;
+}
+
+/* 일반 버튼 테슬라 각진 스타일 */
 .stButton > button, .stDownloadButton > button {
     border-radius: 4px !important;
     font-weight: 600 !important;
 }
+
+/* 본문 블록 간 적절한 수직 간격 복원 */
+.vspec-gap-sm { height: 12px; }
+.vspec-gap-md { height: 22px; }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 VMODEL_SVG = (
-    '<div style="max-width:760px; margin:0 auto;">'
+    '<div style="max-width:740px; margin:0 auto;">'
     '<svg viewBox="0 0 780 215" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
     '<line x1="150" y1="36" x2="630" y2="36" stroke="#3E6AE1" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 5"/>'
     '<line x1="230" y1="102" x2="550" y2="102" stroke="#3E6AE1" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 5"/>'
@@ -374,8 +542,8 @@ def load_default_snapshot() -> Optional[Dict]:
 def estimate_cost_krw(stats: Dict[str, int], model_name: str) -> int:
     """입력·출력·Thinking 토큰 기준 대략적인 원화(KRW) 비용을 추정합니다."""
     is_flagship = any(k in model_name for k in ("hydrogen", "neon", "carbon", "pro"))
-    in_rate = 1.50 if is_flagship else 0.15    # USD per 1M input tokens (근사치)
-    out_rate = 10.00 if is_flagship else 0.60  # USD per 1M output+thinking tokens (근사치)
+    in_rate = 1.50 if is_flagship else 0.15
+    out_rate = 10.00 if is_flagship else 0.60
     usd = (stats.get("prompt_tokens", 0) / 1e6) * in_rate + (
         (stats.get("output_tokens", 0) + stats.get("thoughts_tokens", 0)) / 1e6
     ) * out_rate
@@ -482,515 +650,640 @@ def run_live_pipeline(
     }
 
 
+def _render_page_header(title: str, subtitle: str) -> None:
+    """콘텐츠 탭(Conflicts / Changes / Specs & RTM) 상단의 통일된 헤더 바를 렌더링합니다."""
+    st.markdown(
+        f'<div class="vspec-page-header"><div class="vspec-page-header-inner">'
+        f'<div class="vspec-page-title">{_esc(title)}</div>'
+        f'<div class="vspec-page-sub">{_esc(subtitle)}</div>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _centered_body():
+    """화면 좌우 여백을 확보하는 중앙 정렬 컨테이너 컬럼을 반환합니다."""
+    _, center, _ = st.columns([0.9, 10.2, 0.9])
+    return center
+
+
+def _build_ws_bar_html(res: Dict) -> str:
+    """HTML 시안과 동일한 2열 미니멀 수평 프로그레스 바(파이프라인 흐름 + 5대 영역 분포)를 생성합니다."""
+    v2_total = max(len(res["v2_cards"]), 1)
+    counts = res["res_b"]["summary"]["counts"]
+    unchanged = counts.get("UNCHANGED", 0)
+    changed = counts.get("ADDED", 0) + counts.get("MODIFIED", 0)
+    spec_c = res["res_c"]
+    total_specs = len(spec_c["syrs"]) + len(spec_c["srs"]) + len(spec_c["syrts"]) + len(spec_c["srts"])
+
+    flow_max = max(v2_total, total_specs, 1)
+    flow_rows = [
+        ("신규 CRS 입력", v2_total, "#171A20"),
+        ("중복 자동 제외", unchanged, "#9CA3AF"),
+        ("변경·신규 선별", changed, "#3E6AE1"),
+        ("4종 사양서 생성", total_specs, "#3E6AE1"),
+    ]
+    left_bars = "".join(
+        f'<div class="ws-bar-row">'
+        f'<div class="ws-bar-label">{label}</div>'
+        f'<div class="ws-bar-track"><div class="ws-bar-fill" style="width:{min(100, max(3, int(val / flow_max * 100)))}%; background:{color};"></div></div>'
+        f'<div class="ws-bar-val">{val}건</div>'
+        f'</div>'
+        for label, val, color in flow_rows
+    )
+
+    dom_series = pd.Series([c.get("domain", "BSW") for c in res["v2_cards"]]).value_counts()
+    dom_max = max(int(dom_series.max()), 1) if len(dom_series) else 1
+    dom_colors = ["#171A20", "#171A20", "#3E6AE1", "#3E6AE1", "#6B7280"]
+    right_bars = "".join(
+        f'<div class="ws-bar-row">'
+        f'<div class="ws-bar-label">{_esc(dom)}</div>'
+        f'<div class="ws-bar-track"><div class="ws-bar-fill" style="width:{min(100, max(4, int(int(cnt) / dom_max * 100)))}%; background:{dom_colors[idx % len(dom_colors)]};"></div></div>'
+        f'<div class="ws-bar-val">{int(cnt)}건</div>'
+        f'</div>'
+        for idx, (dom, cnt) in enumerate(dom_series.items())
+    )
+
+    return (
+        '<div class="ws-chart-grid">'
+        '<div>'
+        '<div class="ws-chart-title">V-모델 파이프라인 처리 흐름</div>'
+        f'<div class="ws-chart-sub">{v2_total}건 입력 → {unchanged}건 중복 제외 → {changed}건 변경·신규 → {total_specs}건 초안 생성</div>'
+        f'{left_bars}'
+        '</div>'
+        '<div>'
+        '<div class="ws-chart-title">5대 제어기 영역별 분포</div>'
+        '<div class="ws-chart-sub">BSW · CAN · 경고등 · 진단 · Failsafe 비중</div>'
+        f'{right_bars}'
+        '</div>'
+        '</div>'
+    )
+
+
 # =====================================================================
-# 3. 세션 상태 초기화 및 상단 V-SPEC 헤더
+# 3. 세션 상태 초기화 및 상단 단일 다크 네비게이션 바
 # =====================================================================
+if "active_tab" not in st.session_state:
+    st.session_state["active_tab"] = "Home"
 if "target_ecu" not in st.session_state:
     st.session_state["target_ecu"] = "EV High-Voltage BMS"
 if "pipeline_result" not in st.session_state:
     st.session_state["pipeline_result"] = load_default_snapshot()
 
-topbar_slot = st.empty()
+with st.container(key="vspec_navbar"):
+    c_brand, c_t0, c_t1, c_t2, c_t3, c_t4, c_ecu = st.columns([2.2, 0.75, 0.95, 0.85, 0.85, 1.15, 2.25])
+    with c_brand:
+        st.markdown(
+            '<div class="vspec-brand">'
+            '<svg width="22" height="18" viewBox="0 0 24 20" fill="none">'
+            '<path d="M2 2.5L12 17.5L22 2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square"/>'
+            '<path d="M6.8 9.5H17.2" stroke="#3E6AE1" stroke-width="1.8" stroke-linecap="square"/>'
+            '</svg>'
+            '<span>V-SPEC</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    for col, tab_name in zip([c_t0, c_t1, c_t2, c_t3, c_t4], NAV_TABS):
+        with col:
+            is_active = st.session_state["active_tab"] == tab_name
+            if st.button(
+                tab_name,
+                key=f"nav_{tab_name}",
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                st.session_state["active_tab"] = tab_name
+                st.rerun()
+    with c_ecu:
+        ecu_badge_slot = st.empty()
+        ecu_badge_slot.markdown(
+            f'<div class="vspec-ecu-wrap"><div class="vspec-ecu-pill">{_esc(st.session_state["target_ecu"])}</div></div>',
+            unsafe_allow_html=True,
+        )
 
+active_tab = st.session_state["active_tab"]
 
-def _render_topbar(ecu_name: str) -> None:
-    """상단 V-SPEC 네비게이션 헤더의 제어기(ECU) 배지를 즉시 렌더링합니다."""
-    topbar_slot.markdown(
-        f"""
-        <div class="vspec-topbar">
-          <div class="vspec-brand">
-            <svg width="22" height="18" viewBox="0 0 24 20" fill="none">
-              <path d="M2 2.5L12 17.5L22 2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square"/>
-              <path d="M6.8 9.5H17.2" stroke="#3E6AE1" stroke-width="1.8" stroke-linecap="square"/>
-            </svg>
-            <span>V-SPEC</span>
-          </div>
-          <div class="vspec-ecu-pill">{_esc(ecu_name)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-_render_topbar(st.session_state["target_ecu"])
 
 # =====================================================================
-# 4. 5개 메인 탭 (Home | Workspace | Conflicts | Changes | Specs & RTM)
+# TAB 1: HOME (무채색 테슬라 랜딩 + V-모델 SVG + CTA 버튼 2개 + KPI)
 # =====================================================================
-tab_home, tab_ws, tab_conf, tab_diff, tab_spec = st.tabs(
-    ["Home", "Workspace", "Conflicts", "Changes", "Specs & RTM"]
-)
-
-# ---------------------------------------------------------------------
-# TAB 1: HOME (무채색 테슬라 랜딩 + V-모델 SVG + '+' 아코디언 KPI)
-# ---------------------------------------------------------------------
-with tab_home:
-    st.markdown(
-        '<div class="vspec-hero">'
-        '<h1>자동차 사양서, 자동으로 완성하다</h1>'
-        '<p>CRS 모순 검출 · 변경분 추출 · V-모델 4종 사양서</p>'
-        f'{VMODEL_SVG}'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        """
-        <div class="vspec-stat-grid">
-          <div class="vspec-stat-col">
-            <div class="vspec-stat-big">75.2<span>%</span></div>
-            <div class="vspec-stat-title">중복 자동 제거</div>
-            <div class="vspec-stat-desc">기존 CRS 대비 변경분만 선별</div>
-          </div>
-          <div class="vspec-stat-col">
-            <div class="vspec-stat-big">100<span>%</span></div>
-            <div class="vspec-stat-title">정합성 모순 검출</div>
-            <div class="vspec-stat-desc">개발 전 문서 간 충돌 사전 차단</div>
-          </div>
-          <div class="vspec-stat-col">
-            <div class="vspec-stat-big">4<span>종</span></div>
-            <div class="vspec-stat-title">사양서 · RTM 생성</div>
-            <div class="vspec-stat-desc">SyRS · SRS · SyRTS · SRTS 자동 작성</div>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    with st.expander("공식 정량 KPI 벤치마크 성적표 (EV High-Voltage BMS 1차 검증)"):
-        kpi_df = pd.DataFrame(
-            [
-                ["모듈 A — 모순 판별기 (25쌍 벤치마크)", "Recall / Precision", "≥ 85% / ≥ 80%", "100.0% / 100.0% (TP=13, FP=0)", "PASS"],
-                ["모듈 A — End-to-End RAG 후보 검색", "후보군 포함률", "참고 지표", "84.6% (11/13)", "VERIFIED"],
-                ["모듈 B — 변경분(Diff) 분류", "4클래스 전수 정확도", "≥ 90%", "98.88% (354/358)", "PASS"],
-                ["모듈 C — ID 참조 무결성", "존재하지 않는 ID 비율", "0.0%", "0.0% (0/114)", "PASS"],
-                ["모듈 C — 핵심 수치 보존율", "Parameter Fidelity (본문·시험)", "≥ 95%", "100.0% (28/28)", "PASS"],
-                ["모듈 C — 양방향 추적성", "CRS → 4종 사양서 연결률", "100%", "100.0% (88/88)", "PASS"],
-            ],
-            columns=["평가 항목", "측정 지표", "목표 기준", "실측 결과", "상태"],
+if active_tab == "Home":
+    with st.container(key="vspec_home_hero"):
+        st.markdown(
+            '<div class="vspec-hero-text">'
+            '<h1>자동차 사양서, 자동으로 완성하다</h1>'
+            '<p>CRS 모순 검출 · 변경분 추출 · V-모델 4종 사양서</p>'
+            f'{VMODEL_SVG}'
+            '</div>',
+            unsafe_allow_html=True,
         )
-        st.dataframe(kpi_df, width="stretch", hide_index=True)
+        _, cta_l, cta_r, _ = st.columns([3.7, 1.3, 1.3, 3.7])
+        with cta_l:
+            if st.button("워크벤치 시작하기", key="hero_go_ws", type="primary", width="stretch"):
+                st.session_state["active_tab"] = "Workspace"
+                st.rerun()
+        with cta_r:
+            if st.button("생성 결과 보기", key="hero_go_specs", type="secondary", width="stretch"):
+                st.session_state["active_tab"] = "Specs & RTM"
+                st.rerun()
 
-    with st.expander("모듈 A 5단계 엔지니어링 튜닝 (Ablation) 기록 — Recall 38.5% → 100.0%"):
-        abl_df = pd.DataFrame(
-            [
-                ["R1", "gemini-3.8-flash, 본문 700자 절단, batch=8", "38.5% (5/13)", "100.0%"],
-                ["R2", "본문 제한 2,500자 복구 + 일반 판별 원칙 보강", "53.9% (7/13)", "100.0%"],
-                ["R3", "JSON CoT 근거(reasoning) + batch=4 + gemini-4-hydrogen", "61.5% (8/13)", "100.0%"],
-                ["R4", "단일 ECU 동시 만족 전제 추가 (Zero-Leakage 유지)", "76.9% (10/13)", "100.0%"],
-                ["R5", "2-Tier 하이브리드 (모듈 A: gemini-4-neon)", "100.0% (13/13)", "100.0%"],
-            ],
-            columns=["라운드", "적용 개선 사항", "Recall", "Precision"],
-        )
-        st.dataframe(abl_df, width="stretch", hide_index=True)
-
-    st.info(
-        "평가자 체험 안내: 현재 EV BMS 355건 전체 2-Tier 검증 결과(모순 13건 · 사양서 88건)가 초기 로드되어 있어 "
-        "Conflicts / Changes / Specs & RTM 탭에서 즉시 확인하실 수 있습니다. "
-        "실시간 AI 동작을 직접 테스트하려면 Workspace 탭에서 '실시간 AI 라이브 체험 (VCU 미니 CRS 7건)'을 실행하거나 CRS 파일을 업로드해 보세요."
-    )
-
-
-# ---------------------------------------------------------------------
-# TAB 2: WORKSPACE (실시간 파이프라인 입력 · 설정 · 실행)
-# ---------------------------------------------------------------------
-with tab_ws:
-    st.subheader("검토 파이프라인 실행")
-    st.caption("EV BMS 355건 전체 검증 결과 확인, VCU 7건 원클릭 실시간 AI 체험, 또는 직접 파일 업로드(.pdf, .rst, .docx)를 지원합니다.")
-
-    col_in1, col_in2, col_in3 = st.columns([1.5, 1.1, 0.9])
-    with col_in1:
-        input_mode = st.radio(
-            "입력 데이터 소스",
-            [MODE_BMS, MODE_VCU, MODE_UPLOAD],
-            horizontal=False,
-        )
-        if st.session_state.get("prev_input_mode") != input_mode:
-            if input_mode == MODE_BMS:
-                st.session_state["target_ecu"] = "EV High-Voltage BMS"
-            elif input_mode == MODE_VCU:
-                st.session_state["target_ecu"] = "EV Vehicle Control Unit (VCU)"
-            st.session_state["prev_input_mode"] = input_mode
-    with col_in2:
-        target_ecu = st.text_input("대상 제어기(ECU) 이름", key="target_ecu")
-        clean_ecu = (target_ecu or "").strip() or "Target ECU"
-        _render_topbar(clean_ecu)
-    with col_in3:
-        model_choice = st.selectbox(
-            "LLM 모델",
-            ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon"],
-            index=0,
-            help="기본 gemini-3.8-flash는 고속·저비용입니다. VCU 라이브 체험은 약 10초 내외로 완료됩니다.",
+    with _centered_body():
+        st.markdown(
+            '<div class="vspec-stat-grid">'
+            '<div class="vspec-stat-col">'
+            '<div class="vspec-stat-big">75.2<span>%</span></div>'
+            '<div class="vspec-stat-title">중복 자동 제거</div>'
+            '<div class="vspec-stat-desc">기존 CRS 대비 변경분만 선별</div>'
+            '</div>'
+            '<div class="vspec-stat-col">'
+            '<div class="vspec-stat-big">100<span>%</span></div>'
+            '<div class="vspec-stat-title">정합성 모순 검출</div>'
+            '<div class="vspec-stat-desc">개발 전 문서 간 충돌 사전 차단</div>'
+            '</div>'
+            '<div class="vspec-stat-col">'
+            '<div class="vspec-stat-big">4<span>종</span></div>'
+            '<div class="vspec-stat-title">사양서 · RTM 생성</div>'
+            '<div class="vspec-stat-desc">SyRS · SRS · SyRTS · SRTS 자동 작성</div>'
+            '</div>'
+            '</div>',
+            unsafe_allow_html=True,
         )
 
-    with st.expander("파이프라인 고급 설정 (한·영 교차 임베딩 RAG 및 비용 상한 기본 적용)"):
-        c1, c2, c3, c4 = st.columns([1.2, 1.2, 1.0, 1.0])
-        with c1:
-            max_pairs = st.slider(
-                "모듈 A 최대 검사 후보 쌍",
-                min_value=16,
-                max_value=100,
-                value=50,
-                step=2,
-                help="문서별 쿼터(라운드 로빈)로 한·영 교차 후보를 우선 추출합니다.",
+        with st.expander("공식 정량 KPI 벤치마크 성적표 (EV High-Voltage BMS 1차 검증)"):
+            kpi_df = pd.DataFrame(
+                [
+                    ["모듈 A — 모순 판별기 (25쌍 벤치마크)", "Recall / Precision", "≥ 85% / ≥ 80%", "100.0% / 100.0% (TP=13, FP=0)", "PASS"],
+                    ["모듈 A — End-to-End RAG 후보 검색", "후보군 포함률", "참고 지표", "84.6% (11/13)", "VERIFIED"],
+                    ["모듈 B — 변경분(Diff) 분류", "4클래스 전수 정확도", "≥ 90%", "98.88% (354/358)", "PASS"],
+                    ["모듈 C — ID 참조 무결성", "존재하지 않는 ID 비율", "0.0%", "0.0% (0/114)", "PASS"],
+                    ["모듈 C — 핵심 수치 보존율", "Parameter Fidelity (본문·시험)", "≥ 95%", "100.0% (28/28)", "PASS"],
+                    ["모듈 C — 양방향 추적성", "CRS → 4종 사양서 연결률", "100%", "100.0% (88/88)", "PASS"],
+                ],
+                columns=["평가 항목", "측정 지표", "목표 기준", "실측 결과", "상태"],
             )
-        with c2:
-            max_spec_slider = st.slider(
-                "모듈 C 최대 생성 건수 (0=전체)",
-                min_value=0,
-                max_value=100,
-                value=20,
-                step=5,
-                help="신규 파일 라이브 시연 시 응답 속도와 API 비용을 제어합니다. 0은 변경·신규 전체 생성.",
+            st.dataframe(kpi_df, width="stretch", hide_index=True)
+
+        st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+
+        with st.expander("모듈 A 5단계 엔지니어링 튜닝 (Ablation) 기록 — Recall 38.5% → 100.0%"):
+            abl_df = pd.DataFrame(
+                [
+                    ["R1", "gemini-3.8-flash, 본문 700자 절단, batch=8", "38.5% (5/13)", "100.0%"],
+                    ["R2", "본문 제한 2,500자 복구 + 일반 판별 원칙 보강", "53.9% (7/13)", "100.0%"],
+                    ["R3", "JSON CoT 근거(reasoning) + batch=4 + gemini-4-hydrogen", "61.5% (8/13)", "100.0%"],
+                    ["R4", "단일 ECU 동시 만족 전제 추가 (Zero-Leakage 유지)", "76.9% (10/13)", "100.0%"],
+                    ["R5", "2-Tier 하이브리드 (모듈 A: gemini-4-neon)", "100.0% (13/13)", "100.0%"],
+                ],
+                columns=["라운드", "적용 개선 사항", "Recall", "Precision"],
             )
-        with c3:
-            default_cache_val = False if input_mode == MODE_VCU else True
-            use_cache = st.checkbox(
-                "캐시 재사용 (data/cache)",
-                value=default_cache_val,
-                help="VCU 라이브 체험 모드는 실제 API 동작 증명을 위해 기본 비활성화(오류 시 자동 백업 캐시 폴백)됩니다.",
-            )
-        with c4:
-            use_embeddings = st.checkbox(
-                "임베딩 하이브리드 RAG",
-                value=True,
-                help="한·영 교차 모순 검출 핵심 (355건 임베딩 < ₩1, .npz 캐시 재사용)",
+            st.dataframe(abl_df, width="stretch", hide_index=True)
+
+        st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
+        st.info(
+            "평가자 체험 안내: 현재 EV BMS 355건 전체 2-Tier 검증 결과(모순 13건 · 사양서 88건)가 초기 로드되어 있어 "
+            "Conflicts / Changes / Specs & RTM 탭에서 즉시 확인하실 수 있습니다. "
+            "실시간 AI 동작을 직접 테스트하려면 Workspace 탭에서 '실시간 AI 라이브 체험 (VCU 미니 CRS 7건)'을 실행하거나 CRS 파일을 업로드해 보세요."
+        )
+
+
+# =====================================================================
+# TAB 2: WORKSPACE (다크 커맨드 배너 + 3모드 컨트롤 + 2열 수평 바 차트)
+# =====================================================================
+elif active_tab == "Workspace":
+    res = st.session_state.get("pipeline_result")
+
+    # 상단 풀폭 다크 커맨드 배너 + 4열 대형 KPI (HTML 시안과 동일)
+    with st.container(key="vspec_ws_hero"):
+        st.markdown(
+            '<div class="ws-hero-title">검토 파이프라인 실행</div>'
+            '<div class="ws-hero-sub">제어기 CRS 문서를 업로드하거나 기본 검증·VCU 체험 세트로 실시간 파이프라인을 실행합니다.</div>',
+            unsafe_allow_html=True,
+        )
+        if res:
+            sc = res["res_c"]
+            total_specs = len(sc["syrs"]) + len(sc["srs"]) + len(sc["syrts"]) + len(sc["srts"])
+            st.markdown(
+                '<div class="ws-kpi-strip">'
+                f'<div class="ws-kpi-item"><div class="ws-kpi-num">{len(res["v2_cards"])}</div><div class="ws-kpi-label">신규 CRS 항목</div></div>'
+                f'<div class="ws-kpi-item"><div class="ws-kpi-num">{res["res_b"]["summary"]["dedup_ratio_pct"]}%</div><div class="ws-kpi-label">중복 제거율</div></div>'
+                f'<div class="ws-kpi-item"><div class="ws-kpi-num">{res["res_a"]["conflicts_count"]}</div><div class="ws-kpi-label">검출된 모순</div></div>'
+                f'<div class="ws-kpi-item"><div class="ws-kpi-num">{total_specs}</div><div class="ws-kpi-label">생성 사양·시험 항목</div></div>'
+                '</div>',
+                unsafe_allow_html=True,
             )
 
-    uploaded_v1, uploaded_v2, uploaded_srs = None, None, None
-    if input_mode == MODE_UPLOAD:
-        u1, u2, u3 = st.columns(3)
-        with u1:
-            uploaded_v1 = st.file_uploader("기존 양산 CRS (v1, 선택)", type=["pdf", "rst", "docx"], accept_multiple_files=True)
-        with u2:
-            uploaded_v2 = st.file_uploader("신규 수주 CRS (v2, 필수)", type=["pdf", "rst", "docx"], accept_multiple_files=True)
-        with u3:
-            uploaded_srs = st.file_uploader("기존 기준 SRS (선택, .docx)", type=["docx"], accept_multiple_files=False)
-        vcu_v1_p, vcu_v2_p = DEMO_DIR / "VCU_CRS_v1.docx", DEMO_DIR / "VCU_CRS_v2.docx"
-        if vcu_v1_p.exists() and vcu_v2_p.exists():
-            dl1, dl2, _ = st.columns([1, 1, 2])
-            with dl1:
-                st.download_button("테스트용 샘플 v1 (.docx)", vcu_v1_p.read_bytes(), file_name="VCU_CRS_v1.docx", width="stretch")
-            with dl2:
-                st.download_button("테스트용 샘플 v2 (.docx)", vcu_v2_p.read_bytes(), file_name="VCU_CRS_v2.docx", width="stretch")
+    with _centered_body():
+        with st.container(key="vspec_ws_panel"):
+            col_in1, col_in2, col_in3 = st.columns([1.65, 1.1, 0.9])
+            with col_in1:
+                input_mode = st.radio(
+                    "입력 데이터 소스",
+                    [MODE_BMS, MODE_VCU, MODE_UPLOAD],
+                    horizontal=False,
+                )
+                if st.session_state.get("prev_input_mode") != input_mode:
+                    if input_mode == MODE_BMS:
+                        st.session_state["target_ecu"] = "EV High-Voltage BMS"
+                    elif input_mode == MODE_VCU:
+                        st.session_state["target_ecu"] = "EV Vehicle Control Unit (VCU)"
+                    st.session_state["prev_input_mode"] = input_mode
+            with col_in2:
+                target_ecu = st.text_input("대상 제어기(ECU) 이름", key="target_ecu")
+                clean_ecu = (target_ecu or "").strip() or "Target ECU"
+                ecu_badge_slot.markdown(
+                    f'<div class="vspec-ecu-wrap"><div class="vspec-ecu-pill">{_esc(clean_ecu)}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with col_in3:
+                model_choice = st.selectbox(
+                    "LLM 모델",
+                    ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon"],
+                    index=0,
+                    help="기본 gemini-3.8-flash는 고속·저비용입니다. VCU 라이브 체험은 약 10초 내외로 완료됩니다.",
+                )
 
-    cur_res = st.session_state.get("pipeline_result")
-    show_restore = bool(cur_res and not cur_res.get("is_snapshot"))
-    if show_restore:
-        btn_col1, btn_col2 = st.columns([3, 1])
-    else:
-        btn_col1, btn_col2 = st.columns([1, 0.001])
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
 
-    with btn_col1:
-        btn_label = (
-            "2-Tier 전체 검증 결과 확인 (캐시 0원)"
-            if input_mode == MODE_BMS
-            else ("VCU 7건 실시간 AI 파이프라인 실행" if input_mode == MODE_VCU else "업로드 CRS 파이프라인 실행")
-        )
-        run_btn = st.button(btn_label, type="primary", width="stretch")
-    restore_btn = False
-    if show_restore:
-        with btn_col2:
-            restore_btn = st.button("EV BMS 355건 복원", width="stretch")
+            with st.expander("파이프라인 고급 설정 (한·영 교차 임베딩 RAG 및 비용 상한 기본 적용)"):
+                c1, c2, c3, c4 = st.columns([1.2, 1.2, 1.0, 1.0])
+                with c1:
+                    max_pairs = st.slider(
+                        "모듈 A 최대 검사 후보 쌍",
+                        min_value=16,
+                        max_value=100,
+                        value=50,
+                        step=2,
+                        help="문서별 쿼터(라운드 로빈)로 한·영 교차 후보를 우선 추출합니다.",
+                    )
+                with c2:
+                    max_spec_slider = st.slider(
+                        "모듈 C 최대 생성 건수 (0=전체)",
+                        min_value=0,
+                        max_value=100,
+                        value=20,
+                        step=5,
+                        help="신규 파일 라이브 시연 시 응답 속도와 API 비용을 제어합니다. 0은 변경·신규 전체 생성.",
+                    )
+                with c3:
+                    default_cache_val = False if input_mode == MODE_VCU else True
+                    use_cache = st.checkbox(
+                        "캐시 재사용 (data/cache)",
+                        value=default_cache_val,
+                        help="VCU 라이브 체험 모드는 실제 API 동작 증명을 위해 기본 비활성화(오류 시 자동 백업 캐시 폴백)됩니다.",
+                    )
+                with c4:
+                    use_embeddings = st.checkbox(
+                        "임베딩 하이브리드 RAG",
+                        value=True,
+                        help="한·영 교차 모순 검출 핵심 (355건 임베딩 < ₩1, .npz 캐시 재사용)",
+                    )
 
-    if restore_btn:
-        snap = load_default_snapshot()
-        if snap:
-            st.session_state["pipeline_result"] = snap
-            st.session_state["target_ecu"] = "EV High-Voltage BMS"
-            st.rerun()
-
-    if run_btn:
-        pbar = st.progress(5)
-        status_slot = st.empty()
-        try:
-            if input_mode == MODE_BMS:
-                status_slot.markdown("`[1/2]` EV BMS 355건 2-Tier 전체 검증 결과(모순 13건 · 사양서 88건) 로드 중...")
-                pbar.progress(50)
-                snap = load_default_snapshot()
-                if snap:
-                    snap["target_ecu"] = clean_ecu
-                    snap["word_paths"] = {
-                        k: str(v) for k, v in export_four_word_specs(snap["res_c"], OUTPUT_DIR, target_ecu=clean_ecu).items()
-                    }
-                    snap["excel_path"] = str(export_unified_excel(snap["res_c"], snap["res_a"], snap["res_b"], OUTPUT_DIR))
-                    pbar.progress(100)
-                    status_slot.markdown("`완료` EV BMS 355건 2-Tier 전체 검증 결과 로드 완료 (캐시 0원)")
-                    st.session_state["pipeline_result"] = snap
-                    st.success("EV BMS 355건 전체 검증 결과(모순 13건 · 사양서 88건)가 준비되었습니다. 각 탭에서 확인하세요.")
-                else:
-                    raise FileNotFoundError("기본 스냅샷(default_snapshot.json)을 찾을 수 없습니다.")
-            elif input_mode == MODE_VCU:
+            uploaded_v1, uploaded_v2, uploaded_srs = None, None, None
+            if input_mode == MODE_UPLOAD:
+                st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+                u1, u2, u3 = st.columns(3)
+                with u1:
+                    uploaded_v1 = st.file_uploader("기존 양산 CRS (v1, 선택)", type=["pdf", "rst", "docx"], accept_multiple_files=True)
+                with u2:
+                    uploaded_v2 = st.file_uploader("신규 수주 CRS (v2, 필수)", type=["pdf", "rst", "docx"], accept_multiple_files=True)
+                with u3:
+                    uploaded_srs = st.file_uploader("기존 기준 SRS (선택, .docx)", type=["docx"], accept_multiple_files=False)
                 vcu_v1_p, vcu_v2_p = DEMO_DIR / "VCU_CRS_v1.docx", DEMO_DIR / "VCU_CRS_v2.docx"
-                status_slot.markdown("`[0/5]` 내장 VCU 미니 CRS 샘플(v1 5건 · v2 7건) 파싱 중...")
-                v1_cards = [c.to_dict() for c in parse_file(vcu_v1_p, version="v1")]
-                v2_cards = [c.to_dict() for c in parse_file(vcu_v2_p, version="v2")]
-                try:
+                if vcu_v1_p.exists() and vcu_v2_p.exists():
+                    dl1, dl2, _ = st.columns([1.2, 1.2, 2.6])
+                    with dl1:
+                        st.download_button("테스트용 샘플 v1 (.docx)", vcu_v1_p.read_bytes(), file_name="VCU_CRS_v1.docx", width="stretch")
+                    with dl2:
+                        st.download_button("테스트용 샘플 v2 (.docx)", vcu_v2_p.read_bytes(), file_name="VCU_CRS_v2.docx", width="stretch")
+
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+
+            show_restore = bool(res and not res.get("is_snapshot"))
+            if show_restore:
+                btn_c1, btn_c2, _ = st.columns([1.8, 1.2, 2.0])
+            else:
+                btn_c1, _ = st.columns([1.8, 3.2])
+
+            with btn_c1:
+                btn_label = (
+                    "2-Tier 전체 검증 결과 확인 (캐시 0원)"
+                    if input_mode == MODE_BMS
+                    else ("VCU 7건 실시간 AI 파이프라인 실행" if input_mode == MODE_VCU else "업로드 CRS 파이프라인 실행")
+                )
+                run_btn = st.button(btn_label, type="primary", width="stretch")
+
+            restore_btn = False
+            if show_restore:
+                with btn_c2:
+                    restore_btn = st.button("EV BMS 355건 복원", width="stretch")
+
+        if restore_btn:
+            snap = load_default_snapshot()
+            if snap:
+                st.session_state["pipeline_result"] = snap
+                st.session_state["target_ecu"] = "EV High-Voltage BMS"
+                st.rerun()
+
+        if run_btn:
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+            pbar = st.progress(5)
+            status_slot = st.empty()
+            try:
+                if input_mode == MODE_BMS:
+                    status_slot.markdown("`[1/2]` EV BMS 355건 2-Tier 전체 검증 결과(모순 13건 · 사양서 88건) 로드 중...")
+                    pbar.progress(50)
+                    snap = load_default_snapshot()
+                    if snap:
+                        snap["target_ecu"] = clean_ecu
+                        snap["word_paths"] = {
+                            k: str(v) for k, v in export_four_word_specs(snap["res_c"], OUTPUT_DIR, target_ecu=clean_ecu).items()
+                        }
+                        snap["excel_path"] = str(export_unified_excel(snap["res_c"], snap["res_a"], snap["res_b"], OUTPUT_DIR))
+                        pbar.progress(100)
+                        status_slot.markdown("`완료` EV BMS 355건 2-Tier 전체 검증 결과 로드 완료 (캐시 0원)")
+                        st.session_state["pipeline_result"] = snap
+                        st.rerun()
+                    else:
+                        raise FileNotFoundError("기본 스냅샷(default_snapshot.json)을 찾을 수 없습니다.")
+                elif input_mode == MODE_VCU:
+                    vcu_v1_p, vcu_v2_p = DEMO_DIR / "VCU_CRS_v1.docx", DEMO_DIR / "VCU_CRS_v2.docx"
+                    status_slot.markdown("`[0/5]` 내장 VCU 미니 CRS 샘플(v1 5건 · v2 7건) 파싱 중...")
+                    v1_cards = [c.to_dict() for c in parse_file(vcu_v1_p, version="v1")]
+                    v2_cards = [c.to_dict() for c in parse_file(vcu_v2_p, version="v2")]
+                    try:
+                        result = run_live_pipeline(
+                            v1_cards=v1_cards,
+                            v2_cards=v2_cards,
+                            srs_cards=[],
+                            target_ecu=clean_ecu,
+                            model_name=model_choice,
+                            max_pairs=24,
+                            max_spec_items=None,
+                            use_cache=use_cache,
+                            use_embeddings=use_embeddings,
+                            progress_bar=pbar,
+                            status_slot=status_slot,
+                        )
+                    except Exception as live_err:
+                        st.warning(f"실시간 API 호출 중 일시적 오류({type(live_err).__name__})가 발생하여 내장 백업 캐시로 자동 전환했습니다.")
+                        result = run_live_pipeline(
+                            v1_cards=v1_cards,
+                            v2_cards=v2_cards,
+                            srs_cards=[],
+                            target_ecu=clean_ecu,
+                            model_name="gemini-3.8-flash",
+                            max_pairs=24,
+                            max_spec_items=None,
+                            use_cache=True,
+                            use_embeddings=use_embeddings,
+                            progress_bar=pbar,
+                            status_slot=status_slot,
+                        )
+                    st.session_state["pipeline_result"] = result
+                    st.rerun()
+                else:
+                    if not uploaded_v2:
+                        st.error("신규 수주 CRS (v2) 파일을 최소 1개 이상 업로드해 주세요.")
+                        st.stop()
+                    status_slot.markdown("`[0/5]` 업로드된 CRS 파일 파싱 중...")
+                    v1_cards = parse_uploaded_files(uploaded_v1, version="v1") if uploaded_v1 else []
+                    v2_cards = parse_uploaded_files(uploaded_v2, version="v2")
+                    srs_cards = parse_uploaded_files([uploaded_srs], version="baseline_srs") if uploaded_srs else []
                     result = run_live_pipeline(
                         v1_cards=v1_cards,
                         v2_cards=v2_cards,
-                        srs_cards=[],
+                        srs_cards=srs_cards,
                         target_ecu=clean_ecu,
                         model_name=model_choice,
-                        max_pairs=24,
-                        max_spec_items=None,
+                        max_pairs=max_pairs,
+                        max_spec_items=None if max_spec_slider == 0 else max_spec_slider,
                         use_cache=use_cache,
                         use_embeddings=use_embeddings,
                         progress_bar=pbar,
                         status_slot=status_slot,
                     )
-                except Exception as live_err:
-                    # 실시간 API 쿼터/네트워크 오류 시 백업 캐시로 자동 폴백해 평가 중단 방지
-                    st.warning(f"실시간 API 호출 중 일시적 오류({type(live_err).__name__})가 발생하여 내장 백업 캐시로 자동 전환했습니다.")
-                    result = run_live_pipeline(
-                        v1_cards=v1_cards,
-                        v2_cards=v2_cards,
-                        srs_cards=[],
-                        target_ecu=clean_ecu,
-                        model_name="gemini-3.8-flash",
-                        max_pairs=24,
-                        max_spec_items=None,
-                        use_cache=True,
-                        use_embeddings=use_embeddings,
-                        progress_bar=pbar,
-                        status_slot=status_slot,
-                    )
-                st.session_state["pipeline_result"] = result
-                st.success(f"VCU 실시간 분석 완료 ({result['elapsed_sec']}초) — Conflicts / Changes / Specs & RTM 탭에서 VCU 결과를 확인하세요.")
-            else:
-                if not uploaded_v2:
-                    st.error("신규 수주 CRS (v2) 파일을 최소 1개 이상 업로드해 주세요.")
-                    st.stop()
-                status_slot.markdown("`[0/5]` 업로드된 CRS 파일 파싱 중...")
-                v1_cards = parse_uploaded_files(uploaded_v1, version="v1") if uploaded_v1 else []
-                v2_cards = parse_uploaded_files(uploaded_v2, version="v2")
-                srs_cards = parse_uploaded_files([uploaded_srs], version="baseline_srs") if uploaded_srs else []
-                result = run_live_pipeline(
-                    v1_cards=v1_cards,
-                    v2_cards=v2_cards,
-                    srs_cards=srs_cards,
-                    target_ecu=clean_ecu,
-                    model_name=model_choice,
-                    max_pairs=max_pairs,
-                    max_spec_items=None if max_spec_slider == 0 else max_spec_slider,
-                    use_cache=use_cache,
-                    use_embeddings=use_embeddings,
-                    progress_bar=pbar,
-                    status_slot=status_slot,
-                )
-                st.session_state["pipeline_result"] = result
-                st.success(f"분석 완료 ({result['elapsed_sec']}초) — Conflicts / Changes / Specs & RTM 탭에서 결과를 확인하세요.")
-        except Exception as e:
-            st.error(f"파이프라인 실행 중 오류가 발생했습니다: {e}")
+                    st.session_state["pipeline_result"] = result
+                    st.rerun()
+            except Exception as e:
+                st.error(f"파이프라인 실행 중 오류가 발생했습니다: {e}")
 
-    res = st.session_state.get("pipeline_result")
-    if res:
-        st.divider()
-        if res.get("is_snapshot"):
-            st.caption("기본 EV BMS 검증 스냅샷이 초기 로드되었습니다. 상단 '파이프라인 실행' 버튼으로 언제든 실시간 재실행할 수 있습니다.")
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("신규 CRS 항목", f"{len(res['v2_cards'])}건", f"v1 {len(res['v1_cards'])}건 대비")
-        m2.metric("중복 자동 제거율", f"{res['res_b']['summary']['dedup_ratio_pct']}%", f"해시 스킵 {res['res_b']['summary']['hash_exact_skipped']}건")
-        m3.metric("검출된 모순", f"{res['res_a']['conflicts_count']}건", f"검사 후보 {res['res_a']['candidate_pairs_checked']}쌍")
-        m4.metric("핵심 수치 보존율", f"{res['validation']['parameter_fidelity']['fidelity_pct']}%", f"ID 오류 {res['validation']['id_integrity']['invalid_id_rate_pct']}%")
-
-        # 영역별 분포 차트
-        dom_counts = pd.Series([c.get("domain", "BSW") for c in res["v2_cards"]]).value_counts().reset_index()
-        dom_counts.columns = ["영역", "요구사항 수"]
-        st.markdown("#### 5대 제어기 영역별 분포")
-        st.bar_chart(dom_counts.set_index("영역"), color="#3E6AE1")
-
-        st_stats = res["api_stats"]
-        mode_tag = "SNAPSHOT PRELOAD" if res.get("is_snapshot") else "LIVE PIPELINE"
-        st.markdown(
-            f"""
-            <div class="telemetry-bar">
-              API TELEMETRY ({mode_tag}) &nbsp;|&nbsp; ECU: {_esc(res.get('target_ecu', 'BMS'))} &nbsp;·&nbsp;
-              Model: {_esc(res['model'])} &nbsp;·&nbsp;
-              Live Calls: {st_stats['api_calls']} &nbsp;·&nbsp;
-              Cache Hits: {st_stats['cache_hits']} &nbsp;·&nbsp;
-              Tokens(In/Out/Think): {st_stats['prompt_tokens']:,} / {st_stats['output_tokens']:,} / {st_stats.get('thoughts_tokens', 0):,} &nbsp;·&nbsp;
-              Est. Cost: ~₩{res['est_cost_krw']:,}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        # 하단 2열 미니멀 수평 프로그레스 바 차트 + 텔레메트리
+        res = st.session_state.get("pipeline_result")
+        if res:
+            st.markdown(_build_ws_bar_html(res), unsafe_allow_html=True)
+            st_stats = res["api_stats"]
+            mode_tag = "SNAPSHOT PRELOAD" if res.get("is_snapshot") else "LIVE PIPELINE"
+            st.markdown(
+                f'<div class="telemetry-bar">'
+                f'API TELEMETRY ({mode_tag}) &nbsp;|&nbsp; ECU: {_esc(res.get("target_ecu", "BMS"))} &nbsp;·&nbsp; '
+                f'Model: {_esc(res["model"])} &nbsp;·&nbsp; '
+                f'Live Calls: {st_stats["api_calls"]} &nbsp;·&nbsp; '
+                f'Cache Hits: {st_stats["cache_hits"]} &nbsp;·&nbsp; '
+                f'Tokens(In/Out/Think): {st_stats["prompt_tokens"]:,} / {st_stats["output_tokens"]:,} / {st_stats.get("thoughts_tokens", 0):,} &nbsp;·&nbsp; '
+                f'Est. Cost: ~₩{res["est_cost_krw"]:,}'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
 
 
-# ---------------------------------------------------------------------
+# =====================================================================
 # TAB 3: CONFLICTS (모듈 A — 정합성 모순 검토)
-# ---------------------------------------------------------------------
-with tab_conf:
-    res = st.session_state.get("pipeline_result")
-    if not res:
-        st.info("Workspace 탭에서 '파이프라인 실행'을 먼저 진행해 주세요.")
-    else:
-        res = _ensure_export_files(res)
-        prefix = _safe_file_prefix(res.get("target_ecu", "BMS"))
-        conflicts = res["res_a"].get("conflicts", [])
-        c_top1, c_top2 = st.columns([3, 1])
-        with c_top1:
-            sev_filter = st.radio("심각도 필터", ["전체", "Critical", "Major", "Minor"], horizontal=True)
-        with c_top2:
-            excel_bytes = Path(res["excel_path"]).read_bytes()
-            st.download_button("고객 개정 요청서 (.xlsx)", data=excel_bytes, file_name=f"{prefix}_RTM_v2.0.xlsx", width="stretch")
-
-        filtered = [
-            c for c in conflicts
-            if sev_filter == "전체" or str(c.get("severity", "")).lower() == sev_filter.lower()
-        ]
-        if not filtered:
-            st.info("해당 심각도의 검출된 모순이 없습니다.")
-        for conf in filtered:
-            sev = str(conf.get("severity", "Major"))
-            bcls = "vb-crit" if sev.lower() == "critical" else "vb-major"
-            hold_tag = "모듈 C 보류 연동" if sev.lower() == "critical" else "모듈 C 주의 연동"
-            st.markdown(
-                f"""
-                <div class="conflict-card">
-                  <div class="conflict-head">
-                    <div><span class="vbadge {bcls}">{_esc(sev.upper())}</span> &nbsp;<strong>{_esc(conf.get('conflict_type', '정합성 모순'))}</strong></div>
-                    <div><span class="vbadge vb-id">{_esc(conf.get('id_a'))}</span> vs <span class="vbadge vb-id">{_esc(conf.get('id_b'))}</span></div>
-                  </div>
-                  <div class="conflict-split">
-                    <div class="conflict-col">
-                      <div class="conflict-doc">{_esc(conf.get('doc_a', ''))}</div>
-                      <div>{_esc(conf.get('desc_a', ''))}</div>
-                    </div>
-                    <div class="conflict-col">
-                      <div class="conflict-doc">{_esc(conf.get('doc_b', ''))}</div>
-                      <div>{_esc(conf.get('desc_b', ''))}</div>
-                    </div>
-                  </div>
-                  <div class="conflict-qa">
-                    <strong>모순 요약:</strong> {_esc(conf.get('summary', ''))}<br/>
-                    <strong>고객사 개정 요청(Q&amp;A):</strong> {_esc(conf.get('customer_qa_draft', ''))} &nbsp;
-                    <span class="vbadge vb-major">{hold_tag}</span>
-                  </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-
-# ---------------------------------------------------------------------
-# TAB 4: CHANGES (모듈 B — 변경분 Diff & 기존 SRS 영향도)
-# ---------------------------------------------------------------------
-with tab_diff:
-    res = st.session_state.get("pipeline_result")
-    if not res:
-        st.info("Workspace 탭에서 '파이프라인 실행'을 먼저 진행해 주세요.")
-    else:
-        diff_items = res["res_b"]["diff_items"]
-        counts = res["res_b"]["summary"]["counts"]
-        d1, d2, d3, d4 = st.columns(4)
-        d1.metric("UNCHANGED (중복)", counts.get("UNCHANGED", 0))
-        d2.metric("MODIFIED (수정)", counts.get("MODIFIED", 0))
-        d3.metric("ADDED (신규)", counts.get("ADDED", 0))
-        d4.metric("DELETED (삭제)", counts.get("DELETED", 0))
-
-        hide_unchanged = st.checkbox("중복(UNCHANGED) 항목 숨기기", value=True)
-        shown = [d for d in diff_items if not (hide_unchanged and d["status"] == "UNCHANGED")]
-        df_diff = pd.DataFrame(
-            [
-                {
-                    "CRS ID": d["req_id"],
-                    "분류": d["status"],
-                    "영역": d.get("domain", ""),
-                    "출처 문서": d.get("source_doc", ""),
-                    "제목": d.get("title", ""),
-                    "변경 요약": d.get("change_summary", ""),
-                }
-                for d in shown
-            ]
-        )
-        st.dataframe(df_diff, width="stretch", hide_index=True)
-
-        # 수정 항목 상세 Split 비교
-        mod_items = [d for d in diff_items if d["status"] == "MODIFIED" and d.get("v1_excerpt")]
-        if mod_items:
-            st.markdown("#### 수정(MODIFIED) 항목 전·후 비교")
-            sel_id = st.selectbox("비교할 요구사항 선택", [m["req_id"] for m in mod_items])
-            chosen = next(m for m in mod_items if m["req_id"] == sel_id)
-            st.markdown(
-                f"""
-                <div class="diff-grid">
-                  <div class="diff-old"><strong style="color:#DC2626;">- v1 (기존)</strong><br/>{_esc(chosen.get('v1_excerpt', ''))}</div>
-                  <div class="diff-new"><strong style="color:#047857;">+ v2 (신규)</strong><br/>{_esc(chosen.get('v2_excerpt', ''))}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        st.markdown("#### 기존 기준 사양서 영향도")
-        impacts = res["res_b"].get("srs_impacts", [])
-        if impacts:
-            st.dataframe(
-                pd.DataFrame(
-                    [
-                        {
-                            "변경 CRS ID": i["crs_id"],
-                            "변경 분류": i["diff_status"],
-                            "영향 기존 SRS IDs": ", ".join(i["impacted_srs_ids"]),
-                            "권장 조치": i["action"],
-                        }
-                        for i in impacts
-                    ]
-                ),
-                width="stretch",
-                hide_index=True,
-            )
+# =====================================================================
+elif active_tab == "Conflicts":
+    _render_page_header(
+        "정합성 모순 검토 (Conflicts)",
+        "신규 CRS 문서 간 모순 조항 좌우 비교 및 고객사 개정 요청서(Q&A) 초안",
+    )
+    with _centered_body():
+        res = st.session_state.get("pipeline_result")
+        if not res:
+            st.info("Workspace 탭에서 파이프라인을 먼저 실행해 주세요.")
         else:
-            st.caption("기존 기준 SRS와 직접 연결된 수정·삭제 영향 항목이 없습니다.")
+            res = _ensure_export_files(res)
+            prefix = _safe_file_prefix(res.get("target_ecu", "BMS"))
+            conflicts = res["res_a"].get("conflicts", [])
 
+            c_top1, c_top2 = st.columns([3.5, 1.3])
+            with c_top1:
+                sev_filter = st.radio("심각도 필터", ["전체", "Critical", "Major", "Minor"], horizontal=True)
+            with c_top2:
+                excel_bytes = Path(res["excel_path"]).read_bytes()
+                st.download_button(
+                    "고객 개정 요청서 (.xlsx)",
+                    data=excel_bytes,
+                    file_name=f"{prefix}_RTM_v2.0.xlsx",
+                    width="stretch",
+                )
 
-# ---------------------------------------------------------------------
-# TAB 5: SPECS & RTM (모듈 C — 4종 사양서 초안 & 양방향 추적성 다운로드)
-# ---------------------------------------------------------------------
-with tab_spec:
-    res = st.session_state.get("pipeline_result")
-    if not res:
-        st.info("Workspace 탭에서 '파이프라인 실행'을 먼저 진행해 주세요.")
-    else:
-        res = _ensure_export_files(res)
-        prefix = _safe_file_prefix(res.get("target_ecu", "BMS"))
-        st.markdown("#### 산출물 원클릭 다운로드 (Word 4종 · 통합 Excel 1종)")
-        b1, b2, b3, b4, b5 = st.columns(5)
-        with b1:
-            st.download_button("통합 RTM (.xlsx)", Path(res["excel_path"]).read_bytes(), file_name=f"{prefix}_RTM_v2.0.xlsx", type="primary", width="stretch")
-        with b2:
-            st.download_button("SyRS (.docx)", Path(res["word_paths"]["syrs"]).read_bytes(), file_name=f"{prefix}_SyRS_v2.0_Draft.docx", width="stretch")
-        with b3:
-            st.download_button("SRS (.docx)", Path(res["word_paths"]["srs"]).read_bytes(), file_name=f"{prefix}_SRS_v2.0_Draft.docx", width="stretch")
-        with b4:
-            st.download_button("SyRTS (.docx)", Path(res["word_paths"]["syrts"]).read_bytes(), file_name=f"{prefix}_SyRTS_v2.0_Draft.docx", width="stretch")
-        with b5:
-            st.download_button("SRTS (.docx)", Path(res["word_paths"]["srts"]).read_bytes(), file_name=f"{prefix}_SRTS_v2.0_Draft.docx", width="stretch")
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
 
-        only_flagged = st.checkbox("보류 / 주의 항목만 필터링", value=False)
-        spec_c = res["res_c"]
-
-        def _flt(rows: List[Dict]) -> List[Dict]:
-            if not only_flagged:
-                return rows
-            return [r for r in rows if "보류" in r.get("review_status", "") or "주의" in r.get("review_status", "")]
-
-        st_rtm, st_syrs, st_srs, st_syrts, st_srts = st.tabs(
-            [
-                f"RTM ({len(spec_c['rtm'])})",
-                f"SyRS ({len(spec_c['syrs'])})",
-                f"SRS ({len(spec_c['srs'])})",
-                f"SyRTS ({len(spec_c['syrts'])})",
-                f"SRTS ({len(spec_c['srts'])})",
+            filtered = [
+                c for c in conflicts
+                if sev_filter == "전체" or str(c.get("severity", "")).lower() == sev_filter.lower()
             ]
-        )
-        with st_rtm:
-            st.dataframe(pd.DataFrame(_flt(spec_c["rtm"])), width="stretch", hide_index=True)
-        with st_syrs:
-            st.dataframe(pd.DataFrame(_flt(spec_c["syrs"])), width="stretch", hide_index=True)
-        with st_srs:
-            st.dataframe(pd.DataFrame(_flt(spec_c["srs"])), width="stretch", hide_index=True)
-        with st_syrts:
-            st.dataframe(pd.DataFrame(_flt(spec_c["syrts"])), width="stretch", hide_index=True)
-        with st_srts:
-            st.dataframe(pd.DataFrame(_flt(spec_c["srts"])), width="stretch", hide_index=True)
+            if not filtered:
+                st.info("해당 심각도의 검출된 모순이 없습니다.")
+            for conf in filtered:
+                sev = str(conf.get("severity", "Major"))
+                bcls = "vb-crit" if sev.lower() == "critical" else "vb-major"
+                hold_tag = "모듈 C 보류 연동" if sev.lower() == "critical" else "모듈 C 주의 연동"
+                st.markdown(
+                    '<div class="conflict-card">'
+                    '<div class="conflict-head">'
+                    f'<div><span class="vbadge {bcls}">{_esc(sev.upper())}</span> &nbsp;<strong>{_esc(conf.get("conflict_type", "정합성 모순"))}</strong></div>'
+                    f'<div><span class="vbadge vb-id">{_esc(conf.get("id_a"))}</span> vs <span class="vbadge vb-id">{_esc(conf.get("id_b"))}</span></div>'
+                    '</div>'
+                    '<div class="conflict-split">'
+                    '<div class="conflict-col">'
+                    f'<div class="conflict-doc">{_esc(conf.get("doc_a", ""))}</div>'
+                    f'<div>{_esc(conf.get("desc_a", ""))}</div>'
+                    '</div>'
+                    '<div class="conflict-col">'
+                    f'<div class="conflict-doc">{_esc(conf.get("doc_b", ""))}</div>'
+                    f'<div>{_esc(conf.get("desc_b", ""))}</div>'
+                    '</div>'
+                    '</div>'
+                    '<div class="conflict-qa">'
+                    f'<strong>모순 요약:</strong> {_esc(conf.get("summary", ""))}<br/>'
+                    f'<strong>고객사 개정 요청(Q&amp;A):</strong> {_esc(conf.get("customer_qa_draft", ""))} &nbsp;'
+                    f'<span class="vbadge vb-major">{hold_tag}</span>'
+                    '</div>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+
+
+# =====================================================================
+# TAB 4: CHANGES (모듈 B — 변경분 Diff & 기존 SRS 영향도)
+# =====================================================================
+elif active_tab == "Changes":
+    _render_page_header(
+        "변경분 분석 · 기존 사양서 영향도 (Changes)",
+        "기존 기준 CRS(v1) 대비 중복 항목 자동 제거 및 수정·신규·삭제 조항 추적",
+    )
+    with _centered_body():
+        res = st.session_state.get("pipeline_result")
+        if not res:
+            st.info("Workspace 탭에서 파이프라인을 먼저 실행해 주세요.")
+        else:
+            diff_items = res["res_b"]["diff_items"]
+            counts = res["res_b"]["summary"]["counts"]
+            d1, d2, d3, d4 = st.columns(4)
+            d1.metric("UNCHANGED (중복)", counts.get("UNCHANGED", 0))
+            d2.metric("MODIFIED (수정)", counts.get("MODIFIED", 0))
+            d3.metric("ADDED (신규)", counts.get("ADDED", 0))
+            d4.metric("DELETED (삭제)", counts.get("DELETED", 0))
+
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+            hide_unchanged = st.checkbox("중복(UNCHANGED) 항목 숨기기", value=True)
+            shown = [d for d in diff_items if not (hide_unchanged and d["status"] == "UNCHANGED")]
+            df_diff = pd.DataFrame(
+                [
+                    {
+                        "CRS ID": d["req_id"],
+                        "분류": d["status"],
+                        "영역": d.get("domain", ""),
+                        "출처 문서": d.get("source_doc", ""),
+                        "제목": d.get("title", ""),
+                        "변경 요약": d.get("change_summary", ""),
+                    }
+                    for d in shown
+                ]
+            )
+            st.dataframe(df_diff, width="stretch", hide_index=True)
+
+            mod_items = [d for d in diff_items if d["status"] == "MODIFIED" and d.get("v1_excerpt")]
+            if mod_items:
+                st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
+                st.markdown("#### 수정(MODIFIED) 항목 전·후 비교")
+                sel_id = st.selectbox("비교할 요구사항 선택", [m["req_id"] for m in mod_items])
+                chosen = next(m for m in mod_items if m["req_id"] == sel_id)
+                st.markdown(
+                    '<div class="diff-grid">'
+                    f'<div class="diff-old"><strong style="color:#DC2626;">- v1 (기존)</strong><br/>{_esc(chosen.get("v1_excerpt", ""))}</div>'
+                    f'<div class="diff-new"><strong style="color:#047857;">+ v2 (신규)</strong><br/>{_esc(chosen.get("v2_excerpt", ""))}</div>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+
+            st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
+            st.markdown("#### 기존 기준 사양서 영향도")
+            impacts = res["res_b"].get("srs_impacts", [])
+            if impacts:
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {
+                                "변경 CRS ID": i["crs_id"],
+                                "변경 분류": i["diff_status"],
+                                "영향 기존 SRS IDs": ", ".join(i["impacted_srs_ids"]),
+                                "권장 조치": i["action"],
+                            }
+                            for i in impacts
+                        ]
+                    ),
+                    width="stretch",
+                    hide_index=True,
+                )
+            else:
+                st.caption("기존 기준 SRS와 직접 연결된 수정·삭제 영향 항목이 없습니다.")
+
+
+# =====================================================================
+# TAB 5: SPECS & RTM (모듈 C — 4종 사양서 초안 & 양방향 추적성 다운로드)
+# =====================================================================
+elif active_tab == "Specs & RTM":
+    _render_page_header(
+        "4종 사양서 초안 · 양방향 추적성 (Specs & RTM)",
+        "SyRS · SRS · SyRTS · SRTS Word 4종 및 통합 RTM Excel 다운로드",
+    )
+    with _centered_body():
+        res = st.session_state.get("pipeline_result")
+        if not res:
+            st.info("Workspace 탭에서 파이프라인을 먼저 실행해 주세요.")
+        else:
+            res = _ensure_export_files(res)
+            prefix = _safe_file_prefix(res.get("target_ecu", "BMS"))
+
+            # HTML 시안과 동일한 콤팩트 좌측 정렬 5종 다운로드 버튼 그룹
+            b1, b2, b3, b4, b5, _ = st.columns([1.45, 1.15, 1.05, 1.2, 1.1, 3.05])
+            with b1:
+                st.download_button("통합 RTM (.xlsx)", Path(res["excel_path"]).read_bytes(), file_name=f"{prefix}_RTM_v2.0.xlsx", type="primary", width="stretch")
+            with b2:
+                st.download_button("SyRS (.docx)", Path(res["word_paths"]["syrs"]).read_bytes(), file_name=f"{prefix}_SyRS_v2.0_Draft.docx", width="stretch")
+            with b3:
+                st.download_button("SRS (.docx)", Path(res["word_paths"]["srs"]).read_bytes(), file_name=f"{prefix}_SRS_v2.0_Draft.docx", width="stretch")
+            with b4:
+                st.download_button("SyRTS (.docx)", Path(res["word_paths"]["syrts"]).read_bytes(), file_name=f"{prefix}_SyRTS_v2.0_Draft.docx", width="stretch")
+            with b5:
+                st.download_button("SRTS (.docx)", Path(res["word_paths"]["srts"]).read_bytes(), file_name=f"{prefix}_SRTS_v2.0_Draft.docx", width="stretch")
+
+            st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
+
+            only_flagged = st.checkbox("보류 / 주의 항목만 필터링", value=False)
+            spec_c = res["res_c"]
+
+            def _flt(rows: List[Dict]) -> List[Dict]:
+                if not only_flagged:
+                    return rows
+                return [r for r in rows if "보류" in r.get("review_status", "") or "주의" in r.get("review_status", "")]
+
+            st_rtm, st_syrs, st_srs, st_syrts, st_srts = st.tabs(
+                [
+                    f"RTM ({len(spec_c['rtm'])})",
+                    f"SyRS ({len(spec_c['syrs'])})",
+                    f"SRS ({len(spec_c['srs'])})",
+                    f"SyRTS ({len(spec_c['syrts'])})",
+                    f"SRTS ({len(spec_c['srts'])})",
+                ]
+            )
+            with st_rtm:
+                st.dataframe(pd.DataFrame(_flt(spec_c["rtm"])), width="stretch", hide_index=True)
+            with st_syrs:
+                st.dataframe(pd.DataFrame(_flt(spec_c["syrs"])), width="stretch", hide_index=True)
+            with st_srs:
+                st.dataframe(pd.DataFrame(_flt(spec_c["srs"])), width="stretch", hide_index=True)
+            with st_syrts:
+                st.dataframe(pd.DataFrame(_flt(spec_c["syrts"])), width="stretch", hide_index=True)
+            with st_srts:
+                st.dataframe(pd.DataFrame(_flt(spec_c["srts"])), width="stretch", hide_index=True)

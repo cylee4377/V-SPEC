@@ -1157,6 +1157,15 @@ elif active_tab == "Workspace":
                 unsafe_allow_html=True,
             )
 
+    def _restore_bms_callback() -> None:
+        """위젯 생성 전 콜백에서 안전하게 EV BMS 355건 스냅샷과 제어기 이름을 복원합니다."""
+        snap = load_default_snapshot()
+        if snap:
+            st.session_state["pipeline_result"] = snap
+            st.session_state["target_ecu"] = "EV High-Voltage BMS"
+            st.session_state["ws_input_mode"] = MODE_BMS
+            st.session_state["prev_input_mode"] = MODE_BMS
+
     with _centered_body():
         with st.container(key="vspec_ws_panel"):
             col_in1, col_in2, col_in3 = st.columns([1.65, 1.1, 0.9])
@@ -1164,6 +1173,7 @@ elif active_tab == "Workspace":
                 input_mode = st.radio(
                     "입력 데이터 소스",
                     [MODE_BMS, MODE_VCU, MODE_UPLOAD],
+                    key="ws_input_mode",
                     horizontal=False,
                 )
                 if st.session_state.get("prev_input_mode") != input_mode:
@@ -1253,17 +1263,9 @@ elif active_tab == "Workspace":
                 )
                 run_btn = st.button(btn_label, type="primary", width="stretch")
 
-            restore_btn = False
             if show_restore:
                 with btn_c2:
-                    restore_btn = st.button("EV BMS 355건 복원", width="stretch")
-
-        if restore_btn:
-            snap = load_default_snapshot()
-            if snap:
-                st.session_state["pipeline_result"] = snap
-                st.session_state["target_ecu"] = "EV High-Voltage BMS"
-                st.rerun()
+                    st.button("EV BMS 355건 복원", key="btn_restore_bms", on_click=_restore_bms_callback, width="stretch")
 
         if run_btn:
             st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)

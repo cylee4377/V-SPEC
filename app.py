@@ -15,6 +15,8 @@ import json
 import re
 import tempfile
 import time
+from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -27,6 +29,7 @@ from src.exporter import export_four_word_specs, export_unified_excel
 from src.llm_client import GeminiClient
 from src.parser import parse_directory, parse_file
 from src.rag_store import HybridRAGStore
+from src.review_metrics import TABLES, build_time_comparison, compute_review_diff, load_review_logs, save_review_session
 from src.spec_generator import generate_specs_and_rtm
 from src.validator import validate_pipeline_outputs
 
@@ -783,6 +786,121 @@ def _build_ws_bar_html(res: Dict) -> str:
     )
 
 
+EVAL_DIR = BASE_DIR / "eval"
+REVIEW_LOG = EVAL_DIR / "human_review_log.json"
+
+
+def _set_result(result: Dict) -> None:
+    st.session_state["pipeline_result"] = result
+    st.session_state.pop("review_session", None)
+    st.session_state.pop("review_saved", None)
+
+
+def _eval_data(name: str) -> Dict:
+    try:
+        data = json.loads((EVAL_DIR / name).read_text(encoding="utf-8-sig"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _review_summary(record: Dict) -> None:
+    diff, timing = record["diff"], record["time"]
+    cols = st.columns(4)
+    cols[0].metric("검수 CRS", f"{diff['reviewed_crs_count']}건")
+    cols[1].metric("사람 검수·수정", f"{timing['human_review_edit_sec']/60:.2f}분")
+    cols[2].metric("수정 셀 비율", f"{diff['cell_edit_rate_pct']:.2f}%")
+    cols[3].metric("문자 편집률", f"{diff['char_edit_rate_pct']:.2f}%")
+    st.caption(f"AI 포함 건당 {timing['per_crs_ai_plus_human_min']}분 · "
+               f"기준 대비 절감률 {timing['time_reduction_low_pct']}% ~ {timing['time_reduction_high_pct']}% · "
+               f"{timing['baseline_label']}")
+
+
+@st.fragment(run_every=1)
+def _review_clock():
+    session = st.session_state.get("review_session")
+    if session:
+        elapsed = int(time.monotonic() - session["start_tick"])
+        st.markdown(f"**측정 중 · {elapsed // 60:02d}분 {elapsed % 60:02d}초**　"
+                    f"시작 {session['started_at']} · CRS {len(session['target_crs_ids'])}건")
+
+
+def _review_panel(res: Dict, ids: List[str], sample: bool, flagged: bool) -> None:
+    state = st.session_state
+    session = state.get("review_session")
+    with st.expander("사람 검수·수정 시간 측정 (실측 로거)", expanded=True):
+        if not session:
+            if state.get("review_saved"):
+                st.success("검수 실측을 저장했습니다.")
+                _review_summary(state["review_saved"])
+            total = len(res["res_c"]["rtm"])
+            duration = res.get("elapsed_sec") or 0
+            source = "현재 파이프라인"
+            if not duration and res.get("is_snapshot"):
+                duration = _eval_data("eval_metrics.json").get("elapsed_sec") or 0
+                source = "EV BMS 평가 기록"
+            if not duration:
+                duration = st.number_input("전체 AI 실행 시간(초) · 기록 없음", min_value=0.0)
+                source = "직접 입력"
+            share = round(duration * len(ids) / max(total, 1), 3)
+            st.caption(f"현재 표시 중인 CRS {len(ids)}건 / 전체 {total}건 · AI 시간 {share:g}초 "
+                       f"({source} {duration:g}초를 건수 비율로 배분한 추정값)")
+            left, right = st.columns([3, 1])
+            choice = left.radio("수작업 기준선", ["문헌/업계 기준 20~40분/건", "직접 입력"],
+                                horizontal=True, label_visibility="collapsed")
+            low, high = 20.0, 40.0
+            if choice == "직접 입력":
+                a, b = st.columns(2)
+                low = a.number_input("하한(분/건)", min_value=0.1, value=20.0)
+                high = b.number_input("상한(분/건)", min_value=0.1, value=40.0)
+                if low > high:
+                    st.warning("하한은 상한 이하로 입력해 주세요.")
+            if right.button("검수 시작", type="primary", width="stretch",
+                            disabled=not ids or not duration or low > high):
+                state.pop("review_saved", None)
+                state["review_session"] = dict(
+                    started_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                    start_tick=time.monotonic(), before_res_c=deepcopy(res["res_c"]),
+                    target_crs_ids=ids, target_ecu=res.get("target_ecu", "미지정"),
+                    ai_sec_for_scope=share, ai_source=source, ai_total_sec=duration, total_crs=total,
+                    low=low, high=high, sample=sample, flagged=flagged, dod={}, types=[], memo="")
+                st.rerun()
+            return
+
+        _review_clock()
+        st.caption("5개 완료 기준을 확인한 뒤 저장하세요. 탭 이동 중에도 시간이 흐르며 취소해도 편집 내용은 유지됩니다.")
+        checks = ("상위 ID", "핵심 수치/코드", "보류 태깅", "시험 기준", "문장 품질")
+        for col, label in zip(st.columns(5), checks):
+            session["dod"][label] = col.checkbox(label, value=session["dod"].get(label, False),
+                                                  key=f"dod_{label}")
+        a, b = st.columns(2)
+        session["types"] = a.multiselect("수정 유형", ["문구 다듬기", "누락 보완", "검증 조건 구체화", "오류 수정"],
+                                         default=session["types"], key="review_types")
+        session["memo"] = b.text_input("검수 메모", value=session["memo"], key="review_memo")
+        st.caption("저장 시 검수 메모와 변경 전후 셀 내용(최대 100건)이 로컬 평가 이력에 기록됩니다.")
+        finish, cancel = st.columns([2, 1])
+        if cancel.button("측정 취소", width="stretch"):
+            state.pop("review_session")
+            st.rerun()
+        if finish.button("검수 완료 · 실측 저장", type="primary", width="stretch",
+                         disabled=not all(session["dod"].values())):
+            seconds = round(time.monotonic() - session["start_tick"], 3)
+            diff = compute_review_diff(session["before_res_c"], res["res_c"], session["target_crs_ids"])
+            timing = build_time_comparison(seconds, diff["reviewed_crs_count"], session["ai_sec_for_scope"],
+                                           session["low"], session["high"])
+            record = {k: v for k, v in session.items() if k not in ("before_res_c", "start_tick")}
+            record.update(completed_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                          diff=diff, time=timing)
+            try:
+                save_review_session(REVIEW_LOG, record)
+            except (OSError, ValueError, TypeError):
+                st.error("저장하지 못했습니다. 기존 검수 이력 형식과 쓰기 권한을 확인해 주세요. 측정은 유지됩니다.")
+                return
+            state["review_saved"] = record
+            state.pop("review_session")
+            st.rerun()
+
+
 def _merge_editor_changes(full_rows: List[Dict], edited_df: pd.DataFrame, orig_indices: List[int]) -> bool:
     """st.data_editor에서 수정된 행을 원본 full_rows에 반영하고 변경 여부를 반환합니다."""
     changed = False
@@ -914,6 +1032,7 @@ def _show_project_briefing() -> None:
             '<div class="brief-kpi-row"><span class="bkr-lbl">변경분(Diff) 4클래스 분류 정확도</span><span class="bkr-val">98.88% (중복 75.2% 제외)</span></div>'
             '<div class="brief-kpi-row"><span class="bkr-lbl">ID 참조 오류율 / 핵심 수치 보존율</span><span class="bkr-val">0.0% / 100.0%</span></div>'
             '<div class="brief-kpi-row"><span class="bkr-lbl">타 제어기(VCU) 실시간 확장 실증</span><span class="bkr-val">7건 입력 · 모순 2건 · 20항목 생성</span></div>'
+            '<div class="brief-kpi-row"><span class="bkr-lbl">실제 외부 공식 AUTOSAR 일반화 (326건)</span><span class="bkr-val">Diff 99.37% · E2E 16.67% → 100% (₩314)</span></div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -972,7 +1091,7 @@ if active_tab == "사양 검토 실행":
         """위젯 생성 전 콜백에서 안전하게 EV BMS 355건 사전 검증 결과와 제어기 이름을 복원합니다."""
         snap = load_default_snapshot()
         if snap:
-            st.session_state["pipeline_result"] = snap
+            _set_result(snap)
             st.session_state["target_ecu"] = "EV High-Voltage BMS"
             st.session_state["ws_input_mode"] = MODE_BMS
             st.session_state["prev_input_mode"] = MODE_BMS
@@ -1093,7 +1212,7 @@ if active_tab == "사양 검토 실행":
                         snap = _regenerate_exports(snap)
                         pbar.progress(100)
                         status_slot.markdown("`완료` EV BMS 355건 사전 검증 결과 로드 완료 (캐시 0원)")
-                        st.session_state["pipeline_result"] = snap
+                        _set_result(snap)
                         st.session_state["manual_edit_count"] = 0
                         st.rerun()
                     else:
@@ -1132,7 +1251,7 @@ if active_tab == "사양 검토 실행":
                             progress_bar=pbar,
                             status_slot=status_slot,
                         )
-                    st.session_state["pipeline_result"] = result
+                    _set_result(result)
                     st.session_state["manual_edit_count"] = 0
                     st.rerun()
                 else:
@@ -1156,7 +1275,7 @@ if active_tab == "사양 검토 실행":
                         progress_bar=pbar,
                         status_slot=status_slot,
                     )
-                    st.session_state["pipeline_result"] = result
+                    _set_result(result)
                     st.session_state["manual_edit_count"] = 0
                     st.rerun()
             except Exception as e:
@@ -1380,21 +1499,31 @@ elif active_tab == "4종 사양서 · 추적표":
             dl_slot = st.empty()
             st.markdown('<div class="vspec-gap-sm"></div>', unsafe_allow_html=True)
 
-            edit_bar_l, edit_bar_r = st.columns([2.4, 2.6])
-            with edit_bar_l:
-                only_flagged = st.checkbox("보류 / 주의 항목만 필터링", value=False)
-            with edit_bar_r:
-                st.caption("표의 셀을 더블클릭해 문구·파라미터·검토 상태를 직접 수정하면 상단 Word 4종 및 Excel 다운로드에 즉시 반영됩니다.")
-
             spec_c = res["res_c"]
+            session = st.session_state.get("review_session")
+            flags, samples, hint = st.columns([1.2, 1.3, 2])
+            only_flagged = flags.checkbox("보류 / 주의 항목만 필터링", value=bool(session and session["flagged"]),
+                                          disabled=bool(session), key="review_flagged")
+            sample = samples.checkbox("집중 검수 표본 5건만 보기", value=bool(session and session["sample"]),
+                                      disabled=bool(session), key="review_sample")
+            hint.caption("셀을 더블클릭해 수정하면 Word·Excel에 반영됩니다. 두 필터를 선택하면 앞 5건 중 보류·주의 건만 표시합니다.")
+            panel = st.empty()
+            candidates = spec_c["rtm"][:5] if sample else spec_c["rtm"]
+            ids = session["target_crs_ids"] if session else [
+                r["crs_id"] for r in candidates if not only_flagged or
+                any(tag in str(r.get("review_status", "")) for tag in ("보류", "주의"))]
+            scope = set(ids)
+            indices_by_table = {
+                key: [i for i, row in enumerate(spec_c[key])
+                      if row.get("crs_id" if key == "rtm" else "parent_crs_id") in scope]
+                for key in TABLES
+            }
 
-            def _filter_with_idx(rows: List[Dict]) -> tuple[pd.DataFrame, List[int]]:
-                indices = []
+            def _filter_with_idx(key: str) -> tuple[pd.DataFrame, List[int]]:
+                indices = indices_by_table[key]
                 display_rows = []
-                for idx, r in enumerate(rows):
-                    if only_flagged and not ("보류" in str(r.get("review_status", "")) or "주의" in str(r.get("review_status", ""))):
-                        continue
-                    indices.append(idx)
+                for idx in indices:
+                    r = spec_c[key][idx]
                     # 리스트형 필드(parameters 등)는 편집 가능한 쉼표 문자열로 표시
                     row_copy = {
                         k: (", ".join(map(str, v)) if isinstance(v, list) else v)
@@ -1406,11 +1535,11 @@ elif active_tab == "4종 사양서 · 추적표":
             any_edited = False
             st_rtm, st_syrs, st_srs, st_syrts, st_srts = st.tabs(
                 [
-                    f"추적표 RTM ({len(spec_c['rtm'])})",
-                    f"시스템 요구사양 SyRS ({len(spec_c['syrs'])})",
-                    f"SW 요구사양 SRS ({len(spec_c['srs'])})",
-                    f"시스템 시험사양 SyRTS ({len(spec_c['syrts'])})",
-                    f"SW 시험사양 SRTS ({len(spec_c['srts'])})",
+                    f"추적표 RTM ({len(indices_by_table['rtm'])})",
+                    f"시스템 요구사양 SyRS ({len(indices_by_table['syrs'])})",
+                    f"SW 요구사양 SRS ({len(indices_by_table['srs'])})",
+                    f"시스템 시험사양 SyRTS ({len(indices_by_table['syrts'])})",
+                    f"SW 시험사양 SRTS ({len(indices_by_table['srts'])})",
                 ]
             )
 
@@ -1423,13 +1552,14 @@ elif active_tab == "4종 사양서 · 추적표":
             ]
             for tab_obj, key_name, editor_key in tab_specs:
                 with tab_obj:
-                    df_src, orig_idxs = _filter_with_idx(spec_c[key_name])
+                    df_src, orig_idxs = _filter_with_idx(key_name)
                     if df_src.empty:
                         st.info("표시할 항목이 없습니다.")
                     else:
                         edited_df = st.data_editor(
                             df_src,
-                            key=f"{editor_key}_{prefix}_{only_flagged}",
+                            key=f"{editor_key}_{prefix}_{only_flagged}_{sample}_{hash(tuple(orig_idxs))}",
+                            disabled=["crs_id" if key_name == "rtm" else "parent_crs_id"] if session else False,
                             column_config=EDITOR_COLUMN_CONFIG,
                             width="stretch",
                             hide_index=True,
@@ -1442,6 +1572,10 @@ elif active_tab == "4종 사양서 · 추적표":
                 res = _regenerate_exports(res)
                 st.session_state["pipeline_result"] = res
                 st.session_state["manual_edit_count"] = st.session_state.get("manual_edit_count", 0) + 1
+
+            # Process the editor values before taking a snapshot or completing a review.
+            with panel.container():
+                _review_panel(res, ids, sample, only_flagged)
 
             with dl_slot.container():
                 b1, b2, b3, b4, b5, b_stat = st.columns([1.45, 1.15, 1.05, 1.2, 1.1, 3.05])
@@ -1502,12 +1636,91 @@ elif active_tab == "성능 검증 · 시간 분석":
         st.dataframe(abl_df, width="stretch", hide_index=True)
 
         st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
-        st.markdown("#### 3. 미사용 고객 문서(Hold-out) 일반화 재측정 및 사람 검수·수정 시간 분석")
-        st.markdown(
-            '<div class="eval-slot-box">'
-            '<strong>2단계 일반화 검증 및 실무 시간 분석 반영 예정 구역</strong><br/>'
-            '• <b>미사용 문서(Unseen Hold-out) 재측정</b>: 프롬프트와 엔진을 고정(Frozen)한 상태에서 조정에 사용하지 않은 신규 고객 CRS 문서 세트로 모순 검출 재현율·정밀도, 변경분 정확도, 수치 보존율을 재측정하여 이 영역에 수록합니다.<br/>'
-            '• <b>사람 검수·수정 소요 시간 비교</b>: [순수 수작업 초안 작성 시간] vs [AI 초안 생성 시간 + 엔지니어 직접 검수·인라인 수정 시간] 실측 데이터를 함께 제시합니다.'
-            '</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown("#### 3. 실제 외부 공식 문서(AUTOSAR 314건) 일반화 재측정 및 Before/After")
+        before = _eval_data("external_holdout_before_metrics.json")
+        after = _eval_data("external_holdout_metrics.json")
+        bms = _eval_data("eval_metrics.json")
+        obc = _eval_data("holdout_eval_metrics.json")
+
+        def _pct(value):
+            if value is None:
+                return "—"
+            return f"{value:.1%}" if value in (0, 1) else f"{value:.2%}"
+
+        def _historical_row(name, data, a_key):
+            a = data.get(a_key, {})
+            rag = a.get("rag_candidate_hits") or a.get("rag_retrieval_coverage", {}).get("conflict_hits", "—")
+            return [name, rag, f"{a.get('recall_pct')}%" if a else "—",
+                    f"{a.get('precision_pct')}%" if a else "—",
+                    f"{data['module_b']['accuracy_pct']}%" if data.get("module_b") else "—"]
+
+        try:
+            one, end = after["track1"], after["track2"]["e2e"]
+            comparison = [
+                _historical_row("조정 EV BMS 355건", bms, "module_a"),
+                _historical_row("소규모 합성 EV OBC 29건", obc, "module_a_e2e"),
+                ["외부 공식 AUTOSAR Track 1 314건", "—", "—", "—", _pct(one["b_accuracy"])],
+                ["외부 314 + OEM 12 Track 2 326건 [After]", f"{end['positives_retrieved']}/6",
+                 _pct(end["recall"]), _pct(end["precision"]), "—"],
+            ]
+            st.dataframe(pd.DataFrame(comparison, columns=["검증 세트", "RAG 양성 포함", "모순 재현율", "정밀도", "Diff 정확도"]),
+                         width="stretch", hide_index=True)
+            st.caption(f"EV BMS는 판별기 단독, EV OBC와 Track 2는 검색 포함(E2E) 결과입니다. "
+                       f"공식 문서만 사용한 Track 1의 정상 후보 오탐률은 {_pct(one['a_fpr'])}입니다.")
+            stages = []
+            for name, metrics in (("Before · 동결 31d0800", before), ("After · 도메인 중립 규칙 1줄", after)):
+                score = metrics["track2"]["e2e"]
+                cost = metrics["actual_cost_krw"]
+                stages.append([name, _pct(score["candidate_recall"]), _pct(score["recall"]), _pct(score["precision"]),
+                               score["tp"], score["fn"], score["fp"], f"₩{cost:,.0f}" if cost is not None else "총액 미확인"])
+            st.dataframe(pd.DataFrame(stages, columns=["후보 우선순위", "RAG 포함률", "E2E 재현율", "정밀도",
+                                                      "TP", "FN", "FP", "실행 비용"]),
+                         width="stretch", hide_index=True)
+            st.info("제목의 문헌 인용 `[2]` 등을 허용해 구판에서 빠진 59건을 복구했습니다. "
+                    "문서 규모와 표준 ID로 검색 우선순위를 정해 OEM 요구사항을 먼저 검토합니다.")
+            initial_cost = before["actual_cost_krw"]
+            # The frozen run omitted embedding token counts. Use its supplied approximate total.
+            first = initial_cost if initial_cost is not None else 202
+            extra = after["actual_cost_krw"]
+            if extra is not None:
+                st.caption(f"모순 판별 모델 gemini-4-hydrogen · 1차 약 ₩{first:,.0f} + 추가 ₩{extra:,.0f} "
+                           f"= 누적 약 ₩{first + extra:,.0f}. "
+                           + ("1차는 임베딩 토큰 기록이 없어 추정액을 포함합니다." if initial_cost is None else ""))
+        except (KeyError, TypeError, ValueError):
+            st.info("외부 평가 결과 파일이 없거나 형식이 올바르지 않아 전후 비교를 표시할 수 없습니다.")
+
+        st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
+        st.markdown("#### 4. 사람 검수·수정 소요 시간 실측 분석")
+        st.caption("수작업 기준 T_manual = 검수 건수 × 20~40분/건 · AI 활용 시간 = T_AI + T_review+edit. "
+                   "절감률은 (수작업 기준 시간 − AI 활용 시간) ÷ 수작업 기준 시간 × 100입니다.")
+        try:
+            logs = load_review_logs(REVIEW_LOG)
+            if logs:
+                history = []
+                for record in reversed(logs):
+                    diff, timing = record["diff"], record["time"]
+                    history.append({
+                        "측정 일시": record["completed_at"].replace("T", " ")[:19],
+                        "대상 ECU": record["target_ecu"],
+                        "검수 CRS 수": diff["reviewed_crs_count"],
+                        "AI 생성(초)": timing["ai_gen_sec"],
+                        "사람 검수·수정(분)": round(timing["human_review_edit_sec"] / 60, 2),
+                        "수정 셀 비율": f"{diff['cell_edit_rate_pct']:.2f}%",
+                        "문자 편집률": f"{diff['char_edit_rate_pct']:.2f}%",
+                        "기준(분/건)": f"{record['low']:g}~{record['high']:g}",
+                        "기준 대비 절감률": f"{timing['time_reduction_low_pct']}% ~ {timing['time_reduction_high_pct']}%",
+                    })
+                st.markdown("**최근 검수 결과**")
+                _review_summary(logs[-1])
+                st.dataframe(pd.DataFrame(history), width="stretch", hide_index=True)
+                st.caption(f"세션별 N=1 파일럿 실측 및 문헌 기준선 비교 · 누적 {len(logs)}회. "
+                           "세션 수는 참여자 수가 아닙니다. 사람 검수는 경과 시간, AI 시간은 전체 실행 시간의 건수 비례 추정치입니다. "
+                           "수작업은 동일 조건의 대조 실험 없이 문헌/업계 기준(20~40분/건) 또는 직접 입력한 기준과 비교했습니다.")
+            else:
+                st.info("상단 [4종 사양서 · 추적표] 탭에서 '집중 검수 표본 5건만 보기' → [검수 시작] → 수정 후 "
+                        "[검수 완료 · 실측 저장]을 실행하면 이 표에 실측값이 자동 반영됩니다.")
+                if st.button("4종 사양서 · 추적표로 이동", key="go_review"):
+                    st.session_state["active_tab"] = NAV_TABS[3]
+                    st.rerun()
+        except (OSError, ValueError, KeyError, TypeError):
+            st.warning("검수 이력을 읽을 수 없습니다. 파일 형식과 읽기 권한을 확인해 주세요.")

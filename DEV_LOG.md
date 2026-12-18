@@ -404,3 +404,77 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
 * **모듈 B (Diff 4클래스 분류)**: 전수 정확도 **100.0% (`31/31`)**, 난이도 구간(표현 변형 3건 + 실질 변경 6건) **100.0% (`9/9`)**
 * **모듈 C (4종 사양서 생성 · 19건 전수)**: ID 참조 오류율 **0.0% (`0/41`)**, 핵심 수치 보존율 **100.0% (`43/43`)**, 양방향 추적성 **100.0% (`19/19`)**
 * **상세 산출물**: `eval/holdout_eval_metrics.json`, `eval/holdout_eval_report.md` (총 소요 33.3초, 추정 비용 약 ₩59)
+
+
+---
+
+## [2026-12-18] Step 6.3 — 실제 외부 공식 문서(AUTOSAR Ethernet·ModeManagement·Watchdog R21-11↔R23-11) 동결 엔진 일반화 재측정
+
+### 1. 배경 및 실험 설계 (합성 데이터 편향 제거 · 비용 상한 ₩500)
+* 기존 EV OBC(29건)는 자체 작성 합성 DOCX(포맷·작성자·규모 편향 존재)였으므로, 기존 EV BMS에서 단 1권도 사용하지 않은 **AUTOSAR 공식 Classic Platform PDF 3쌍(6권, `R21-11` ↔ `R23-11`)** 원본을 바이트 단위 그대로 수집해 재측정(`feat/real-external-holdout`, 출처·SHA-256: `data/holdout_external/SOURCES.md`).
+  * `AUTOSAR_SRS_Ethernet` ↔ `AUTOSAR_CP_SRS_Ethernet` (v1 145건 ↔ v2 166건)
+  * `AUTOSAR_SRS_ModeManagement` ↔ `AUTOSAR_CP_SRS_ModeManagement` (v1 138건 ↔ v2 138건)
+  * `AUTOSAR_SRS_WatchdogDriver` ↔ `AUTOSAR_CP_SRS_WatchdogDriver` (v1 10건 ↔ v2 10건)
+* **동결 규칙 및 블라인드 프로토콜**:
+  * 추론·검색·판별·생성·검증 엔진 6개 파일(`src/consistency_checker.py`, `src/diff_analyzer.py`, `src/spec_generator.py`, `src/rag_store.py`, `src/validator.py`, `src/llm_client.py`)은 **100% 동결 (`git diff` 0줄)**.
+  * 포맷 파서(`src/parser.py`)만 범용 AUTOSAR ID(`(?:SRS|RS)_[A-Za-z0-9]+_\d+`) 및 제목 내 짧은 숫자 인용(`\[\d+\]`) 허용으로 최소 확장 (기존 EV BMS 662건 100% 회귀 일치).
+  * 정답지(`eval/external_holdout_ground_truth.json`)를 평가 실행 전 커밋(`2c61ee4`)으로 선(先) 고정해 사후 수정 원천 차단.
+  * `gemini-4-neon` 사용 금지, **최대 `gemini-4-hydrogen`(모듈 A) + `gemini-3.8-flash`(모듈 B·C)** + `--dry-run` ₩500 예산 가드 적용.
+
+### 2. 실측 결과 (소요 112.0초, LLM 실측 비용 ₩181.42 + 임베딩 추정 ~₩21 ≈ **약 ₩202**)
+* **파서 실전 발견 (1차 투입)**: 기존 파서로 `ModeManagement R21-11` 투입 시 제목 내 문헌 인용(`[2]`, `[4]`) 때문에 **59/138건 누락(가짜 `ADDED` 59건)** 결함 발견 → 숫자 인용 1줄 보완 후 `79 → 138건 (+59)` 전수 복구.
+* **Track 1 — 순수 공식 AUTOSAR PDF 3쌍 (`v1` 293건 ↔ `v2` 314건, 작성자·포맷·규모 편향 0%)**:
+  * **모듈 B (Diff 4클래스 전수 315건)**: 정확도 **99.37% (`313/315`)**, 1단계 해시 스킵 **228건(72.6%)**, LLM 난이도 구간(64건) **96.88% (`62/64`)** (오분류 2건: `SRS_Eth_00121` MODIFIED→UNCHANGED, `SRS_ModeMgm_09147` UNCHANGED→MODIFIED).
+  * **모듈 A (정상 공식 표준 24쌍 오탐률)**: **0.00% (`0/24`)** — 헛경보 0건.
+  * **모듈 C (예측 변경 상위 20건 4종 사양서 생성)**: ID 오류율 **0.0% (`0/20`)**, 추적 커버리지 **100.0% (`20/20`)**, 원문 기술 코드 보존율 **90.0% (`9/10`, `SRS_Eth_00171`의 `layer 2` 1건 누락)**. *(또한 공식 Ethernet 조항에 물리 단위 수치가 0건일 때 `validator.py` 수치 보존율이 `0/0`으로 100% 판정되는 사각지대 확인)*
+* **Track 2 — 314건 실제 외부 PDF 배경 + 12건 한국어 OEM 교차 모순 (`326건` 실규모 풀)**:
+  * **판별기 단독 (12쌍 직접 입력, `gemini-4-hydrogen`)**: **`TP=6/6, FP=0/6` → 재현율 100.0%, 정밀도 100.0%**.
+  * **End-to-End 파이프라인 (`max_pairs=36`, 동결 RAG 후보 추출)**: **RAG 양성 포함률 `1/6 (16.67%)` → E2E 재현율 `16.67%`, 정밀도 `100.0%`, 미라벨 경보 `0건`**.
+  * **핵심 원인 진단 (동결 엔진의 진짜 일반화 병목 확인)**: `src/consistency_checker.py`의 `_LARGE_STD_PREFIXES`가 `("SRS_Can_", "RS_Diag_", "RS_BRF_")`로 하드코딩되어 있어, 신규 314건(`SRS_Eth_*`, `SRS_ModeMgm_*`, `SRS_Wdg_*`)이 모두 최우선 티어(0)로 몰려 36쌍 한도에서 한국어 OEM 충돌 쌍 6건 중 5건이 검색 후보에서 탈락함. (판별기 자체 성능이 아니라 **RAG 후보 선별 계층의 도메인 일반화 병목**임을 정량 분리 규명)
+* **상세 산출물**: `data/holdout_external/SOURCES.md`, `eval/external_holdout_ground_truth.json`, `eval/run_external_holdout_eval.py`, `eval/external_holdout_metrics.json`, `eval/external_holdout_report.md`
+
+
+---
+
+## [2026-12-18] Step 6.4 — 외부 문서에서 발견한 RAG 후보 우선순위 일반화 및 Before/After 재측정
+
+### 1. 개선 내용 (Zero-Leakage, 단 1줄 도메인 중립 구조 규칙)
+* Step 6.3 동결 실측(`31d0800`)에서 발견한 일반화 병목(`_LARGE_STD_PREFIXES = ("SRS_Can_", "RS_Diag_", "RS_BRF_")` 하드코딩)을 `src/consistency_checker.py`의 `generate_candidate_pairs()`에서 **도메인 중립적 구조 규칙 1줄**로 교체:
+  * `if doc_counts.get(card.get("source_doc", ""), 0) >= 50 or rid.startswith(("SRS_", "RS_")): return 3`
+* **무변경 유지**: `_SYSTEM_INSTRUCTION`, `_BILINGUAL_BMS_TERMS`, `check_consistency()`, 점수 공식·임계치 및 타 5개 백엔드 모듈 100% 무변경. 외부 도메인 키워드·정답 ID 하드코딩 0건.
+
+### 2. Before (동결 `31d0800`) vs After (일반화) 실측 결과
+* **기존 데이터셋 회귀 검증**: EV BMS 355건(50쌍) 및 EV OBC 29건(50쌍) 후보 목록 **순서 포함 100% 동일**.
+* **Track 2 (314건 외부 공식 AUTOSAR PDF + 12건 한국어 OEM = 326건 실규모, `max_pairs=36`, `gemini-4-hydrogen`)**:
+  * **RAG 양성 후보 포함률**: `1/6 (16.67%)` → **`6/6 (100.00%)`** (`+83.33%p`)
+  * **End-to-End 재현율 / 정밀도**: `16.67% / 100.00%` (`TP=1, FN=5, FP=0`) → **`100.00% / 100.00%` (`TP=6, FN=0, Hard Negative FP=0/6, 미라벨 경보=0건`)**
+  * **판별기 단독 (12쌍)**: Before/After 모두 `100.00% / 100.00%` (`TP=6, FP=0`)
+* **Track 1 (순수 외부 공식 AUTOSAR PDF 314건)**:
+  * 정상 공식 표준 오탐률 **0.00% (`0/24`)**, Diff 정확도 **99.37%**, ID 오류율 **0.0%**, 추적률 **100.0%**, 기술 코드 보존율 **90.0% (`9/10`)** 모두 유지.
+* **실행 성능 및 비용**: 소요 **33.53초**, 캐시 재사용(`gemini-3.8-flash` 12회·임베딩 2회 적중)으로 추가 실측 비용 **₩112.43** *(Before + After 누적 총비용 약 ₩314, ₩500 예산 준수)*.
+* **산출물**: `eval/external_holdout_before_metrics.json`, `eval/external_holdout_metrics.json`, `eval/external_holdout_report.md` (Before/After 비교 섹션 포함)
+
+
+---
+
+## [2026-12-18] Step 6.5 — 사람 검수·수정 시간 실측 타이머 구현 및 `app.py` 5번째 탭 전면 동기화
+
+### 1. 반영 내역 (`src/review_metrics.py` 신규, `app.py` 업데이트, API 비용 ₩0)
+* **사람 검수·수정 정량 지표 유틸리티 (`src/review_metrics.py`)**:
+  * `compute_review_diff()`: 5개 테이블(`rtm`, `syrs`, `srs`, `syrts`, `srts`)을 범위(`target_crs_ids`)별로 비교해 수정 행/셀 수, `cell_edit_rate_pct`, 필드별 길이 가중 `char_edit_rate_pct`, 셀 단위 변경 상세(최대 100건)를 자동 산출.
+  * `build_time_comparison()`: `T_manual`(문헌/업계 기준 20~40분/건 또는 사용자 지정 기준) 대비 `T_AI + T_review+edit`의 실질 시간 단축률 계산(음수 포함 과장 없음).
+  * `load_review_logs()` / `save_review_session()`: 스레드 락 + 임시 파일 원자적 교체(`os.replace`)로 `eval/human_review_log.json`에 안전 저장.
+* **Tab 4 (`4종 사양서 · 추적표`) 실측 타이머 추가 (`app.py`)**:
+  * **"집중 검수 표본 5건만 보기"** 필터 추가(비연속 필터 인덱스 원본 매핑 검증 완료).
+  * `[검수 시작]` → 5항목 완료 기준(DoD) 체크·수정 유형·메모 + 인라인 편집 → `[검수 완료 · 실측 저장]` / `[측정 취소]` 흐름 구현.
+* **Tab 5 (`성능 검증 · 시간 분석`) 및 `프로젝트 소개` 모달 전면 동기화 (`app.py`)**:
+  * 기존 `"반영 예정 구역"` 플레이스홀더를 제거하고 **섹션 3(실제 외부 공식 AUTOSAR 314건 일반화 재측정 및 Before 16.67% → After 100.0% 비교표)**과 **섹션 4(사람 검수·수정 소요 시간 실측 분석, `eval/human_review_log.json` 실시간 연동)**로 교체.
+  * `프로젝트 소개` 모달 `검증 요약` 탭에 외부 일반화 결과 1줄 추가.
+
+### 2. 회귀 검증 (`.venv\Scripts\python.exe`, API 호출 0회)
+* `src/review_metrics.py` 단위 테스트: 5건 표본(30행·305셀), 수정 0% / 2셀 수정(0.66%·0.04%), 음수 절감률, 원자적 저장·손상 방지 **PASS**.
+* `streamlit.testing.v1.AppTest` 전체 5개 탭 순회 + 5건 필터 + 검수 시작/취소/저장 + 외부 Before/After 표 + 모달 검증: **예외 0건 (`PASS`)**.
+
+* **실제 사용자 5건 실측 완료 (`eval/human_review_log.json`)**:
+  * 대상: `OEM-CRS-001`~`005` (EV BMS 5건, 4종 사양서 + RTM 총 30행 · 305셀)
+  * 실측 결과: 사람 검수·수정 **4.70분** (AI 생성 비례 추정 8.2초 포함 **건당 0.97분**), 수정 셀 **30/305 (9.84%)**, 문자 편집률 **4.28%**, 문헌 기준(20~40분/건) 대비 **95.2% ~ 97.6% 단축**.

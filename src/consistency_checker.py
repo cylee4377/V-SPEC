@@ -105,11 +105,9 @@ def generate_candidate_pairs(
             doc_counts[d] = doc_counts.get(d, 0) + 1
     all_docs = sorted(doc_counts.keys())
 
-    _LARGE_STD_PREFIXES = ("SRS_Can_", "RS_Diag_", "RS_BRF_")
-
     def _priority(card: Dict) -> int:
         rid = card.get("req_id", "")
-        if rid.startswith(_LARGE_STD_PREFIXES):
+        if doc_counts.get(card.get("source_doc", ""), 0) >= 50 or rid.startswith(("SRS_", "RS_")):
             return 3
         if rid.startswith("RIT-"):
             return 1

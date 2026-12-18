@@ -328,13 +328,22 @@
     const counts = d.res_b?.summary?.counts || {};
     const changedCount = (counts.MODIFIED || 0) + (counts.ADDED || 0) + (counts.DELETED || 0);
     const rtmCount = (d.res_c?.rtm || []).length;
+    const ecuName = d.target_ecu || "Automotive ECU";
+    const modeLabel = d.is_snapshot ? "사전 스냅샷" : `실시간 · ${d.model || ""}`;
 
-    document.getElementById("nav-badge-conflicts").textContent = String(conflictsCount);
-    document.getElementById("nav-badge-diff").textContent = String(changedCount);
-    document.getElementById("nav-badge-specs").textContent = String(rtmCount);
-    document.getElementById("sidebar-ecu-name").textContent = d.target_ecu || "Automotive ECU";
-    document.getElementById("topbar-ecu-badge").textContent = d.target_ecu || "Automotive ECU";
-    document.getElementById("sidebar-mode-pill").textContent = d.is_snapshot ? "사전 스냅샷" : `실시간 · ${d.model || ""}`;
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+    setTxt("nav-badge-conflicts", conflictsCount);
+    setTxt("nav-badge-diff", changedCount);
+    setTxt("nav-badge-specs", rtmCount);
+    setTxt("drawer-badge-conflicts", conflictsCount);
+    setTxt("drawer-badge-diff", changedCount);
+    setTxt("drawer-badge-specs", rtmCount);
+    setTxt("topbar-ecu-badge", ecuName);
+    setTxt("drawer-ecu-name", ecuName);
+    setTxt("drawer-mode-pill", modeLabel);
   }
 
   // ------------------------------------------------------------------------
@@ -446,6 +455,7 @@
       showToast("실시간 분석은 최대 30건까지만 지원합니다.", "error");
       return;
     }
+    window.VSPEC_ECU_VISUAL?.setAnalysisState?.("analyzing");
     setLoading(
       true,
       `${targetEcu} 실시간 AI 검토 실행 중`,
@@ -469,9 +479,12 @@
         throw new Error(json.error || `HTTP ${resp.status} 오류`);
       }
       activateDataset(json);
+      const hasConflicts = (json?.res_a?.conflicts || []).length > 0;
+      window.VSPEC_ECU_VISUAL?.setAnalysisState?.(hasConflicts ? "conflict" : "complete");
       showToast(`${targetEcu} 실시간 검토 완료 (${json.elapsed_sec}초 · 약 ₩${json.est_cost_krw})`, "success");
       switchTab("conflicts");
     } catch (err) {
+      window.VSPEC_ECU_VISUAL?.setAnalysisState?.("idle");
       showToast(`실시간 분석 실패: ${err.message}`, "error");
     } finally {
       setLoading(false);
@@ -481,61 +494,91 @@
   // ------------------------------------------------------------------------
   // 5. Screen 1: 사양 검토 실행
   // ------------------------------------------------------------------------
-  function renderLiveVModelSvg(activeNodeId = null, compact = false) {
+  function renderLiveVModelSvg(activeNodeId = null) {
     const nodes = [
-      { id: "CRS", x: 18, y: 20, label: "CRS", sub: "고객 요구", tab: "run" },
-      { id: "SyRS", x: 74, y: 78, label: "SyRS", sub: "시스템 사양", tab: "specs" },
-      { id: "SRS", x: 138, y: 136, label: "SRS", sub: "SW 사양", tab: "specs" },
-      { id: "SRTS", x: 266, y: 136, label: "SRTS", sub: "SW 시험", tab: "specs" },
-      { id: "SyRTS", x: 330, y: 78, label: "SyRTS", sub: "시스템 시험", tab: "specs" },
+      { id: "CRS", x: 18, y: 20, label: "CRS", sub: "고객 요구", tab: "diff" },
+      { id: "SyRS", x: 74, y: 78, label: "SyRS", sub: "시스템 사양", tab: "specs", doc: "syrs" },
+      { id: "SRS", x: 138, y: 136, label: "SRS", sub: "SW 사양", tab: "specs", doc: "srs" },
+      { id: "SRTS", x: 266, y: 136, label: "SRTS", sub: "SW 시험", tab: "specs", doc: "srts" },
+      { id: "SyRTS", x: 330, y: 78, label: "SyRTS", sub: "시스템 시험", tab: "specs", doc: "syrts" },
       { id: "RTM", x: 386, y: 20, label: "Q&A · RTM", sub: "추적 검증", tab: "conflicts" },
     ];
     const w = 96;
-    const h = 40;
+    const h = 42;
     return `
       <div class="vmodel-wrap">
-        <svg class="vmodel-svg" viewBox="0 0 500 192" role="img" aria-label="ASPICE V-Model 추적 구조">
+        <svg class="vmodel-svg" viewBox="0 0 500 196" role="img" aria-label="ASPICE V-Model 추적 구조">
           <defs>
             <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#3e6ae1" />
-              <stop offset="50%" stop-color="#60a5fa" />
-              <stop offset="100%" stop-color="#34d399" />
+              <stop offset="0%" stop-color="#0055FF" />
+              <stop offset="50%" stop-color="#3285FF" />
+              <stop offset="100%" stop-color="#059669" />
             </linearGradient>
           </defs>
           <!-- V-Path -->
-          <path id="v-main-path" class="vmodel-link" d="M 66 60 L 122 98 L 186 156 L 314 156 L 378 98 L 434 60"
-            fill="none" stroke="url(#vGrad)" stroke-width="2" stroke-opacity="0.7" />
+          <path id="v-main-path" class="vmodel-link" d="M 66 62 L 122 100 L 186 158 L 314 158 L 378 100 L 434 62"
+            fill="none" stroke="url(#vGrad)" stroke-width="2.2" stroke-opacity="0.78" />
           <!-- Horizontal Trace Links -->
-          <line class="vmodel-link" data-link="CRS-RTM" x1="114" y1="40" x2="386" y2="40" stroke="#3e6ae1" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55" />
-          <line class="vmodel-link" data-link="SyRS-SyRTS" x1="170" y1="98" x2="330" y2="98" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55" />
-          <line class="vmodel-link" data-link="SRS-SRTS" x1="234" y1="156" x2="266" y2="156" stroke="#34d399" stroke-width="1.5" opacity="0.7" />
+          <line class="vmodel-link" data-link="CRS-RTM" x1="114" y1="41" x2="386" y2="41" stroke="#0055FF" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.5" />
+          <line class="vmodel-link" data-link="SyRS-SyRTS" x1="170" y1="99" x2="330" y2="99" stroke="#3285FF" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.5" />
+          <line class="vmodel-link" data-link="SRS-SRTS" x1="234" y1="157" x2="266" y2="157" stroke="#059669" stroke-width="1.6" opacity="0.75" />
 
           <!-- RTM TRACE center badge -->
-          <rect x="207" y="29" width="86" height="22" rx="11" fill="#172036" stroke="#3e6ae1" stroke-width="1" />
-          <text x="250" y="43.5" text-anchor="middle" fill="#93b4ff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">RTM TRACE</text>
+          <rect x="206" y="30" width="88" height="22" rx="11" fill="var(--bg-blue-tint)" stroke="var(--blue-border)" stroke-width="1" />
+          <text x="250" y="44.5" text-anchor="middle" fill="var(--blue)" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">RTM TRACE</text>
 
           <!-- 2 Animated Tracking Pulses -->
-          <circle r="3.8" fill="#60a5fa">
-            <animateMotion dur="4.2s" repeatCount="indefinite" path="M 66 60 L 122 98 L 186 156 L 314 156 L 378 98 L 434 60" />
+          <circle r="3.8" fill="#0055FF">
+            <animateMotion dur="4.2s" repeatCount="indefinite" path="M 66 62 L 122 100 L 186 158 L 314 158 L 378 100 L 434 62" />
           </circle>
-          <circle r="3.2" fill="#34d399">
-            <animateMotion dur="4.2s" begin="2.1s" repeatCount="indefinite" path="M 114 40 L 386 40" />
+          <circle r="3.2" fill="#059669">
+            <animateMotion dur="4.2s" begin="2.1s" repeatCount="indefinite" path="M 114 41 L 386 41" />
           </circle>
 
           <!-- Nodes -->
           ${nodes
             .map(
               (n) => `
-            <g class="vmodel-node ${activeNodeId === n.id ? "active" : ""}" data-vnode="${n.id}" data-target-tab="${n.tab}">
-              <rect x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="8" fill="#151821" stroke="${activeNodeId === n.id ? "#60a5fa" : "rgba(255,255,255,0.16)"}" stroke-width="1.2" />
-              <text x="${n.x + w / 2}" y="${n.y + 17}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${n.label}</text>
-              <text x="${n.x + w / 2}" y="${n.y + 31}" text-anchor="middle" fill="#9ca3af" font-family="Pretendard, sans-serif" font-size="9.5">${n.sub}</text>
+            <g class="vmodel-node ${activeNodeId === n.id ? "active" : ""}" data-vnode="${n.id}" data-target-tab="${n.tab}" ${n.doc ? `data-target-doc="${n.doc}"` : ""}>
+              <rect x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="9" stroke-width="1.3" />
+              <text class="vnode-title" x="${n.x + w / 2}" y="${n.y + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${n.label}</text>
+              <text class="vnode-sub" x="${n.x + w / 2}" y="${n.y + 32}" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5">${n.sub}</text>
             </g>`
             )
             .join("")}
         </svg>
       </div>
     `;
+  }
+
+  function wireVModelSvgNodes(container = document) {
+    container.querySelectorAll(".vmodel-node").forEach((node) => {
+      node.addEventListener("mouseenter", () => {
+        const id = node.dataset.vnode;
+        container.querySelectorAll(".vmodel-link").forEach((ln) => {
+          if (!ln.dataset.link || ln.dataset.link.includes(id)) ln.classList.add("highlight");
+        });
+      });
+      node.addEventListener("mouseleave", () => {
+        container.querySelectorAll(".vmodel-link").forEach((ln) => ln.classList.remove("highlight"));
+      });
+      node.addEventListener("click", () => {
+        const doc = node.dataset.targetDoc;
+        if (doc) state.specDocTab = doc;
+        const tab = node.dataset.targetTab;
+        if (tab) switchTab(tab);
+      });
+    });
+  }
+
+  function extractConflictPairMetric(conflict) {
+    if (!conflict) return "";
+    const numsA = String(conflict.desc_a || conflict.title_a || "").match(/[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|s|Hz|℃|°C|%)/i);
+    const numsB = String(conflict.desc_b || conflict.title_b || "").match(/[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|s|Hz|℃|°C|%)/i);
+    if (numsA && numsB && numsA[0] !== numsB[0]) {
+      return `${numsA[0]} ↔ ${numsB[0]}`;
+    }
+    return `${conflict.id_a || ""} ↔ ${conflict.id_b || ""}`;
   }
 
   function renderScreenRun() {
@@ -548,6 +591,12 @@
     const rtmList = d.res_c?.rtm || [];
     const holdCount = d.res_c?.summary?.hold_qa_count ?? rtmList.filter((r) => String(r.review_status || "").includes("보류")).length;
 
+    // Representative urgent conflict for single-line highlight bar
+    const topConflictIdx = conflicts.findIndex((c) => c.severity === "Critical");
+    const urgentIdx = topConflictIdx >= 0 ? topConflictIdx : conflicts.length ? 0 : -1;
+    const urgentConflict = urgentIdx >= 0 ? conflicts[urgentIdx] : null;
+    const urgentMetric = extractConflictPairMetric(urgentConflict);
+
     // Domain distribution from diff_items
     const domainCounts = {};
     for (const item of d.res_b?.diff_items || []) {
@@ -556,40 +605,56 @@
     }
     const domEntries = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]);
     const domTotal = domEntries.reduce((acc, [, v]) => acc + v, 0) || 1;
-    const domColors = ["#3e6ae1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b"];
+    const domColors = ["#0055FF", "#3285FF", "#059669", "#D97706", "#64748B", "#0EA5E9"];
 
     const vcuCount = state.bundle?.vcu_demo?.v2_cards?.length || 7;
 
     return `
-      <!-- Compact Dark Hero (Above-the-Fold) -->
-      <section class="hero-dark">
-        <div>
-          <span class="hero-eyebrow">ASPICE · ISO 26262 WORKBENCH</span>
-          <h1 class="hero-title">자동차 제어기 요구사양서 검토</h1>
+      <!-- Premium Apple Studio White/Blue 2-Column Hero -->
+      <section class="hero-studio" aria-label="V-SPEC 워크벤치 소개">
+        <div class="hero-copy">
+          <h1 class="hero-title">자동차 제어기<br />요구사양서 검토</h1>
           <p class="hero-sub">한·영 고객 요구사항의 모순과 변경점을 분석하고, V-모델 기반 설계·시험 사양서와 추적표 초안을 생성합니다.</p>
+          <div class="hero-cta-row">
+            <button id="btn-hero-upload" class="btn btn-primary btn-pill" type="button">내 문서 분석 ↑</button>
+            <button id="btn-hero-bms" class="btn-link" type="button">BMS 예제 열기 →</button>
+            <button id="btn-hero-vcu" class="btn-link btn-link-muted" type="button">실시간 AI 체험</button>
+          </div>
         </div>
-        ${renderLiveVModelSvg()}
+        <div class="hero-visual-col">
+          <div id="hero-ecu-mount" class="hero-ecu-mount"></div>
+          <p class="hero-visual-caption">V-모델 요구사항-사양 추적 흐름 시각화 · 실제 분석은 클라우드 AI 파이프라인에서 수행됩니다</p>
+        </div>
       </section>
 
-      <!-- 3 Start Cards (Immediately visible Above-the-Fold at 1366x768) -->
-      <section class="start-grid" aria-label="작업 시작 카드">
-        <article class="start-card">
-          <div class="start-card-head">
-            <span class="start-card-tag">사전 검증 완료 · 0초</span>
-            <span class="badge ok">비용 ₩0</span>
+      <!-- Single-Line Urgent Representative Conflict Bar -->
+      ${
+        urgentConflict
+          ? `
+        <div class="urgent-conflict-bar" role="region" aria-label="최우선 검출 모순 요약">
+          <div class="urgent-left">
+            <span class="urgent-dot" aria-hidden="true"></span>
+            <span class="urgent-title">${escapeHtml(urgentConflict.summary || `${urgentConflict.id_a} ↔ ${urgentConflict.id_b}`)}</span>
+            ${urgentMetric ? `<span class="urgent-sep" aria-hidden="true">|</span><span class="urgent-metric">${escapeHtml(urgentMetric)}</span>` : ""}
           </div>
+          <button id="btn-urgent-conflict" class="urgent-action" data-cidx="${urgentIdx}" type="button">모순 ${conflicts.length}건 보기 →</button>
+        </div>`
+          : ""
+      }
+
+      <!-- 3-Column Start Panels (Clean White/Soft-Gray Studio Section) -->
+      <section class="start-grid" aria-label="작업 시작 영역">
+        <article id="panel-start-bms" class="start-card">
+          <div class="start-card-meta">사전 검증 완료 · 0초 · 비용 ₩0</div>
           <h3>EV BMS 검증 예제</h3>
           <p>AUTOSAR·foxBMS·RIT-EVT·OEM 한글 사양서 355건의 모순 13건, 변경분 358건, V-모델 4종 사양서 및 88건 RTM 스냅샷을 즉시 탐색합니다.</p>
           <div class="start-card-footer">
-            <button id="btn-load-bms" class="btn btn-primary" type="button">EV BMS 검증 예제 열기</button>
+            <button id="btn-load-bms" class="btn btn-dark" type="button">EV BMS 검증 예제 열기</button>
           </div>
         </article>
 
-        <article class="start-card">
-          <div class="start-card-head">
-            <span class="start-card-tag">실시간 AI · VCU ${vcuCount}건</span>
-            <span class="badge info">10~20초</span>
-          </div>
+        <article id="panel-start-vcu" class="start-card">
+          <div class="start-card-meta">실시간 AI · VCU ${vcuCount}건 · 10~20초</div>
           <h3>실시간 AI 검토 체험</h3>
           <p>미리 준비된 VCU(차량 제어기) v1→v2 요구사항 ${vcuCount}건으로 실제 Gemini API 모순 검출·변경 분석·사양서 생성을 체험합니다.</p>
           <div class="start-card-footer">
@@ -601,11 +666,8 @@
           </div>
         </article>
 
-        <article class="start-card">
-          <div class="start-card-head">
-            <span class="start-card-tag">커스텀 업로드 · ≤30건</span>
-            <span class="badge">PDF·DOCX·RST·TXT</span>
-          </div>
+        <article id="panel-start-upload" class="start-card">
+          <div class="start-card-meta">커스텀 업로드 · ≤30건 · PDF·DOCX·RST·TXT</div>
           <h3>내 요구사양서 분석</h3>
           <p>보유 중인 구판(v1)과 신판(v2) 문서를 브라우저에서 파싱해 실시간 검토를 실행합니다.</p>
           <div class="start-card-footer">
@@ -625,7 +687,7 @@
         </article>
       </section>
 
-      <!-- Current Review Status (5-Tile Clickable KPIs + Domain Mini Bar) -->
+      <!-- Current Review Status (Clean Thin-Divider Strip) -->
       <div class="section-header reveal">
         <div>
           <h2 class="section-title">현재 검토 현황 — ${escapeHtml(d.target_ecu)}</h2>
@@ -634,35 +696,35 @@
         <span class="badge">${d.is_snapshot ? "사전 분석 스냅샷" : `실시간 분석 (${d.elapsed_sec}초)`}</span>
       </div>
 
-      <section class="kpi-grid-5 reveal">
-        <button class="kpi-tile" data-goto="diff" type="button">
-          <div class="kpi-label"><span>검토 요구사항 (v2)</span><span>→</span></div>
-          <div class="kpi-value">${diffSummary.v2_total ?? (d.res_b?.diff_items || []).length}건</div>
-          <div class="kpi-sub">구판 v1 ${diffSummary.v1_total ?? "-"}건 대비</div>
+      <section class="status-strip-5 reveal" aria-label="현재 검토 현황 지표">
+        <button class="status-metric" data-goto="diff" type="button">
+          <div class="status-metric-label"><span>검토 요구사항 (v2)</span><span>→</span></div>
+          <div class="status-metric-value">${diffSummary.v2_total ?? (d.res_b?.diff_items || []).length}건</div>
+          <div class="status-metric-sub">구판 v1 ${diffSummary.v1_total ?? "-"}건 대비</div>
         </button>
-        <button class="kpi-tile" data-goto="conflicts" type="button">
-          <div class="kpi-label"><span>검출 모순 · 질의</span><span class="badge critical">치명 ${criticalCount}</span></div>
-          <div class="kpi-value">${conflicts.length}건</div>
-          <div class="kpi-sub">고객 Q&A 초안 포함</div>
+        <button class="status-metric" data-goto="conflicts" type="button">
+          <div class="status-metric-label"><span>검출 모순 · 질의</span><span class="badge critical">치명 ${criticalCount}</span></div>
+          <div class="status-metric-value">${conflicts.length}건</div>
+          <div class="status-metric-sub">고객 Q&A 초안 포함</div>
         </button>
-        <button class="kpi-tile" data-goto="diff" type="button">
-          <div class="kpi-label"><span>변경 항목 (수정·신규·삭제)</span><span>→</span></div>
-          <div class="kpi-value">${changedTotal}건</div>
-          <div class="kpi-sub">수정 ${counts.MODIFIED || 0} · 신규 ${counts.ADDED || 0} · 삭제 ${counts.DELETED || 0}</div>
+        <button class="status-metric" data-goto="diff" type="button">
+          <div class="status-metric-label"><span>변경 항목 (수정·신규·삭제)</span><span>→</span></div>
+          <div class="status-metric-value">${changedTotal}건</div>
+          <div class="status-metric-sub">수정 ${counts.MODIFIED || 0} · 신규 ${counts.ADDED || 0} · 삭제 ${counts.DELETED || 0}</div>
         </button>
-        <button class="kpi-tile" data-goto="specs" type="button">
-          <div class="kpi-label"><span>생성 추적표 (RTM)</span><span>→</span></div>
-          <div class="kpi-value">${rtmList.length}건</div>
-          <div class="kpi-sub">SyRS·SRS·SyRTS·SRTS 연계</div>
+        <button class="status-metric" data-goto="specs" type="button">
+          <div class="status-metric-label"><span>생성 추적표 (RTM)</span><span>→</span></div>
+          <div class="status-metric-value">${rtmList.length}건</div>
+          <div class="status-metric-sub">SyRS·SRS·SyRTS·SRTS 연계</div>
         </button>
-        <button class="kpi-tile" data-goto="specs" type="button">
-          <div class="kpi-label"><span>보류 / Q&A 확인 필요</span><span>→</span></div>
-          <div class="kpi-value">${holdCount}건</div>
-          <div class="kpi-sub">치명 모순 연계 자동 태깅</div>
+        <button class="status-metric" data-goto="specs" type="button">
+          <div class="status-metric-label"><span>보류 / Q&A 확인 필요</span><span>→</span></div>
+          <div class="status-metric-value">${holdCount}건</div>
+          <div class="status-metric-sub">치명 모순 연계 자동 태깅</div>
         </button>
       </section>
 
-      <div class="card domain-bar-wrap reveal">
+      <div class="domain-strip reveal">
         <div class="kpi-label">
           <span>요구사항 영역(Domain) 분포</span>
           <span class="mono">${domTotal}건</span>
@@ -685,46 +747,131 @@
         </div>
       </div>
 
-      <!-- Linear 5-Step Connected Workflow Stepper -->
+      <!-- 5-Step Connected Workflow Strip -->
       <div class="section-header reveal">
         <div>
           <h2 class="section-title">업무 진행 흐름</h2>
           <p class="section-desc">수주 사양서 입고부터 V-모델 산출물 확정 및 실측 기록까지 5단계로 진행합니다.</p>
         </div>
       </div>
-      <div class="card stepper-card reveal">
-        <div class="stepper-track">
-          <button class="step-node" data-goto="run" type="button">
-            <div class="step-head"><span class="step-circle">1</span><span class="step-dot"></span></div>
-            <div class="step-title">문서 수집 · 파싱</div>
-            <div class="step-meta">PDF·DOCX·RST 정규화</div>
-          </button>
-          <button class="step-node" data-goto="conflicts" type="button">
-            <div class="step-head"><span class="step-circle">2</span><span class="step-dot ${criticalCount ? "danger" : ""}"></span></div>
-            <div class="step-title">모순 검출 · Q&A</div>
-            <div class="step-meta">${conflicts.length}건 검토 · 고객 질의</div>
-          </button>
-          <button class="step-node" data-goto="diff" type="button">
-            <div class="step-head"><span class="step-circle">3</span><span class="step-dot warn"></span></div>
-            <div class="step-title">변경분 · 영향도</div>
-            <div class="step-meta">Redline 비교 · Suspect 추적</div>
-          </button>
-          <button class="step-node" data-goto="specs" type="button">
-            <div class="step-head"><span class="step-circle">4</span><span class="step-dot"></span></div>
-            <div class="step-title">사양서 · 사람 검수</div>
-            <div class="step-meta">인라인 편집 · 시간 측정 · XLSX</div>
-          </button>
-          <button class="step-node" data-goto="eval" type="button">
-            <div class="step-head"><span class="step-circle">5</span><span class="step-dot"></span></div>
-            <div class="step-title">성능 검증 · 보고</div>
-            <div class="step-meta">교차 평가 · 실측 이력 누적</div>
-          </button>
-        </div>
+      <div class="stepper-strip reveal">
+        <button class="step-node" data-goto="run" type="button">
+          <div class="step-head"><span class="step-circle">1</span><span class="step-dot"></span></div>
+          <div class="step-title">문서 수집 · 파싱</div>
+          <div class="step-meta">PDF·DOCX·RST 정규화</div>
+        </button>
+        <button class="step-node" data-goto="conflicts" type="button">
+          <div class="step-head"><span class="step-circle">2</span><span class="step-dot ${criticalCount ? "danger" : ""}"></span></div>
+          <div class="step-title">모순 검출 · Q&A</div>
+          <div class="step-meta">${conflicts.length}건 검토 · 고객 질의</div>
+        </button>
+        <button class="step-node" data-goto="diff" type="button">
+          <div class="step-head"><span class="step-circle">3</span><span class="step-dot warn"></span></div>
+          <div class="step-title">변경분 · 영향도</div>
+          <div class="step-meta">Redline 비교 · Suspect 추적</div>
+        </button>
+        <button class="step-node" data-goto="specs" type="button">
+          <div class="step-head"><span class="step-circle">4</span><span class="step-dot"></span></div>
+          <div class="step-title">사양서 · 사람 검수</div>
+          <div class="step-meta">인라인 편집 · 시간 측정 · XLSX</div>
+        </button>
+        <button class="step-node" data-goto="eval" type="button">
+          <div class="step-head"><span class="step-circle">5</span><span class="step-dot"></span></div>
+          <div class="step-title">성능 검증 · 보고</div>
+          <div class="step-meta">교차 평가 · 실측 이력 누적</div>
+        </button>
       </div>
     `;
   }
 
+  function focusStartPanel(panelId, focusInputId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    panel.classList.remove("panel-focus-pulse");
+    void panel.offsetWidth;
+    panel.classList.add("panel-focus-pulse");
+    setTimeout(() => panel.classList.remove("panel-focus-pulse"), 1600);
+    if (focusInputId) {
+      setTimeout(() => document.getElementById(focusInputId)?.focus({ preventScroll: true }), 260);
+    }
+  }
+
   function bindScreenRun() {
+    // Mount interactive ECU / V-Model visual (Worker A module with clean fallback)
+    const ecuMount = document.getElementById("hero-ecu-mount");
+    if (ecuMount) {
+      const d = state.activeData || {};
+      const resC = d.res_c || {};
+      const conflicts = d.res_a?.conflicts || [];
+      const diffCounts = d.res_b?.summary?.counts || {};
+      const visualCounts = {
+        crs: d.res_b?.summary?.v2_total ?? (d.res_b?.diff_items || []).length,
+        syrs: (resC.syrs || []).length,
+        srs: (resC.srs || []).length,
+        syrts: (resC.syrts || []).length,
+        srts: (resC.srts || []).length,
+        rtm: (resC.rtm || []).length,
+        conflicts: conflicts.length,
+        critical: conflicts.filter((c) => c.severity === "Critical").length,
+        changed: (diffCounts.MODIFIED || 0) + (diffCounts.ADDED || 0) + (diffCounts.DELETED || 0),
+      };
+      const handleStageClick = (stage) => {
+        const key = String(stage || "").toUpperCase();
+        if (key === "CRS") {
+          switchTab("diff");
+        } else if (key === "SYRS") {
+          state.specDocTab = "syrs";
+          switchTab("specs");
+        } else if (key === "SRS") {
+          state.specDocTab = "srs";
+          switchTab("specs");
+        } else if (key === "SYRTS") {
+          state.specDocTab = "syrts";
+          switchTab("specs");
+        } else if (key === "SRTS") {
+          state.specDocTab = "srts";
+          switchTab("specs");
+        } else if (key === "RTM") {
+          state.specDocTab = "rtm";
+          switchTab("specs");
+        } else if (key === "CONFLICTS" || key === "QA" || key === "Q&A") {
+          switchTab("conflicts");
+        } else {
+          switchTab("specs");
+        }
+      };
+
+      if (typeof window.VSPEC_ECU_VISUAL?.mount === "function") {
+        window.VSPEC_ECU_VISUAL.mount(ecuMount, { counts: visualCounts, onStageClick: handleStageClick });
+      } else {
+        ecuMount.innerHTML = renderLiveVModelSvg();
+        wireVModelSvgNodes(ecuMount);
+      }
+    }
+
+    // Hero CTA buttons
+    document.getElementById("btn-hero-upload")?.addEventListener("click", () => {
+      focusStartPanel("panel-start-upload", "input-upload-ecu");
+    });
+    document.getElementById("btn-hero-bms")?.addEventListener("click", () => {
+      if (state.bundle?.bms_snapshot) {
+        activateDataset(state.bundle.bms_snapshot);
+        showToast("EV BMS 사전 검증 스냅샷(355건)을 불러왔습니다.", "success");
+        switchTab("conflicts");
+      }
+    });
+    document.getElementById("btn-hero-vcu")?.addEventListener("click", () => {
+      focusStartPanel("panel-start-vcu", "select-live-model");
+    });
+
+    // Urgent representative conflict bar CTA
+    document.getElementById("btn-urgent-conflict")?.addEventListener("click", (e) => {
+      const idx = Number(e.currentTarget.dataset.cidx);
+      if (!Number.isNaN(idx) && idx >= 0) state.selectedConflictIdx = idx;
+      switchTab("conflicts");
+    });
+
     document.getElementById("btn-load-bms")?.addEventListener("click", () => {
       activateDataset(state.bundle.bms_snapshot);
       showToast("EV BMS 사전 검증 스냅샷(355건)을 불러왔습니다.", "success");
@@ -794,23 +941,6 @@
         v1Cards: state.uploadV1Cards,
         v2Cards: state.uploadV2Cards,
         model: state.selectedModel,
-      });
-    });
-
-    // V-Model SVG hover highlight & click navigation
-    document.querySelectorAll(".vmodel-node").forEach((node) => {
-      node.addEventListener("mouseenter", () => {
-        const id = node.dataset.vnode;
-        document.querySelectorAll(".vmodel-link").forEach((ln) => {
-          if (!ln.dataset.link || ln.dataset.link.includes(id)) ln.classList.add("highlight");
-        });
-      });
-      node.addEventListener("mouseleave", () => {
-        document.querySelectorAll(".vmodel-link").forEach((ln) => ln.classList.remove("highlight"));
-      });
-      node.addEventListener("click", () => {
-        const tab = node.dataset.targetTab;
-        if (tab) switchTab(tab);
       });
     });
 
@@ -925,10 +1055,10 @@
     }
 
     return `
-      <div class="section-header" style="margin-top:0;">
+      <div class="page-header">
         <div>
-          <h2 class="section-title">모순 검출 · 고객 질의 (${all.length}건)</h2>
-          <p class="section-desc">문서 간 상충 요구사항을 좌우 원문 비교로 확인하고 고객 Q&A를 확정합니다. (<kbd>J</kbd>/<kbd>K</kbd>로 항목 이동)</p>
+          <h1 class="page-title">모순 검출 · 고객 질의 (${all.length}건)</h1>
+          <p class="page-desc">문서 간 상충 요구사항을 좌우 원문 비교로 확인하고 고객 Q&A를 확정합니다. (<kbd>J</kbd>/<kbd>K</kbd>로 항목 이동)</p>
         </div>
       </div>
 
@@ -1124,10 +1254,10 @@
     const srsImpacts = state.activeData?.res_b?.srs_impacts || [];
 
     return `
-      <div class="section-header" style="margin-top:0;">
+      <div class="page-header">
         <div>
-          <h2 class="section-title">변경분 · 영향도 분석 (${items.length}건)</h2>
-          <p class="section-desc">행 클릭 시 아래에서 구판(v1)↔신판(v2) Redline 비교와 하위 사양서 Suspect-Link 체인을 확인합니다.</p>
+          <h1 class="page-title">변경분 · 영향도 분석 (${items.length}건)</h1>
+          <p class="page-desc">행 클릭 시 아래에서 구판(v1)↔신판(v2) Redline 비교와 하위 사양서 Suspect-Link 체인을 확인합니다.</p>
         </div>
       </div>
 
@@ -1592,10 +1722,10 @@
     const vNodeActive = { rtm: "RTM", syrs: "SyRS", srs: "SRS", syrts: "SyRTS", srts: "SRTS" }[state.specDocTab] || "RTM";
 
     return `
-      <div class="section-header" style="margin-top:0;">
+      <div class="page-header">
         <div>
-          <h2 class="section-title">사양서 · 추적표 (V-Model 4종 + RTM)</h2>
-          <p class="section-desc">셀을 직접 클릭해 인라인 편집할 수 있으며, 수정 내용은 검수 타이머의 편집률과 Excel 내보내기에 즉시 반영됩니다.</p>
+          <h1 class="page-title">사양서 · 추적표 (V-Model 4종 + RTM)</h1>
+          <p class="page-desc">셀을 직접 클릭해 인라인 편집할 수 있으며, 수정 내용은 검수 타이머의 편집률과 Excel 내보내기에 즉시 반영됩니다.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-export-xlsx" class="btn btn-primary btn-sm" type="button">통합 Excel(.xlsx) 저장</button>
@@ -1604,10 +1734,10 @@
       </div>
 
       <!-- Collapsible Interactive V-Model Trace View -->
-      <details class="accordion" style="margin-bottom:14px;">
+      <details class="accordion" style="margin-bottom:16px;">
         <summary>인터랙티브 V-모델 추적 뷰 열기 (현재 활성 계층: ${escapeHtml(vNodeActive)})</summary>
-        <div class="accordion-body" style="background:#0f1115;">
-          ${renderLiveVModelSvg(vNodeActive, true)}
+        <div class="accordion-body">
+          ${renderLiveVModelSvg(vNodeActive)}
         </div>
       </details>
 
@@ -1804,6 +1934,8 @@
         }
       });
     });
+
+    wireVModelSvgNodes();
   }
 
   // ------------------------------------------------------------------------
@@ -1832,13 +1964,13 @@
                     <text x="${padL - 8}" y="${yMap(v) + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="JetBrains Mono">${v}%</text>`
           )
           .join("")}
-        <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4" />
-        <text x="${W - padR}" y="${targetY - 5}" text-anchor="end" fill="#f59e0b" font-size="10" font-weight="600">목표 85%</text>
-        <polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#D97706" stroke-width="1.3" stroke-dasharray="4 4" />
+        <text x="${W - padR}" y="${targetY - 5}" text-anchor="end" fill="#D97706" font-size="10" font-weight="600">목표 85%</text>
+        <polyline points="${poly}" fill="none" stroke="#0055FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
         ${coords
           .map(
             (c) => `
-          <circle cx="${c.x}" cy="${c.y}" r="5" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2.4" class="svg-tip-target" data-tip="${escapeHtml(c.label)}: 재현율 ${c.val}%" />
+          <circle cx="${c.x}" cy="${c.y}" r="5" fill="var(--bg-surface)" stroke="#0055FF" stroke-width="2.4" class="svg-tip-target" data-tip="${escapeHtml(c.label)}: 재현율 ${c.val}%" />
           <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-weight="700" font-family="JetBrains Mono">${c.val}%</text>
           <text x="${c.x}" y="${H - 10}" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5">${escapeHtml(c.label)}</text>`
           )
@@ -1850,8 +1982,8 @@
     const W = 460, H = 200, padL = 44, padR = 24, padT = 22, padB = 34;
     const yMap = (v) => padT + ((100 - v) / 100) * (H - padT - padB);
     const bars = [
-      { label: "Before (개선 전)", val: 16.67, color: "#94a3b8", note: "1/6 검출 (단순 임베딩)" },
-      { label: "After (교차검색 적용)", val: 100.0, color: "#3e6ae1", note: "6/6 검출 (FPR 0.0%)" },
+      { label: "Before (개선 전)", val: 16.67, color: "#64748B", note: "1/6 검출 (단순 임베딩)" },
+      { label: "After (교차검색 적용)", val: 100.0, color: "#0055FF", note: "6/6 검출 (FPR 0.0%)" },
     ];
     return `
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
@@ -1883,7 +2015,7 @@
       { name: "EV OBC (29)", vals: [100.0, 100.0, 100.0] },
       { name: "AUTOSAR (326)", vals: [100.0, 99.37, 100.0] },
     ];
-    const colors = ["#3e6ae1", "#10b981", "#f59e0b"];
+    const colors = ["#0055FF", "#3285FF", "#059669"];
     const names = ["모순 재현율", "변경분 정확도", "추적성 커버리지"];
 
     return `
@@ -1932,16 +2064,16 @@
     return `
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
         <text x="${padL - 10}" y="44" text-anchor="end" fill="var(--text-secondary)" font-size="11">수작업 하한</text>
-        <rect x="${padL}" y="28" width="${wMap(manualLow)}" height="24" rx="5" fill="#cbd5e1" class="svg-tip-target" data-tip="문헌 기준 하한(20분/건): ${manualLow}분" />
+        <rect x="${padL}" y="28" width="${wMap(manualLow)}" height="24" rx="5" fill="#CBD5E1" class="svg-tip-target" data-tip="문헌 기준 하한(20분/건): ${manualLow}분" />
         <text x="${padL + wMap(manualLow) + 6}" y="44" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualLow}분</text>
 
         <text x="${padL - 10}" y="94" text-anchor="end" fill="var(--text-secondary)" font-size="11">수작업 상한</text>
-        <rect x="${padL}" y="78" width="${wMap(manualHigh)}" height="24" rx="5" fill="#94a3b8" class="svg-tip-target" data-tip="문헌 기준 상한(40분/건): ${manualHigh}분" />
+        <rect x="${padL}" y="78" width="${wMap(manualHigh)}" height="24" rx="5" fill="#64748B" class="svg-tip-target" data-tip="문헌 기준 상한(40분/건): ${manualHigh}분" />
         <text x="${padL + wMap(manualHigh) + 6}" y="94" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualHigh}분</text>
 
         <text x="${padL - 10}" y="144" text-anchor="end" fill="var(--text-primary)" font-weight="700" font-size="11">AI + 사람 검수</text>
-        <rect x="${padL}" y="128" width="${wMap(aiMin)}" height="24" rx="3" fill="#3e6ae1" class="svg-tip-target" data-tip="AI 초안 생성: ${(aiMin * 60).toFixed(1)}초" />
-        <rect x="${padL + wMap(aiMin)}" y="128" width="${wMap(humanMin)}" height="24" rx="4" fill="#10b981" class="svg-tip-target" data-tip="사람 검수·수정 실측: ${humanMin.toFixed(1)}분" />
+        <rect x="${padL}" y="128" width="${wMap(aiMin)}" height="24" rx="3" fill="#0055FF" class="svg-tip-target" data-tip="AI 초안 생성: ${(aiMin * 60).toFixed(1)}초" />
+        <rect x="${padL + wMap(aiMin)}" y="128" width="${wMap(humanMin)}" height="24" rx="4" fill="#059669" class="svg-tip-target" data-tip="사람 검수·수정 실측: ${humanMin.toFixed(1)}분" />
         <text x="${padL + wMap(aiMin) + wMap(humanMin) + 8}" y="144" fill="var(--success)" font-weight="700" font-size="11.5" font-family="JetBrains Mono">${totalAiHuman.toFixed(1)}분</text>
       </svg>`;
   }
@@ -1957,10 +2089,10 @@
     const latestHighRed = latestLog?.time?.time_reduction_high_pct ?? 97.6;
 
     return `
-      <div class="section-header" style="margin-top:0;">
+      <div class="page-header">
         <div>
-          <h2 class="section-title">성능 검증 · 시간 분석</h2>
-          <p class="section-desc">3개 자동차 제어기 도메인 교차 평가와 사람 검수 포함 실측 시간을 투명하게 기록합니다.</p>
+          <h1 class="page-title">성능 검증 · 시간 분석</h1>
+          <p class="page-desc">3개 자동차 제어기 도메인 교차 평가와 사람 검수 포함 실측 시간을 투명하게 기록합니다.</p>
         </div>
       </div>
 
@@ -1969,7 +2101,7 @@
         <div class="kpi-tile static">
           <div class="kpi-label"><span>외부 AUTOSAR Diff 정확도</span><span class="badge ok">314건</span></div>
           <div class="kpi-value">${extDiffPct}%</div>
-          <div class="kpi-sub">외부 비공개 홀드아웃 기준</div>
+          <div class="kpi-sub">개발 미사용 공식 표준 기준</div>
         </div>
         <div class="kpi-tile static">
           <div class="kpi-label"><span>외부 E2E 모순 재현율</span><span class="badge info">+83.3%p</span></div>
@@ -1989,23 +2121,23 @@
       </section>
 
       <!-- Scroll-Animated Comparison Cards -->
-      <div class="charts-grid reveal" style="margin-top:16px;">
+      <div class="charts-grid reveal" style="margin-top:20px;">
         <div class="card">
           <div class="card-body">
             <div class="kpi-label"><strong>외부 AUTOSAR 326건 E2E 모순 검출 개선</strong><span class="mono">Before 16.67% → After 100.0%</span></div>
-            <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);">Before (단순 임베딩 검색 · 1/6)</div>
-            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="16.67%" style="background:#94a3b8;"></div></div>
-            <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">After (교차 계층 검색 보강 · 6/6 · FPR 0%)</div>
-            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="100%" style="background:#3e6ae1;"></div></div>
+            <div style="margin-top:12px;font-size:13.5px;color:var(--text-secondary);">Before (단순 임베딩 검색 · 1/6)</div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="16.67%" style="background:#64748B;"></div></div>
+            <div style="margin-top:10px;font-size:13.5px;color:var(--text-secondary);">After (교차 계층 검색 보강 · 6/6 · FPR 0%)</div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="100%" style="background:#0055FF;"></div></div>
           </div>
         </div>
         <div class="card">
           <div class="card-body">
             <div class="kpi-label"><strong>투입 시간 비교 (5건 표본 기준)</strong><span class="mono">${latestMin}분 vs 100~200분</span></div>
-            <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);">수작업 기준 범위 (문헌 기준 20~40분/건 가정 · 대조군 부재)</div>
-            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="100%" style="background:#94a3b8;"></div></div>
-            <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">AI 초안 + 사람 검수 실측 (파일럿 실측)</div>
-            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="${Math.max(4, Math.min(100, (Number(latestMin) / 200) * 100)).toFixed(1)}%" style="background:#10b981;"></div></div>
+            <div style="margin-top:12px;font-size:13.5px;color:var(--text-secondary);">수작업 기준 범위 (문헌 기준 20~40분/건 가정 · 대조군 부재)</div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="100%" style="background:#64748B;"></div></div>
+            <div style="margin-top:10px;font-size:13.5px;color:var(--text-secondary);">AI 초안 + 사람 검수 실측 (파일럿 실측)</div>
+            <div class="anim-bar-track"><div class="anim-bar-fill" data-target-w="${Math.max(4, Math.min(100, (Number(latestMin) / 200) * 100)).toFixed(1)}%" style="background:#059669;"></div></div>
           </div>
         </div>
       </div>
@@ -2121,13 +2253,15 @@
   function renderScreenAbout() {
     const st = DEMO_STAGES[state.demoStep] || DEMO_STAGES[0];
     return `
-      <section class="hero-dark">
-        <div>
-          <span class="hero-eyebrow">ABOUT V-SPEC</span>
-          <h1 class="hero-title">수주 사양서 검토부터 V-모델 추적까지</h1>
-          <p class="hero-sub">V-SPEC은 자동차 전장 제어기(BMS · OBC · VCU · AUTOSAR) 개발 초기 단계의 반복적인 요구사항 대조·모순 검출·사양서 초안 작성을 AI와 엔지니어 협업으로 단축합니다.</p>
+      <section class="hero-studio" style="margin-bottom:24px;">
+        <div class="hero-copy">
+          <span class="about-header-eyebrow">ABOUT V-SPEC · ASPICE V-MODEL AI</span>
+          <h1 class="hero-title" style="font-size:clamp(32px, 3vw, 48px);">수주 사양서 검토부터<br />V-모델 추적까지</h1>
+          <p class="hero-sub" style="margin-bottom:0;">V-SPEC은 자동차 전장 제어기(BMS · OBC · VCU · AUTOSAR) 개발 초기 단계의 반복적인 요구사항 대조·모순 검출·사양서 초안 작성을 AI와 엔지니어 협업으로 단축합니다.</p>
         </div>
-        ${renderLiveVModelSvg()}
+        <div class="hero-visual-col">
+          ${renderLiveVModelSvg()}
+        </div>
       </section>
 
       <!-- 8-Step Interactive AI Demo Player -->
@@ -2202,6 +2336,8 @@
       }
       renderActiveView();
     });
+
+    wireVModelSvgNodes();
   }
 
   // ------------------------------------------------------------------------
@@ -2234,6 +2370,8 @@
   function renderActiveView() {
     if (!state.activeData) return;
     const root = document.getElementById("view-root");
+    const isWide = state.activeTab === "conflicts" || state.activeTab === "diff" || state.activeTab === "specs";
+    root.classList.toggle("wide-view", isWide);
     if (state.activeTab === "run") {
       root.innerHTML = renderScreenRun();
       bindScreenRun();
@@ -2266,10 +2404,10 @@
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tab);
     });
-    document.getElementById("topbar-title").textContent = TAB_META[tab].title;
-    // Close mobile sidebar if open
-    document.getElementById("sidebar")?.classList.remove("mobile-open");
-    document.getElementById("sidebar-backdrop")?.classList.remove("visible");
+    // Close mobile drawer if open
+    document.getElementById("mobile-drawer")?.classList.remove("open");
+    document.getElementById("mobile-drawer-backdrop")?.classList.remove("visible");
+    document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", "false");
 
     const vp = document.getElementById("main-viewport");
     if (vp) vp.scrollTop = 0;
@@ -2309,16 +2447,14 @@
     });
     document.getElementById("brand-home-btn")?.addEventListener("click", () => switchTab("run"));
 
-    document.getElementById("sidebar-collapse-btn")?.addEventListener("click", () => {
-      document.getElementById("sidebar")?.classList.toggle("collapsed");
-    });
-
     const toggleMobile = (open) => {
-      document.getElementById("sidebar")?.classList.toggle("mobile-open", open);
-      document.getElementById("sidebar-backdrop")?.classList.toggle("visible", open);
+      document.getElementById("mobile-drawer")?.classList.toggle("open", open);
+      document.getElementById("mobile-drawer-backdrop")?.classList.toggle("visible", open);
+      document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", String(open));
     };
     document.getElementById("mobile-menu-btn")?.addEventListener("click", () => toggleMobile(true));
-    document.getElementById("sidebar-backdrop")?.addEventListener("click", () => toggleMobile(false));
+    document.getElementById("mobile-drawer-close")?.addEventListener("click", () => toggleMobile(false));
+    document.getElementById("mobile-drawer-backdrop")?.addEventListener("click", () => toggleMobile(false));
 
     document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");

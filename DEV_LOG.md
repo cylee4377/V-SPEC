@@ -453,3 +453,24 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
   * 정상 공식 표준 오탐률 **0.00% (`0/24`)**, Diff 정확도 **99.37%**, ID 오류율 **0.0%**, 추적률 **100.0%**, 기술 코드 보존율 **90.0% (`9/10`)** 모두 유지.
 * **실행 성능 및 비용**: 소요 **33.53초**, 캐시 재사용(`gemini-3.8-flash` 12회·임베딩 2회 적중)으로 추가 실측 비용 **₩112.43** *(Before + After 누적 총비용 약 ₩314, ₩500 예산 준수)*.
 * **산출물**: `eval/external_holdout_before_metrics.json`, `eval/external_holdout_metrics.json`, `eval/external_holdout_report.md` (Before/After 비교 섹션 포함)
+
+
+---
+
+## [2026-12-18] Step 6.5 — 사람 검수·수정 시간 실측 타이머 구현 및 `app.py` 5번째 탭 전면 동기화
+
+### 1. 반영 내역 (`src/review_metrics.py` 신규, `app.py` 업데이트, API 비용 ₩0)
+* **사람 검수·수정 정량 지표 유틸리티 (`src/review_metrics.py`)**:
+  * `compute_review_diff()`: 5개 테이블(`rtm`, `syrs`, `srs`, `syrts`, `srts`)을 범위(`target_crs_ids`)별로 비교해 수정 행/셀 수, `cell_edit_rate_pct`, 필드별 길이 가중 `char_edit_rate_pct`, 셀 단위 변경 상세(최대 100건)를 자동 산출.
+  * `build_time_comparison()`: `T_manual`(문헌/업계 기준 20~40분/건 또는 사용자 지정 기준) 대비 `T_AI + T_review+edit`의 실질 시간 단축률 계산(음수 포함 과장 없음).
+  * `load_review_logs()` / `save_review_session()`: 스레드 락 + 임시 파일 원자적 교체(`os.replace`)로 `eval/human_review_log.json`에 안전 저장.
+* **Tab 4 (`4종 사양서 · 추적표`) 실측 타이머 추가 (`app.py`)**:
+  * **"집중 검수 표본 5건만 보기"** 필터 추가(비연속 필터 인덱스 원본 매핑 검증 완료).
+  * `[검수 시작]` → 5항목 완료 기준(DoD) 체크·수정 유형·메모 + 인라인 편집 → `[검수 완료 · 실측 저장]` / `[측정 취소]` 흐름 구현.
+* **Tab 5 (`성능 검증 · 시간 분석`) 및 `프로젝트 소개` 모달 전면 동기화 (`app.py`)**:
+  * 기존 `"반영 예정 구역"` 플레이스홀더를 제거하고 **섹션 3(실제 외부 공식 AUTOSAR 314건 일반화 재측정 및 Before 16.67% → After 100.0% 비교표)**과 **섹션 4(사람 검수·수정 소요 시간 실측 분석, `eval/human_review_log.json` 실시간 연동)**로 교체.
+  * `프로젝트 소개` 모달 `검증 요약` 탭에 외부 일반화 결과 1줄 추가.
+
+### 2. 회귀 검증 (`.venv\Scripts\python.exe`, API 호출 0회)
+* `src/review_metrics.py` 단위 테스트: 5건 표본(30행·305셀), 수정 0% / 2셀 수정(0.66%·0.04%), 음수 절감률, 원자적 저장·손상 방지 **PASS**.
+* `streamlit.testing.v1.AppTest` 전체 5개 탭 순회 + 5건 필터 + 검수 시작/취소/저장 + 외부 Before/After 표 + 모달 검증: **예외 0건 (`PASS`)**.

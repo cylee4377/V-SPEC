@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OBC-SAF-001",
+      "title_ko": "절연 저항 모니터링 및 래치",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "절연저항 임계치 500Ω/V, 진단 및 래치 시간 200ms, ASIL-C",
+      "syrs_description": "OBC 시스템은 고전압(HV)과 섀시 간의 절연 저항을 지속적으로 모니터링해야 하며, 절연 저항이 500Ω/V 미만으로 저하될 경우 200ms 이내에 절연 고장 상태를 감지하고 래치(Latch)하여 안전 상태로 천이해야 한다 (ASIL-C).",
+      "srs_description": "SW는 절연 저항 계측 태스크를 통해 절연 저항값을 주기적으로 판독해야 하며, 측정된 절연 저항값이 500Ω/V 미만인 상태가 200ms 동안 지속될 경우 절연 고장 진단 플래그를 세트하고 이를 비휘발성 메모리 또는 고장 래치 상태로 유지하여 충전을 중단해야 한다 (ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 정상 충전 동작 상태 (HV 및 통신 정상 연결 상태)",
+        "input_condition": "HILS 시뮬레이터를 통해 고전압-섀시 간 절연 저항을 500Ω/V 미만으로 급격히 가변 인가",
+        "expected_result": "절연 저항 저하 시점으로부터 200ms 이내에 절연 고장 감지 및 래치되어 안전 정지 상태로 천이"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 절연 저항 진단 태스크 정상 구동 중",
+          "input_condition": "절연 저항 입력 데이터를 500Ω/V 이상(예: 501Ω/V)으로 인가",
+          "expected_result": "절연 고장 플래그 미발생 및 정상 충전 제어 상태 유지"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 절연 저항 진단 태스크 정상 구동 중",
+          "input_condition": "절연 저항 입력 데이터를 500Ω/V 미만으로 200ms 이상 지속 주입",
+          "expected_result": "200ms 경과 즉시 절연 고장 플래그 세트 및 영구 래치 처리 수행"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-SAF-002",
+      "title_ko": "DC 링크 능동 방전 제어",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "DC 링크 전압 60V 이하 방전, 방전 완료 시간 1000ms (1s), ASIL-C",
+      "syrs_description": "충전 중단 요구 또는 HV 인터록 오픈 이벤트 발생 시, OBC 시스템의 능동 방전 회로는 감전 사고 방지를 위해 1000ms (1s) 이내에 DC 링크 버스 전압을 60V 이하로 감쇄시켜야 한다 (ASIL-C).",
+      "srs_description": "SW는 충전 정지 상태 천이 또는 HV 인터록 오픈 신호를 수신한 즉시 능동 방전 제어 로직을 활성화해야 하며, 1000ms (1s) 이내에 DC 링크 전압이 60V 이하로 도달하도록 능동 방전 구동 회로를 제어해야 한다 (ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 고전압 동작 중, DC 링크 버스 전압 400V 인가 상태",
+        "input_condition": "HILS 제어기를 통해 HV 인터록 라인을 Open 상태로 강제 전환",
+        "expected_result": "이벤트 감지 후 1000ms (1s) 이내에 DC 링크 버스 전압이 60V 이하로 강하 완료 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "충전 정상 종료 시퀀스 진입 상태",
+          "input_condition": "충전 종료 명령 수신 후 능동 방전 태스크 실행",
+          "expected_result": "능동 방전 신호 출력 활성화 및 1000ms (1s) 이내에 측정 전압 60V 이하 감쇄 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "충전 동작 중",
+          "input_condition": "SW 인터록 입력 포트에 단선(Open) 고장 플래그를 강제 주입",
+          "expected_result": "고장 인지 즉시 능동 방전 루틴 진입 및 1000ms (1s) 내 60V 이하 목표 제어 신호 출력"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-SAF-003",
+      "title_ko": "SiC 과온도 차단 및 래치",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "접합 온도 임계치 150℃, 게이트 PWM 차단, IG OFF/ON 래치 해제, ASIL-C",
+      "syrs_description": "SiC MOSFET 정션 온도가 150℃에 도달하면 OBC 시스템은 즉시 모든 게이트 PWM 출력을 차단해야 하며, 전체 IG 전원 사이클(IG OFF to ON)이 수행되기 전까지 결함 상태를 영구 래치하여 재기동을 방지해야 한다 (ASIL-C).",
+      "srs_description": "SW 온도 감시 알고리즘은 SiC MOSFET 정션 온도가 150℃ 이상임을 감지한 즉시 하드웨어 PWM 출력을 비활성화(Disable)해야 하며, IG OFF to ON 리셋이 확인되지 않는 한 자동 재기동을 엄격히 금지하고 고장 상태를 영구 유지해야 한다 (ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 정상 충전 구동 중 (PWM 스위칭 동작 상태)",
+        "input_condition": "SiC 온도 센서 신호에 150℃에 해당하는 아날로그 전압 신호를 인가",
+        "expected_result": "게이트 PWM 즉각 차단, 충전 중단 및 IG 전원 리셋(IG OFF to ON) 전까지 재기동 불가 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "온도 계측 모듈 동작 상태",
+          "input_condition": "SiC MOSFET 정션 온도를 149℃로 입력",
+          "expected_result": "정상 PWM 구동 상태 유지 및 영구 래치 플래그 미발생"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "충전 PWM 활성화 상태",
+          "input_condition": "SiC MOSFET 온도 변수값을 150℃로 강제 덮어쓰기 주입",
+          "expected_result": "PWM 레지스터 즉시 비활성화 및 IG 전원 재인가 전까지 상태 천이 거부 확인"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-SAF-004",
+      "title_ko": "CP 상태 전이 시 입력 차단",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CP State C에서 State B 천이, AC 전류 0A 차단, 시간 100ms, ASIL-B",
+      "syrs_description": "제어 파일럿(CP) 신호가 State C에서 State B로 천이할 경우, 안전한 커넥터 분리를 위해 OBC 시스템은 최대 100ms 이내에 AC 입력 전류를 0A로 완전히 차단해야 한다 (ASIL-B).",
+      "srs_description": "SW는 CP 신호 모니터링 주기 태스크를 통해 State C에서 State B로의 천이를 감지한 즉시 스위칭 제어를 정지하여, 100ms 이내에 AC 입력 전류가 0A가 되도록 제어해야 한다 (ASIL-B).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 정상 AC 충전 상태 (CP State C, 전류 통전 중)",
+        "input_condition": "CP 신호 상태를 State C에서 State B로 전환 입력",
+        "expected_result": "신호 천이 시점부터 100ms 이내에 AC 입력 전류가 0A로 감소 완료됨을 오실로스코프로 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CP 상태 모니터링 태스크 실행 중",
+          "input_condition": "CP 입력을 State C에서 State B로 변경",
+          "expected_result": "전류 지령치가 즉시 0A로 변경되고 100ms 이내에 AC 제어 정지 확인"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "CP State C 충전 동작 중",
+          "input_condition": "CP 신호 측정 인터럽트 루틴에 State B 플래그를 강제 트리거 주입",
+          "expected_result": "인터럽트 처리 후 100ms 이내에 AC 전류 지령 0A 수렴 및 PWM 정지"
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-SAF-005",
+      "title_ko": "충전 커넥터 잠금 안전 연동",
+      "asil": "ASIL-C",
+      "verification": "HILS Test",
+      "parameters_summary": "DC 출력 전류 1A 초과 또는 DC 버스 전압 60V 초과 시 잠금 해제 금지, ASIL-C",
+      "syrs_description": "고전압 아크 방지를 위해 OBC 시스템은 DC 출력 전류가 1A를 초과하거나 DC 버스 전압이 60V를 초과하는 경우, 사용자 스위치 입력과 관계없이 충전 인렛 커넥터의 잠금 해제 동작을 엄격히 금지해야 한다 (ASIL-C).",
+      "srs_description": "SW는 충전 인렛 락/언락 제어 태스크에서 DC 출력 전류가 1A 초과이거나 DC 버스 전압이 60V 초과인 조건이 만족되면, 언락 요청 신호 입력을 무시하고 인렛 잠금 상태를 유지해야 한다 (ASIL-C).",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC DC 출력 전류 2A, DC 버스 전압 70V 통전 상태",
+        "input_condition": "사용자 커넥터 잠금 해제(Unlock) 스위치 신호 입력",
+        "expected_result": "커넥터 잠금 해제 액추에이터 구동 신호 미발생 및 잠금 유지 확인"
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "DC 출력 전류 1A, DC 버스 전압 60V 상태 (경계 조건)",
+          "input_condition": "잠금 해제(Unlock) 요청 신호 입력",
+          "expected_result": "1A 및 60V 이하이므로 안전 조건 충족 판정 후 잠금 해제 제어 신호 출력"
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "DC 출력 전류 1.1A 또는 DC 버스 전압 61V 상태",
+          "input_condition": "SW 내부 언락 실행 함수 강제 호출 주입",
+          "expected_result": "안전 인터록 알고리즘에 의해 언락 실행 거부 및 커넥터 잠금 유지"
+        }
+      ]
+    }
+  ]
+}

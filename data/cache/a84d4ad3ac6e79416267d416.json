@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-SAF-005",
+      "id_b": "OBC-STD-001",
+      "reasoning": "req_a는 DC 출력 전류 1A 초과 또는 DC 버스 전압 60V 초과 시 충전 커넥터 잠금 해제를 금지하는 안전 인터록 요구사항이고, req_b는 AC 입력 전압(180V~264V AC, 50/60Hz)의 정상 동작 범위를 정의하는 요구사항으로 적용 대상과 목적이 서로 달라 충돌이 없습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "DC 측 커넥터 잠금 안전 인터록과 AC 입력 전압 동작 범위 요구사항은 상호 독립적이며 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-006",
+      "id_b": "OBC-SAF-006",
+      "reasoning": "req_a는 UDS 확장 진단 세션($10 03) 및 DTC 읽기($19)·삭제($14) 서비스 지원을 요구하고, req_b는 EEPROM 캘리브레이션 파라미터 쓰기 시 보안 접근($27 Level 0x03) 인증을 필수 요구하는 것으로, 서로 다른 UDS 서비스 영역에 대한 보완적 요구사항이므로 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "UDS 진단 세션/DTC 서비스 요구사항과 EEPROM 캘리브레이션 쓰기 보안 접근 요구사항은 상호 보완적이며 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-OEM-007",
+      "id_b": "OBC-STD-005",
+      "reasoning": "req_a는 -20℃ 이하 극저온 초기 기동 시 3초간 전류를 선형 증가시키는 과도기 소프트 스타트 요구사항이고, req_b는 11kW 정격 출력 효율(95.5% 이상) 및 냉각수 70℃ 이하에서의 연속 정격 출력 유지 요구사항으로 동작 조건과 시점이 달라 충돌하지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "극저온 초기 기동 소프트 스타트와 고온 정상 상태 정격 출력·효율 요구사항은 적용 구간이 달라 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-SAF-003",
+      "id_b": "OBC-STD-004",
+      "reasoning": "req_a는 SiC MOSFET 접합 온도 150℃ 도달 시 PWM 차단 및 영구 래치하는 이상 상태 안전 보호 요구사항이고, req_b는 정격 부하 정상 동작 시 PFC 역률(0.98 이상) 및 THD(5% 이하) 성능 요구사항으로 적용 상황이 달라 충돌이 없습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "MOSFET 과열 시 안전 차단·래치 요구사항과 정상 정격 부하 시 PFC 전력 품질 요구사항은 상호 독립적이며 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

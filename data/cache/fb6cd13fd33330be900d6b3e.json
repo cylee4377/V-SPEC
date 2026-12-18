@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-SAF-001",
+      "id_b": "OBC-STD-007",
+      "reasoning": "OBC-SAF-001은 HV-섀시 간 절연 저항 저하(500Ω/V 미만) 시 200ms 이내 고장 래치를 요구하고, OBC-STD-007은 AC/DC 누설 전류(30mA/6mA 초과) 시 40ms 이내 AC 입력 릴레이 차단을 요구한다. 서로 다른 감지 대상과 보호 메커니즘이므로 단일 제어기 내에서 병존 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "절연 저항 감시와 잔류 전류(RCD) 차단 기능은 상호 보완적인 독립 안전 요구사항으로 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-003",
+      "id_b": "OBC-STD-007",
+      "reasoning": "OBC-OEM-003은 AC 입력 과전압(275V 초과) 시 50ms 이내 릴레이 차단을, OBC-STD-007은 누설 전류(AC 30mA / DC 6mA 초과) 시 40ms 이내 릴레이 차단을 요구한다. 동일한 AC 입력 릴레이를 차단하지만 발동 조건과 각 조건별 응답 시간이 독립적이므로 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "과전압 보호와 누설 전류(RCD) 보호는 서로 다른 결함 조건에 따른 독립적 릴레이 차단 요구사항으로 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-OEM-005",
+      "id_b": "OBC-SAF-001",
+      "reasoning": "OBC-SAF-001은 절연 저항 저하 시 200ms 이내 고장 래치를 요구하고, OBC-OEM-005는 중대 고장 확정 후 200ms 이내 CAN ID 0x322로 경고등 신호 송출을 요구한다. 고장 감지·확정과 후속 경고등 송출이라는 순차적·보완적 관계이므로 모순이 없다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "절연 고장 래치 요구사항과 고장 확정 후 경고등 CAN 송출 요구사항은 순차적 보완 관계로 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-SAF-004",
+      "id_b": "OBC-STD-003",
+      "reasoning": "OBC-SAF-004는 CP 신호의 State C→B 전환 시 100ms 이내 입력 전류 0A 차단을 요구하고, OBC-STD-003은 PP 저항값에 따른 충전 케이블 정격 전류(63A/32A/20A) 판별을 요구한다. 적용 신호(CP vs. PP)와 기능이 완전히 독립적이므로 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "CP 상태 전환에 따른 전류 차단과 PP 저항 기반 케이블 용량 감지는 서로 다른 신호와 기능을 다루므로 모순이 없다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

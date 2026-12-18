@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-006",
+      "id_b": "OBC-SAF-006",
+      "reasoning": "req_a는 UDS 확장 진단 세션($10 03) 및 DTC 읽기($19)·삭제($14) 지원을 요구하고, req_b는 EEPROM 캘리브레이션 쓰기 시 보안 접근($27 Level 0x03) 인증을 요구하므로 적용 대상 서비스가 서로 다르며 단일 제어기에서 상호 보완적으로 구현 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "진단 세션/DTC 서비스 지원과 EEPROM 캘리브레이션 보안 접근 인증은 적용 대상이 다른 상호 보완적 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-SAF-003",
+      "id_b": "OBC-OEM-002",
+      "reasoning": "req_a는 SiC MOSFET 접합 온도 150℃ 도달 시 즉시 차단 및 영구 래치를 요구하고, req_b는 냉각수 유입 온도 60~70℃ 구간에서의 출력 선형 디레이팅을 요구하므로 측정 대상과 보호 단계가 다른 정상적인 다단계 열 보호 정책입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "냉각수 온도 기반 출력 디레이팅과 MOSFET 접합 과온 영구 차단은 서로 다른 대상과 단계의 정상적인 열 보호 요구사항입니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-007",
+      "id_b": "OBC-STD-009",
+      "reasoning": "req_a는 VCU 충전 명령 프레임(0x210)의 500ms 수신 타임아웃 시 안전 정지를 요구하고, req_b는 OBC 충전 상태 프레임(0x321)의 100ms 주기 송신(50ms 미만 금지)을 요구하므로 CAN ID와 송수신 방향이 달라 모순이 없습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "수신 프레임(0x210) 타임아웃 감시와 송신 프레임(0x321) 주기 제약은 서로 다른 메시지와 방향에 적용되어 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-STD-008",
+      "id_b": "OBC-SAF-005",
+      "reasoning": "req_a는 State C 전력 전달 진입 전 300ms 이내 커넥터 잠금(Lock) 확인을 요구하고, req_b는 고전압(60V 초과) 또는 고전류(1A 초과) 상태에서 커넥터 잠금 해제(Unlock) 금지를 요구하므로 충전 개시 전후의 상호 보완적인 안전 인터록입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "전력 전달 전 커넥터 잠금 확인과 고전압·고전류 중 잠금 해제 금지는 상호 보완적인 충전 안전 요구사항입니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

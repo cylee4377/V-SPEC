@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-010",
+      "id_b": "OBC-STD-008",
+      "reasoning": "OBC-OEM-010은 충전 진행 중 비상 해제 버튼 입력 시의 즉시 잠금 해제를 규정하고, OBC-STD-008은 State C 전력 전달 진입 전의 사전 잠금 체결 확인(300ms 이내)을 규정하므로 적용 시점과 이벤트가 서로 달라 직접적인 모순이 아니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "충전 진입 전 잠금 확인과 충전 중 비상 해제 동작은 서로 다른 시점의 요구사항으로 충돌하지 않는다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-SAF-005",
+      "id_b": "OBC-STD-005",
+      "reasoning": "OBC-SAF-005는 고전압 아크 방지를 위한 커넥터 잠금 해제 인터록 조건(1A/60V)을 다루고, OBC-STD-005는 정격 11kW 출력에서의 변환 효율(95.5%) 및 냉각수 70℃까지의 디레이팅 없는 열적 성능을 규정하므로 상호 무관하여 모순이 없다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "커넥터 잠금 해제 안전 인터록과 변환 효율 및 열 성능 요구사항은 서로 다른 영역으로 충돌하지 않는다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-OEM-003",
+      "id_b": "OBC-SAF-007",
+      "reasoning": "OBC-OEM-003은 AC 입력 과전압(275V 초과) 시 50ms 이내 릴레이 개방을, OBC-SAF-007은 VCU CAN(0x210) 500ms 타임아웃 시 Safe-Stop 및 릴레이 개방을 요구하며, 서로 다른 고장 조건에 대한 독립적인 보호 동작이므로 병존 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "AC 과전압 보호와 CAN 통신 타임아웃 페일세이프는 서로 다른 트리거 조건에서 동일하게 릴레이를 개방하는 보완적 안전 요구사항이다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-OEM-005",
+      "id_b": "OBC-STD-009",
+      "reasoning": "OBC-OEM-005는 중대 고장 확정 시 200ms 이내에 CAN ID 0x322로 경고등 신호를 송출하는 요구사항이고, OBC-STD-009는 CAN ID 0x321 충전 상태 프레임의 100ms 주기 송신(50ms 미만 금지)을 규정하므로 대상 CAN ID와 목적이 달라 모순이 없다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "고장 경고등 송출(0x322)과 충전 상태 주기 송신(0x321)은 서로 다른 CAN ID와 목적을 가지므로 충돌하지 않는다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

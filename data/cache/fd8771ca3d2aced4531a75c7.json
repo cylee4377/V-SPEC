@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-STD-004",
+      "id_b": "OBC-OEM-007",
+      "reasoning": "OBC-STD-004는 정격 부하 정상 상태에서의 PFC 역률(0.98 이상) 및 THD(5% 이하) 성능을 규정하고, OBC-OEM-007은 -20℃ 이하 극저온 초기 기동 시 3초간의 소프트 스타트 절차를 규정하므로 적용 시점과 동작 조건이 달라 상호 모순되지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "정격 부하 시 PFC/THD 성능 요구사항과 극저온 초기 기동 소프트 스타트 요구사항은 동작 구간이 달라 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-STD-003",
+      "id_b": "OBC-OEM-002",
+      "reasoning": "OBC-STD-003은 PP 저항값에 따른 충전 케이블 허용 전류 감지를 정의하고, OBC-OEM-002는 냉각수 온도(60℃ 초과~70℃)에 따른 출력 전류 디레이팅을 정의하므로 서로 독립적인 전류 제한 조건으로 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "케이블 허용 전류 감지와 냉각수 온도 기반 출력 디레이팅은 상호 보완적인 독립 제약 조건으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-001",
+      "id_b": "OBC-STD-007",
+      "reasoning": "OBC-SAF-001은 고전압-섀시 간 절연 저항 감시(500Ω/V 미만 시 200ms 이내 고장 래치)를, OBC-STD-007은 AC/DC 누설 전류 감지(RCD, 30mA/6mA 초과 시 40ms 이내 AC 릴레이 차단)를 각각 규정하며 서로 다른 전기 안전 보호 메커니즘으로 병행 구현이 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "절연 저항 감시와 RCD 누설 전류 차단은 대상 물리량과 보호 계층이 다른 보완적 안전 요구사항으로 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-OEM-005",
+      "id_b": "OBC-STD-009",
+      "reasoning": "OBC-OEM-005는 중대 고장 확정 시 CAN ID 0x322로 200ms 이내에 경고등 신호를 송출하도록 요구하고, OBC-STD-009는 CAN ID 0x321의 충전 상태 프레임을 100ms 주기(50ms 미만 금지)로 송신하도록 규정하므로 서로 다른 CAN ID와 목적을 가져 타이밍 및 버스 부하 측면에서 충돌하지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "고장 경고 송출(0x322)과 주기적 충전 상태 송신(0x321)은 서로 다른 CAN ID와 기능을 대상으로 하여 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

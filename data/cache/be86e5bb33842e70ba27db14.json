@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-009",
+      "id_b": "OBC-SAF-007",
+      "reasoning": "req_a는 OBC가 송신하는 충전 상태 프레임(0x321)의 20ms 주기 규정이고, req_b는 VCU로부터 수신하는 충전 명령 프레임(0x210)의 500ms 타임아웃 페일세이프 규정으로 적용 대상 프레임과 송수신 방향이 서로 달라 충돌하지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "서로 다른 CAN 프레임(0x321 송신 주기 vs 0x210 수신 타임아웃)에 대한 독립적인 요구사항으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-001",
+      "id_b": "OBC-STD-002",
+      "reasoning": "req_a는 커넥터 잠금 액추에이터 고장 시 미잠금 상태의 State C 진입 허용 조건이고, req_b는 CP PWM 디코딩 및 State C에서 State B 전환 시 1500ms 이상의 전류 램프다운 제어 규정으로 서로 다른 기능 영역에 해당하여 직접적인 모순이 없습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "커넥터 잠금 고장 시 충전 진입 정책과 CP 신호 기반 전류 램프다운 제어는 별개의 기능 요구사항으로 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-007",
+      "id_b": "OBC-STD-009",
+      "reasoning": "req_a는 VCU 명령 프레임(0x210)의 500ms 수신 타임아웃 시 안전 정지 요구사항이고, req_b는 OBC 상태 프레임(0x321)의 100ms 송신 주기 제한으로 대상 프레임과 목적이 달라 상호 양립 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "수신 타임아웃 감시(0x210)와 송신 주기 제어(0x321)는 독립적인 CAN 요구사항으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-SAF-006",
+      "id_b": "OBC-STD-009",
+      "reasoning": "req_a는 EEPROM 캘리브레이션 쓰기 시 UDS 보안 접근($27 Level 0x03) 필수 요구사항이고, req_b는 충전 상태 CAN 프레임(0x321)의 100ms 송신 주기 규정으로 도메인과 기능이 완전히 무관하여 충돌하지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "진단 보안 접근 정책과 CAN 상태 프레임 송신 주기 규정은 서로 무관한 요구사항으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

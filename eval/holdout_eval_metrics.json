@@ -1,0 +1,95 @@
+{
+  "evaluated_at": "2026-12-17",
+  "engine_frozen": true,
+  "dataset": {
+    "domain": "EV On-Board Charger (OBC) — Unseen Hold-out Evaluation Set",
+    "v1_total": 18,
+    "v2_total": 29
+  },
+  "module_a_e2e": {
+    "total_rag_pairs": 50,
+    "rag_candidate_hits": "10/10",
+    "rag_candidate_recall_pct": 100.0,
+    "TP": 10,
+    "FN": 0,
+    "FP": 1,
+    "recall_pct": 100.0,
+    "precision_pct": 90.91,
+    "f1_pct": 95.24,
+    "missed_in_rag": [],
+    "missed_in_llm": [],
+    "false_positives": [
+      {
+        "pair": [
+          "OBC-OEM-001",
+          "OBC-SAF-005"
+        ],
+        "severity": "Critical",
+        "summary": "커넥터 미잠금 상태에서의 3.3kW 충전 허용 요구사항과 고전압·고전류 시 커넥터 잠금 인터록 강제 요구사항이 충돌한다.",
+        "hard_negative_id": null
+      }
+    ]
+  },
+  "module_a_isolated_20pairs": {
+    "total_pairs": 20,
+    "TP": 10,
+    "FN": 0,
+    "FP": 0,
+    "TN": 10,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "f1_pct": 100.0,
+    "missed_conflicts_fn": [],
+    "false_positives_fp": []
+  },
+  "module_b": {
+    "total_evaluated": 31,
+    "correct_count": 31,
+    "accuracy_pct": 100.0,
+    "llm_hard_subset_accuracy_pct": 100.0,
+    "llm_hard_subset_detail": "9/9",
+    "dedup_ratio_pct": 34.5,
+    "hash_exact_skipped": 7,
+    "errors": []
+  },
+  "module_c_summary": {
+    "target_crs_count": 19,
+    "syrs_count": 19,
+    "srs_count": 19,
+    "syrts_count": 19,
+    "srts_count": 38
+  },
+  "module_c_validation": {
+    "id_integrity": {
+      "total_references": 41,
+      "invalid_count": 0,
+      "invalid_id_rate_pct": 0.0,
+      "invalid_ids": [],
+      "passed": true
+    },
+    "traceability_coverage": {
+      "target_crs_count": 19,
+      "mapped_crs_count": 19,
+      "coverage_pct": 100.0,
+      "unmapped_crs_ids": [],
+      "orphan_crs_ids": [],
+      "passed": true
+    },
+    "parameter_fidelity": {
+      "total_checked_parameters": 43,
+      "preserved_parameters": 43,
+      "fidelity_pct": 100.0,
+      "missing_details": [],
+      "passed": true
+    }
+  },
+  "elapsed_sec": 33.3,
+  "api_stats": {
+    "api_calls": 6,
+    "cache_hits": 19,
+    "prompt_tokens": 8929,
+    "output_tokens": 12542,
+    "thoughts_tokens": 0
+  },
+  "est_cost_krw": 59
+}

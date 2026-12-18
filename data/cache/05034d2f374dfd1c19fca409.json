@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OBC-SAF-006",
+      "title_ko": "EEPROM 캘리브레이션 UDS 보안 접근 요구",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "UDS 서비스: $27, 보안 레벨: 0x03, ASIL: QM",
+      "syrs_description": "제어기 시스템은 EOL(End-of-Line) 모드를 포함한 모든 운전 조건에서 EEPROM 캘리브레이션 파라미터 쓰기 요청 시 UDS Security Access ($27) Level 0x03 인증을 사전에 성공적으로 완료해야만 쓰기 동작을 허용해야 한다.",
+      "srs_description": "DCM/NVM 관리 SW는 UDS $27 서비스 요청에 대해 Seed/Key Level 0x03 인증이 완료되지 않은 상태에서 수신된 EEPROM 캘리브레이션 파라미터 쓰기 요청(예: $2E)에 대해 부정 응답(NRC 0x33)을 반환하고 NVM 쓰기 루틴 진입을 차단해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 제어기에 전원이 인가되고 진단 통신 세션이 활성화된 상태",
+        "input_condition": "UDS $27 Level 0x03 보안 해제 절차 없이 EEPROM 캘리브레이션 파라미터 쓰기 진단 프레임 전송",
+        "expected_result": "EEPROM 데이터 변경이 발생하지 않고 보안 접근 오류 응답이 수신되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "UDS $27 Level 0x03 Seed/Key 인증이 정상 완료된 상태",
+          "input_condition": "유효한 EEPROM 캘리브레이션 파라미터 쓰기 요청($2E) 실행",
+          "expected_result": "NVM 쓰기 함수가 정상 호출되고 긍정 응답($6E)을 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "UDS $27 Level 0x03 인증이 수행되지 않은 잠금 상태",
+          "input_condition": "EEPROM 캘리브레이션 파라미터 쓰기 요청($2E) 인입",
+          "expected_result": "NVM 쓰기 동작이 차단되고 NRC 0x33(Security Access Denied)을 반환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-SAF-007",
+      "title_ko": "VCU 제어 명령 수신 타임아웃 페일세이프",
+      "asil": "ASIL-B",
+      "verification": "Fault Inj.",
+      "parameters_summary": "CAN ID: 0x210, 타임아웃: 500ms, ASIL: ASIL-B",
+      "syrs_description": "시스템은 충전 동작 중 VCU 충전 명령 CAN 프레임 0x210이 500ms 동안 미수신될 경우, 즉시 Safe-Stop 상태로 천이하고 AC 입력 릴레이를 개방하여 시스템 안전을 확보해야 한다.",
+      "srs_description": "CAN 수신 감시 SW 태스크는 0x210 메시지 수신 주기를 감시하여 수신 누락 시간이 500ms에 도달하는 즉시 통신 타임아웃 고장을 판정하고 상태머신을 Safe-Stop으로 천이시키며 AC 릴레이 차단 제어 신호를 로우(Low)로 출력해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 벤치에서 OBC가 정상 충전 상태로 동작 중인 상태",
+        "input_condition": "VCU CAN 통신 시뮬레이터에서 0x210 메시지 송신을 500ms 동안 중단",
+        "expected_result": "500ms 경과 즉시 OBC가 Safe-Stop으로 천이하고 물리적 AC 입력 릴레이가 개방되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "0x210 수신 타이머 구동 상태",
+          "input_condition": "0x210 메시지 수신 간격 490ms 유지",
+          "expected_result": "타임아웃 고장이 감지되지 않고 정상 충전 제어 상태를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "정상 충전 제어 루프 수행 중",
+          "input_condition": "0x210 CAN 메시지 수신 인터럽트 500ms 이상 차단 주입",
+          "expected_result": "타임아웃 DTC 확정 및 상태머신 Safe-Stop 전환 후 AC 릴레이 제어 GPIO 출력이 0(OFF)으로 설정되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-009",
+      "title_ko": "CAN 충전 상태 프레임 주기적 송신 제어",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "CAN ID: 0x321, 송신 주기: 20ms, ASIL: QM",
+      "syrs_description": "시스템은 충전 제어 응답성 및 상태 모니터링을 위해 충전 상태 CAN 프레임 0x321을 20ms 고정 주기로 차량 통신 버스에 연속 송신해야 한다.",
+      "srs_description": "통신 전송 SW 계층은 20ms 주기 타이머 인터럽트 또는 주기 태스크를 기반으로 0x321 CAN 메시지 버퍼에 최신 충전 상태 데이터를 업데이트하고 20ms 간격으로 전송 요청을 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 장비와 OBC CAN 통신 라인이 정상 연결된 상태",
+        "input_condition": "OBC 전원 인가 및 정상 운전 상태 진입",
+        "expected_result": "CAN 로거를 통해 측정된 0x321 프레임의 송신 주기가 허용 오차 내에서 20ms로 유지되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CAN 송신 스케줄러 활성화 상태",
+          "input_condition": "시스템 틱 20ms 경과 시점 도달",
+          "expected_result": "0x321 CAN 프레임 전송 함수가 정확히 20ms 주기로 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "0x321 송신 큐 활성화 상태",
+          "input_condition": "CAN 송신 버퍼 일시 점유(Busy) 에러 주입",
+          "expected_result": "버퍼 에러 카운터를 증가시키고 다음 20ms 주기 시점에 최신 데이터로 재전송을 시도해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-010",
+      "title_ko": "비상 해제 버튼 입력 시 즉시 록 해제",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "응답 지연: 0ms, ASIL: ASIL-B",
+      "syrs_description": "충전 동작 중 비상 해제 버튼 신호가 감지되면, 시스템은 출력 전류 감쇄 또는 DC 버스 전압 차단 완료를 대기하지 않고 0ms 지연 없이 즉시 충전 인렛 커넥터 잠금 장치를 해제해야 한다.",
+      "srs_description": "입력 처리 SW는 비상 해제 버튼 신호 인터럽트 수신 시 출력 방전/차단 시퀀스 대기 루틴을 우회하고 0ms 지연으로 커넥터 락 구동 액추에이터의 해제(Unlock) 드라이버 함수를 즉시 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 환경에서 정격 충전 전류 및 고전압 DC 버스가 활성화된 충전 상태",
+        "input_condition": "차량 내 비상 해제 디지털 입력 핀 신호 Active 인가",
+        "expected_result": "전류/전압 차단 완료 대기 없이 인렛 락 구동 단자의 잠금 해제 신호가 0ms 지연으로 즉시 활성화되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "충전 제어 루프 정상 실행 상태",
+          "input_condition": "비상 해제 버튼 입력 이벤트 발생",
+          "expected_result": "방전 루틴 완료 플래그 상태와 무관하게 0ms 즉시 커넥터 잠금 해제 제어 신호가 1(Unlock)로 전환되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "고전압 차단 제어 응답 지연/고장 상태 주입",
+          "input_condition": "비상 해제 버튼 입력 인가",
+          "expected_result": "고전압 차단 오류 상태에 블로킹되지 않고 즉시 커넥터 락 해제 제어 드라이버가 구동되어야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-011",
+      "title_ko": "SiC 과온 보호 후 자동 재충전 제어",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "과온 차단: 150℃, 복귀 온도: 120℃, 대기 시간: 10s, ASIL: ASIL-B",
+      "syrs_description": "시스템은 SiC MOSFET 온도가 150℃에 도달하여 출력을 차단한 후, 온도가 120℃ 이하로 냉각되고 10s 경과 시 별도의 이그니션 사이클 조작 없이 자동으로 충전 동작을 재개해야 한다.",
+      "srs_description": "온도 보호 SW 모듈은 SiC 온도 센서 입력이 150℃ 이상 감지 시 PWM 출력을 차단하고, 이후 온도가 120℃ 이하로 강하한 시점부터 내부 타이머를 동작시켜 10s 유지 후 이그니션 리셋 없이 충전 시퀀스 재시작 플래그를 설정해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 환경에서 OBC 정상 구동 중 SiC 온도 시뮬레이션 설정",
+        "input_condition": "SiC 센서 온도를 150℃로 인가하여 출력 차단 확인 후 온도를 120℃ 이하로 낮추고 10s 유지",
+        "expected_result": "150℃에서 차단된 충전 출력이 120℃ 이하 및 10s 경과 후 이그니션 리셋 없이 자동으로 재개되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SiC 온도 150℃ 도달로 충전 출력 차단 상태",
+          "input_condition": "온도 센서 입력을 120℃로 변경 후 10s 경과",
+          "expected_result": "재충전 허용 플래그가 Set되고 충전 시퀀스 함수가 자동 호출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SiC 온도 150℃ 도달로 충전 출력 차단 상태",
+          "input_condition": "온도가 120℃로 복귀하였으나 경과 시간이 9s인 상태에서 125℃로 재상승",
+          "expected_result": "10s 타이머가 초기화되고 충전 출력이 재개되지 않으며 차단 상태를 유지해야 한다."
+        }
+      ]
+    }
+  ]
+}

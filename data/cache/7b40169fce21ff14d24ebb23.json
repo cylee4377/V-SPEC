@@ -1,0 +1,120 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OBC-STD-006",
+      "title_ko": "광범위 절연 DC 출력 전압 제어",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "출력 전압 250V~850V DC 제어, 400V/800V 배터리 플랫폼 지원, ASIL-B",
+      "syrs_description": "시스템은 400V 및 800V 배터리 플랫폼을 지원하기 위하여 절연 DC-DC 컨버터단을 통해 250V DC부터 850V DC 범위 내에서 DC 출력 전압을 안정적으로 제어 및 제공해야 한다.",
+      "srs_description": "SW는 배터리 시스템의 목표 전압 명령(250V ~ 850V DC)을 수신하여 400V 또는 800V 배터리 전압 사양에 적합하도록 DC-DC 컨버터의 PWM 듀티 제어 알고리즘을 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 제어기가 HILS에 정상 연결되고 전원 공급 및 CAN 통신이 활성화된 상태",
+        "input_condition": "400V 및 800V 플랫폼 대상 목표 출력 전압을 각각 250V 및 850V로 인가",
+        "expected_result": "DC-DC 컨버터 출력 전압이 지령된 250V 및 850V DC에 도달하여 안정적으로 유지되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 제어 루프 정상 기동 및 목표 전압 수신 대기 상태",
+          "input_condition": "SW 목표 전압 입력값으로 하한 경계값 250V 및 상한 경계값 850V 설정",
+          "expected_result": "SW는 250V 및 850V 목표치에 상응하는 PWM 듀티값을 정상 계산하여 제어 모듈로 출력해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 전압 제어 태스크 실행 중",
+          "input_condition": "SW 목표 전압 수신 인터페이스에 유효 범위(250V~850V)를 초과하는 전압 지령 주입",
+          "expected_result": "SW는 비정상 전압 입력을 감지하고 출력을 차단하거나 안전 기본 상태(Safe State)로 전이해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-001",
+      "title_ko": "커넥터 잠금 감시 및 비상 미잠금 충전",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "감시 주기 10ms, 미잠금 시 3.3kW 저속 충전(State C) 허용, ASIL-B",
+      "syrs_description": "시스템은 충전 인렛 커넥터 잠금 액추에이터 상태를 10ms 주기로 감시해야 하며, 액추에이터 고장으로 인한 미잠금 상태 감지 시에도 IEC 61851 State C(3.3kW 저속 충전) 모드로의 비상 진입을 허용해야 한다.",
+      "srs_description": "SW는 10ms 주기로 액추에이터 잠금 피드백 신호를 판독해야 하며, 잠금 실패 플래그가 세트된 경우 출력을 3.3kW 이하로 제한하여 IEC 61851 State C 충전 상태머신 전이를 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "HILS 상에서 EVSE 충전 케이블 연결 및 기본 통신 체결 상태",
+        "input_condition": "커넥터 잠금 액추에이터 피드백 라인 단선 고장 인가 및 충전 개시 요구",
+        "expected_result": "OBC는 10ms 감시 주기로 고장을 식별하고 IEC 61851 State C로 진입하여 충전 전력을 3.3kW 이하로 제한 제어해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "10ms 주기 SW 진단 태스크 활성화 상태",
+          "input_condition": "10ms 주기 인터럽트에서 정상 잠금 완료 피드백 신호 입력",
+          "expected_result": "SW는 미잠금 플래그 없이 정상 충전 상태머신을 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 충전 시퀀스 대기 상태",
+          "input_condition": "잠금 제어 신호 출력 후 액추에이터 잠금 미완료(Unlock) 고장 상태 주입",
+          "expected_result": "SW는 고장을 인지하고 3.3kW 출력 제한을 적용하여 IEC 61851 State C 모드로 진입해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-002",
+      "title_ko": "냉각수 온도 연계 출력 디레이팅",
+      "asil": "QM",
+      "verification": "HILS Test",
+      "parameters_summary": "냉각수 유입온도 60℃ 초과 시 감쇄 시작, 70℃ 시 정격 50% 이하 제한, ASIL-A",
+      "syrs_description": "시스템은 냉각수 유입 온도가 60℃를 초과할 경우 충전 출력 전류를 선형 감쇄하기 시작해야 하며, 70℃ 도달 시 정격 출력의 50% 이하로 출력을 제한해야 한다.",
+      "srs_description": "SW는 냉각수 센서 측정값이 60℃ 초과 시 출력 전류 지령치 선형 감쇄 알고리즘을 실행해야 하며, 70℃ 이상일 경우 정격 출력 전류 대비 50% 이하가 되도록 제어 상한을 설정해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "정격 충전 전력 출력 중인 상태",
+        "input_condition": "HILS 냉각수 온도 센서 시뮬레이션 값을 55℃에서 60℃를 거쳐 70℃까지 점진적 상승",
+        "expected_result": "60℃ 초과 시점부터 전류 감쇄가 개시되고, 70℃에서 정격 출력의 50% 이하로 제어되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "디레이팅 연산 SW 태스크 실행 상태",
+          "input_condition": "냉각수 온도 입력 변수를 60℃ 및 70℃로 인가",
+          "expected_result": "60℃ 입력 시 디레이팅 미적용(100%), 70℃ 입력 시 출력 상한 지령치가 정격의 50%로 계산되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW 디레이팅 알고리즘 실행 상태",
+          "input_condition": "냉각수 온도 센서 입력값을 75℃(70℃ 초과 범위)로 급변 주입",
+          "expected_result": "SW는 출력 지령치를 즉시 정격 출력의 50% 이하 안전 제한값으로 유지하거나 추가 보호 로직을 실행해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-007",
+      "title_ko": "극저온 충전 기동 소프트 스타트",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "냉각수 온도 -20℃ 이하, 소프트 스타트 시간 3s, QM",
+      "syrs_description": "시스템은 냉각수 온도가 -20℃ 이하인 극저온 환경에서 충전 개시 시, 초기 대기 시간 단축을 위하여 3s 동안 출력 전류를 선형 증가시키는 소프트 스타트를 수행해야 한다.",
+      "srs_description": "SW는 기동 시 수신된 냉각수 온도가 -20℃ 이하인 경우 타이머를 기동하여 3s 동안 출력 전류 목표값을 0A부터 목표 정격치까지 램프업(선형 증가)시키는 제어 로직을 수행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 대기 모드 및 챔버/냉각수 환경 -25℃ 모사",
+        "input_condition": "냉각수 온도 -20℃ 이하 조건에서 충전 개시(Wake-up 및 Charge Start) 신호 인가",
+        "expected_result": "충전 기동 후 3s 동안 출력 전류가 선형적으로 증가하여 목표치에 도달해야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW 소프트 스타트 루틴 대기 상태",
+          "input_condition": "냉각수 온도 매개변수 -20℃ 설정 후 충전 시작 트리거",
+          "expected_result": "SW 램프 함수 생성기가 3s 램프업 시간을 거쳐 목표 전류값까지 선형 증가 지령을 출력해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "-20℃ 환경 소프트 스타트 진행 중 (진행 시간 1s 경과 시점)",
+          "input_condition": "3s 램프업 도중 비정상 전류 급상승(Overcurrent) 피드백 값 주입",
+          "expected_result": "SW는 소프트 스타트를 즉각 중단하고 충전 출력을 차단해야 한다."
+        }
+      ]
+    }
+  ]
+}

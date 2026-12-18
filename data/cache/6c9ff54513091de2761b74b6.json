@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-SAF-006",
+      "id_b": "OBC-OEM-012",
+      "reasoning": "OBC-SAF-006은 양산 EOL 모드를 포함하여 예외 없이 모든 EEPROM 캘리브레이션 쓰기 시 UDS 보안 인증($27, Level 0x03)을 필수로 요구하는 반면, OBC-OEM-012는 EOL 공정에서 해당 보안 인증($27)을 생략하고 즉시 쓰기를 허용하도록 요구하여 정면으로 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "보안 접근 충돌",
+      "severity": "Major",
+      "summary": "EOL 공정에서의 EEPROM 캘리브레이션 쓰기 시 UDS 보안 인증($27) 필수 적용 여부(예외 없음 vs 생략 허용)가 서로 충돌합니다.",
+      "customer_qa_draft": "OBC-SAF-006(EOL 포함 모든 EEPROM 쓰기 시 UDS $27 인증 필수)과 OBC-OEM-012(EOL 공정 시 $27 인증 생략) 간 보안 정책이 상충합니다. 양산 EOL 모드에서의 보안 인증 적용 여부를 확정해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-STD-007",
+      "id_b": "OBC-OEM-013",
+      "reasoning": "동일한 누설전류 감지 조건(AC 30mA 또는 DC 6mA 초과)에 대해 OBC-STD-007은 40ms 이내 AC 입력 릴레이 차단을 요구하는 반면, OBC-OEM-013은 최소 500ms의 디바운스 지연 후 차단을 요구하여 시간 제약이 수학적으로 양립할 수 없습니다.",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Critical",
+      "summary": "누설전류(RCD) 감지 시 AC 입력 릴레이 차단 시간 상한(40ms 이내)과 최소 디바운스 지연 시간(500ms 이상)이 상호 모순됩니다.",
+      "customer_qa_draft": "누설전류(AC 30mA/DC 6mA) 감지 시 OBC-STD-007은 40ms 이내 차단을, OBC-OEM-013은 최소 500ms 지연 후 차단을 요구하고 있습니다. ASIL-C 감전 보호 규격 준수를 위해 최종 차단 시간 및 디바운스 기준을 명확히 해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-007",
+      "id_b": "OBC-OEM-014",
+      "reasoning": "VCU 충전 제어 CAN 프레임(0x210) 미수신 시 OBC-SAF-007은 500ms 경과 즉시 Safe-Stop 천이 및 AC 릴레이 개방을 요구하는 반면, OBC-OEM-014는 최소 3000ms 동안 릴레이를 개방하지 않고 충전을 유지하도록 요구하여 안전 동작 및 타임아웃 기준이 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "통신 복구 충돌",
+      "severity": "Critical",
+      "summary": "VCU CAN 프레임(0x210) 타임아웃 시 500ms 후 즉시 릴레이 차단 요구사항과 최소 3000ms 충전 유지 요구사항이 충돌합니다.",
+      "customer_qa_draft": "VCU 제어 프레임(0x210) 미수신 시 OBC-SAF-007(500ms 후 즉시 Safe-Stop 및 릴레이 개방)과 OBC-OEM-014(최소 3000ms 충전 유지)의 동작이 상충합니다. ASIL-B 안전 목표에 부합하는 최종 타임아웃 및 페일세이프 기준을 회신 부탁드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-STD-008",
+      "id_b": "OBC-OEM-001",
+      "reasoning": "충전 인렛 커넥터가 미잠금 상태일 때 OBC-STD-008은 IEC 61851 State C 진입을 전면 금지하는 반면, OBC-OEM-001은 액추에이터 고장으로 인한 미잠금 상태에서도 State C(3.3kW 저속 충전) 진입을 허용하도록 요구하여 안전 로직이 정면으로 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "충전 커넥터 미잠금 상태에서의 IEC 61851 State C 진입 금지 요구사항과 비상 저속 충전(3.3kW) 진입 허용 요구사항이 충돌합니다.",
+      "customer_qa_draft": "커넥터 미잠금 상태에서 OBC-STD-008은 State C 진입을 금지하고 있으나, OBC-OEM-001은 액추에이터 고장 시 3.3kW 저속 충전(State C) 진입을 허용하고 있습니다. 충전 안전 규격(IEC 61851) 및 ASIL-B 기준에 따른 최종 허용 여부를 확정해 주시기 바랍니다."
+    }
+  ]
+}

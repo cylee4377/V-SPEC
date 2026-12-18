@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-SAF-004",
+      "id_b": "OBC-STD-002",
+      "reasoning": "동일한 CP State C→B 천이 조건에서 OBC-SAF-004는 최대 100ms 이내에 AC 입력 전류를 0A로 차단할 것을 요구하는 반면, OBC-STD-002는 최소 1500ms 이상 점진적 램프다운을 강제하여 수학적으로 양립 불가능합니다.",
+      "is_conflict": true,
+      "conflict_type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "CP State C→B 천이 시 AC 전류 차단 시간이 최대 100ms 이내 즉시 차단과 최소 1500ms 이상 점진적 램프다운으로 정면 충돌합니다.",
+      "customer_qa_draft": "CP State C→B 천이 시 OBC-SAF-004(100ms 이내 0A 차단, ASIL-B)와 OBC-STD-002(1500ms 이상 램프다운)가 상충합니다. 안전 차단 기준(100ms)을 우선 적용할지, 램프다운 조건의 예외를 둘지 우선순위 확정을 요청드립니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-012",
+      "id_b": "OBC-SAF-006",
+      "reasoning": "양산 EOL 공정의 EEPROM 캘리브레이션 쓰기 시 OBC-OEM-012는 UDS 보안 인증($27) 생략을 요구하지만, OBC-SAF-006은 EOL 모드를 포함해 예외 없이 Level 0x03 인증을 필수화하고 있어 직접 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "보안 접근 충돌",
+      "severity": "Major",
+      "summary": "양산 EOL 공정에서 EEPROM 캘리브레이션 쓰기 시 UDS 보안 인증($27) 생략 요구와 예외 없는 필수 인증 요구가 정면 충돌합니다.",
+      "customer_qa_draft": "양산 EOL EEPROM 캘리브레이션 시 UDS $27 인증을 생략하도록 한 OBC-OEM-012와 EOL 포함 모든 쓰기에 Level 0x03 인증을 강제하는 OBC-SAF-006이 상충합니다. EOL 전용 인증 예외 허용 여부 또는 보안 정책 통일 방안을 회신 부탁드립니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-OEM-013",
+      "id_b": "OBC-STD-007",
+      "reasoning": "동일한 누설전류(AC 30mA / DC 6mA) 감지 조건에서 OBC-OEM-013은 최소 500ms 디바운스 지연 후 릴레이 개방을 요구하는 반면, OBC-STD-007은 40ms 이내 차단을 요구하여 ASIL-C 감전 보호 타이밍이 정면 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "안전 보호 충돌",
+      "severity": "Critical",
+      "summary": "RCD 누설전류(AC 30mA/DC 6mA) 감지 시 40ms 이내 차단 요구와 최소 500ms 디바운스 지연 차단 요구가 상충하여 ASIL-C 안전 목표를 위반합니다.",
+      "customer_qa_draft": "AC 30mA/DC 6mA 누설전류 감지 시 OBC-OEM-013(최소 500ms 지연)과 OBC-STD-007(40ms 이내 차단, ASIL-C)이 충돌합니다. 국제 표준 및 감전 안전 기준인 40ms 이내 차단을 만족하도록 디바운스 사양을 40ms 미만으로 개정 검토 요청드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-OEM-009",
+      "id_b": "OBC-STD-009",
+      "reasoning": "동일한 충전 상태 CAN 프레임(0x321)에 대해 OBC-OEM-009는 20ms 고정 주기 송신을 요구하나, OBC-STD-009는 100ms 고정 주기 송신 및 50ms 미만 송신 금지를 명시하여 양립할 수 없습니다.",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Major",
+      "summary": "충전 상태 CAN 프레임 0x321의 송신 주기가 20ms 고정 요구와 100ms 고정(50ms 미만 금지) 요구로 상호 모순됩니다.",
+      "customer_qa_draft": "CAN 프레임 0x321의 송신 주기가 OBC-OEM-009(20ms 고정)와 OBC-STD-009(100ms 고정, 50ms 미만 금지) 간에 상충합니다. 파워트레인 버스 부하 및 제어 응답성을 고려하여 최종 적용할 송신 주기를 확정해 주시기 바랍니다."
+    }
+  ]
+}

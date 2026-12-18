@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-004",
+      "id_b": "OBC-SAF-002",
+      "reasoning": "충전 종료 후 DC 링크 전압을 60V 이하로 방전하는 시간에 대해 OBC-OEM-004는 최소 2500ms 이상 완만한 방전을 요구하는 반면, OBC-SAF-002는 감전 방지를 위해 최대 1000ms 이내 방전을 요구하여 수학적으로 양립할 수 없습니다.",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Critical",
+      "summary": "충전 종료 시 DC 링크 커패시터 방전 시간 요구사항이 최소 2500ms 이상과 최대 1000ms 이내로 상호 모순됩니다.",
+      "customer_qa_draft": "충전 종료 후 DC 링크 60V 이하 방전 시간과 관련하여, 3_OBC_OEM_KR_v2(OBC-OEM-004)의 '최소 2500ms 이상' 요구사항과 2_OBC_Safety_EN_v2(OBC-SAF-002, ASIL-C)의 '최대 1000ms 이내' 요구사항이 충돌합니다. 고전압 감전 방지 안전 목표(ASIL-C)를 우선하여 1000ms 이내 방전 기준으로 통일하고 서지 전류 억제 방안을 별도 협의할지 확인 부탁드립니다."
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-STD-009",
+      "id_b": "OBC-OEM-009",
+      "reasoning": "동일한 충전 상태 CAN 프레임(0x321)의 송신 주기에 대해 OBC-STD-009는 100ms 고정 주기 및 50ms 미만 송신 금지를 규정하나, OBC-OEM-009는 20ms 고정 주기 송신을 요구하여 직접 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "타이밍 수치 충돌",
+      "severity": "Major",
+      "summary": "CAN 프레임 0x321의 송신 주기가 100ms(50ms 미만 금지)와 20ms 고정 주기로 상충합니다.",
+      "customer_qa_draft": "충전 상태 CAN 프레임(0x321)의 송신 주기가 1_OBC_IEC61851_Std_v2(OBC-STD-009)에서는 100ms(50ms 미만 금지)로, 3_OBC_OEM_KR_v2(OBC-OEM-009)에서는 20ms로 상이하게 정의되어 있습니다. 파워트레인 버스 부하와 제어 응답성을 고려하여 최종 적용할 송신 주기를 확정해 주시기 바랍니다."
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-005",
+      "id_b": "OBC-OEM-010",
+      "reasoning": "OBC-SAF-005는 사용자 스위치 입력과 무관하게 DC 전류 1A 또는 전압 60V 초과 시 충전 커넥터 잠금 해제를 엄격히 금지하나, OBC-OEM-010은 비상 해제 버튼 입력 시 전류·전압 차단 완료를 기다리지 않고 즉시 잠금 해제를 요구하여 고전압 아크 방지 안전 로직과 정면 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "고전압·고전류 상태에서의 충전 커넥터 잠금 해제 금지(ASIL-C) 요구사항과 비상 버튼 입력 시 즉시 잠금 해제 요구사항이 상호 배타적입니다.",
+      "customer_qa_draft": "충전 중 비상 해제 버튼 입력 시 동작에 대해 2_OBC_Safety_EN_v2(OBC-SAF-005, ASIL-C)는 1A/60V 초과 시 잠금 해제를 절대 금지하는 반면, 3_OBC_OEM_KR_v2(OBC-OEM-010)는 전류/전압 차단 대기 없이 즉시 해제를 요구합니다. 고전압 아크 방지를 위해 비상 버튼 입력 시 우선 충전 출력을 즉시 차단하고 1A/60V 이하 도달 후 잠금을 해제하는 시퀀스로 개정해도 될지 검토 부탁드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-SAF-003",
+      "id_b": "OBC-OEM-011",
+      "reasoning": "SiC MOSFET 접합부 온도 150℃ 도달 시 결함 복구 절차에 대해 OBC-SAF-003은 이그니션 사이클 전까지 영구 래치 및 자동 재시작 금지를 요구하는 반면, OBC-OEM-011은 120℃ 이하 냉각 및 10초 경과 후 이그니션 사이클 없이 자동 충전 재개를 요구하여 복구 조건이 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "복구 조건 충돌",
+      "severity": "Critical",
+      "summary": "SiC MOSFET 150℃ 과온 결함 발생 시 이그니션 사이클 필수(영구 래치) 요구사항과 냉각 후 자동 충전 재개 요구사항이 서로 모순됩니다.",
+      "customer_qa_draft": "SiC MOSFET 접합부 150℃ 과온 보호 후 복구 정책과 관련하여, 2_OBC_Safety_EN_v2(OBC-SAF-003, ASIL-C)는 이그니션 사이클 전까지 영구 래치 및 자동 재시작 금지를 명시하고 있으나 3_OBC_OEM_KR_v2(OBC-OEM-011)는 120℃ 냉각 및 10초 후 자동 재충전을 요구합니다. ASIL-C 안전 요구사항에 따라 영구 래치를 유지할지, 혹은 과온 경고/디레이팅 구간을 별도 분리하여 재충전 시나리오를 조정할지 확인 요청드립니다."
+    }
+  ]
+}

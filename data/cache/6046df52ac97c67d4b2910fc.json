@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-001",
+      "id_b": "OBC-SAF-004",
+      "reasoning": "OBC-OEM-001은 커넥터 잠금 고장 시 State C(3.3kW 저속 충전) 진입 허용을 다루고, OBC-SAF-004는 CP 신호가 State C에서 State B로 천이할 때 100ms 이내에 AC 입력 전류를 0A로 차단하는 동작을 정의하므로 서로 다른 이벤트 조건에 대한 요구사항이며 직접적인 논리 충돌이 없습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "미잠금 시 충전 진입 허용과 CP 상태 천이 시 전류 차단 요구사항은 적용 조건이 달라 상호 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-012",
+      "id_b": "OBC-STD-009",
+      "reasoning": "OBC-OEM-012는 EOL 공정에서의 UDS 보안 인증($27) 생략에 관한 진단 요구사항이고, OBC-STD-009는 충전 상태 CAN 프레임(0x321)의 100ms 송신 주기에 관한 통신 요구사항으로 대상 기능이 완전히 독립적입니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "EOL 진단 보안 정책과 CAN 상태 프레임 송신 주기 요구사항은 서로 무관한 기능 영역으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-SAF-005",
+      "id_b": "OBC-STD-007",
+      "reasoning": "OBC-SAF-005는 DC 출력 전류(1A 초과) 또는 DC 버스 전압(60V 초과) 시 충전 커넥터 잠금 해제를 금지하는 인터록 요구사항이고, OBC-STD-007은 누설전류(AC 30mA/DC 6mA) 감지 시 40ms 이내 AC 입력 릴레이를 차단하는 RCD 보호 요구사항으로 독립적으로 병존 가능합니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "커넥터 잠금 해제 인터록과 누설전류(RCD) 차단 요구사항은 보호 대상과 트리거 조건이 달라 충돌하지 않습니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-OEM-013",
+      "id_b": "OBC-SAF-007",
+      "reasoning": "OBC-OEM-013은 누설전류(RCD) 감지 시 500ms 디바운스 후 AC 릴레이 개방을 요구하고, OBC-SAF-007은 VCU CAN 프레임(0x210) 500ms 타임아웃 시 Safe-Stop 천이 및 AC 릴레이 개방을 요구하므로 결함 발생 원인이 서로 달라 충돌하지 않습니다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "RCD 누설전류 디바운스 지연과 VCU CAN 타임아웃 페일세이프는 서로 다른 고장 조건에 대한 요구사항으로 모순이 없습니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

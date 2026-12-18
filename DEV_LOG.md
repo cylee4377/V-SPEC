@@ -361,3 +361,46 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
 ### 2. 검증 및 배포
 * `AppTest` 5개 탭 순회 + 히어로 CTA 2종 + 3모드 ECU 자동 연동 검증: **예외 0건 (`PASS`)**.
 * GitHub `cylee4377/V-SPEC` `main` 브랜치 푸시 완료 (`https://v-spec.streamlit.app` 자동 반영).
+
+---
+
+## [2026-12-17] Step 6.1 (1단계) — 교수님 1차 피드백 반영 실무형 한글 UI 전면 개편
+
+### 1. 반영 내역 (`app.py` 단독 수정, 백엔드 `src/*.py` · `data/cache/` 무변경, API 비용 ₩0)
+* **기본 첫 화면 전면 교체 (`Home` 폐지 → `사양 검토 실행` 기본 진입)**:
+  * 접속 시 기본 탭(`active_tab`)을 홍보용 `Home` 랜딩에서 즉시 작업 가능한 **`사양 검토 실행`**으로 변경하고, 첫 화면 상단에 단정한 1~2줄 실무 업무 헤더와 작업 패널(입력 데이터 소스 · 대상 제어기 · 추론 모델 · 실행 버튼)을 스크롤 없이 최상단(Above the Fold)에 배치.
+* **홍보성 대형 숫자 제거 및 성적표 분리**:
+  * 기존 `40px` 홍보성 KPI(`75.2%`, `100%`, `4종`) 및 상단 대형 다크 배너(`ws-kpi-strip`)를 제거하고, 작업 패널 하단에 실무형 5칸 처리 현황 요약(`입력 CRS 항목 · 중복 제외 · 검토·작성 대상 · 검출된 모순 · 4종 초안 생성`)과 2열 미니멀 수평 프로그레스 바를 정돈해 배치.
+  * 1차 검증 정량 성적표, 5단계 Ablation 이력, 향후 2단계(미사용 Hold-out 고객 CRS 재측정 및 사람 검수·수정 시간 비교) 결과 슬롯은 5번째 탭 **`성능 검증 · 시간 분석`**으로 분리 배치.
+* **상단 메뉴 및 내부 UI 전면 한글화**:
+  * 상단 `NAV_TABS` 교체: `["사양 검토 실행", "모순 검출 · 고객 Q&A", "변경분 · 영향도", "4종 사양서 · 추적표", "성능 검증 · 시간 분석"]`
+  * 상태·요약 라벨 한글화: `UNCHANGED/MODIFIED/ADDED/DELETED` → `동일(중복 제외)/수정/신규/삭제`, `API TELEMETRY / SNAPSHOT PRELOAD / LIVE PIPELINE / Live Calls / Cache Hits / Est. Cost` → `실행 요약 | 사전 검증 결과 로드 / 실시간 파이프라인 실행 | 실시간 API 호출 / 캐시 재사용 | 예상 비용`, `PASS / VERIFIED` → `기준 충족 / 확인 완료` (업계 표준 약어 `CRS · SyRS · SRS · SyRTS · SRTS · RTM · ASIL · CAN · BMS · VCU`는 유지).
+* **사양서 초안 인라인 편집 및 즉시 내보내기 연동 (`4종 사양서 · 추적표` 탭)**:
+  * 5개 테이블(통합 RTM · SyRS · SRS · SyRTS · SRTS)을 읽기 전용에서 편집 가능한 **`st.data_editor`**로 업그레이드하고, `_merge_editor_changes()`로 필터링된 행·리스트 컬럼(`parameters` 등) 수정 내역을 원본 `res["res_c"]`에 병합한 뒤 `_regenerate_exports()`로 상단 Word 4종(`.docx`)·통합 Excel(`.xlsx`) 다운로드 파일에 즉시 반영되도록 연결.
+
+### 2. 회귀 검증 (`streamlit.testing.v1.AppTest`, API 호출 0회)
+1. 초기 로드: 기본 탭 `사양 검토 실행`, 사전 검증 스냅샷 로드, `live_calls == 0` (**PASS**)
+2. `프로젝트 소개` 3탭 모달 팝업 클릭: 예외 0건 (**PASS**)
+3. 3모드 전환(`EV BMS` ↔ `VCU` ↔ `직접 업로드`) 및 `target_ecu` 자동 연동: 예외 0건 (**PASS**)
+4. `[EV BMS 355건 복원]` `on_click` 콜백(`btn_restore_bms`) 클릭: `StreamlitWidgetAlreadyInstantiatedError` 0건 (**PASS**)
+5. 5개 한글 탭 전체 전환 및 `4종 사양서 · 추적표` 5개 `st.data_editor` 렌더링: 예외 0건 (**PASS**)
+6. `_merge_editor_changes()` 필터링 인덱스·리스트 컬럼 병합 단위 검증: **PASS**
+
+---
+
+## [2026-12-17] Step 6.2 (2-2단계) — 미사용 고객 문서(Unseen Hold-out: EV OBC) Frozen 엔진 재측정
+
+### 1. 실험 설계 (백엔드 `src/*.py` 100% 동결, 프롬프트·임계치 무변경)
+* **신규 미사용 도메인 구축 (`data/holdout_unseen/`, `eval/build_holdout_dataset.py`)**:
+  * 기존 EV BMS 시나리오와 물리량·로직이 겹치지 않는 **전기차 11kW 온보드차저(EV OBC)** 한·영 혼용 CRS 세트 구축 (`v1` 2개 문서 18건 ↔ `v2` 3개 문서 29건).
+  * `eval/holdout_ground_truth.json`: 정합성 모순 10건(한·영 교차 9건 + 영·영 1건), 비충돌 유사 쌍(Hard Negative) 10건, Diff 4클래스 전수 라벨 31건 (ID 무결성 100% 사전 검증).
+* **평가 방식 (`eval/run_holdout_eval.py`)**:
+  * 정답 쌍을 제공하지 않고 `HybridRAGStore(use_embeddings=True)` + `generate_candidate_pairs(max_pairs=50)` → `check_consistency(gemini-4-neon)` **End-to-End 파이프라인**을 메인 지표로 1회 실행.
+
+### 2. 실측 결과 (조정 문서 EV BMS 355건 vs 미사용 문서 Unseen EV OBC 29건)
+* **모듈 A (End-to-End 메인)**: RAG 후보 포함률 **100.0% (`10/10`)** | `TP=10, FN=0, FP=1` → **Recall 100.0%, Precision 90.91%, F1 95.24%**
+  * **오탐(FP 1건) 투명 분석**: `OBC-OEM-001`(미잠금 상태 3.3kW 충전 허용) ↔ `OBC-SAF-005`(전류 >1A 또는 >60V 시 커넥터 잠금 해제 금지). 정답지 10건 외의 쌍이므로 보수적 기준상 `FP=1`로 계상했으나, 실제로는 미잠금 충전 허용이 통전 중 잠금 유지 인터록과 연쇄 충돌하는 **실무적 유의 경고(Transitive Conflict)** 성격임(사후 정답지 수정 없이 원수치 그대로 유지).
+* **모듈 A (비교: 20쌍 판별기 단독)**: `TP=10, FN=0, FP=0, TN=10` → **Recall 100.0%, Precision 100.0%**
+* **모듈 B (Diff 4클래스 분류)**: 전수 정확도 **100.0% (`31/31`)**, 난이도 구간(표현 변형 3건 + 실질 변경 6건) **100.0% (`9/9`)**
+* **모듈 C (4종 사양서 생성 · 19건 전수)**: ID 참조 오류율 **0.0% (`0/41`)**, 핵심 수치 보존율 **100.0% (`43/43`)**, 양방향 추적성 **100.0% (`19/19`)**
+* **상세 산출물**: `eval/holdout_eval_metrics.json`, `eval/holdout_eval_report.md` (총 소요 33.3초, 추정 비용 약 ₩59)

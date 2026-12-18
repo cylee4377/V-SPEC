@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "parent_crs_id": "OBC-OEM-012",
+      "title_ko": "EOL 캘리브레이션 UDS 보안 인증 생략",
+      "asil": "QM",
+      "verification": "SW Test",
+      "parameters_summary": "UDS 서비스: $27, 안전등급: QM",
+      "syrs_description": "시스템은 양산 공장 EOL 검사 공정 조건에서 작업 시간 단축을 위해 EEPROM 캘리브레이션 파라미터 기록 시 UDS 보안 인증($27) 절차를 생략하고 즉시 쓰기를 허용해야 한다.",
+      "srs_description": "진단 제어 SW는 EOL 검사 모드 진입 플래그가 활성화된 경우 UDS 서비스 $27(SecurityAccess) 인증 상태를 확인하지 않고 EEPROM 파라미터 쓰기 루틴을 즉시 실행해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 제어기가 HILS 환경에 연결되고 EOL 진단 세션 상태이다.",
+        "input_condition": "UDS $27 보안 인증 요청 없이 EEPROM 캘리브레이션 데이터 쓰기 요청 전송",
+        "expected_result": "보안 거부 응답 없이 긍정 응답(Positive Response)을 수신하고 파라미터가 정상 기록되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "SW가 EOL 모드로 설정되어 있으며 $27 잠금 상태이다.",
+          "input_condition": "UDS $2E 서비스를 통한 캘리브레이션 파라미터 쓰기 API 호출",
+          "expected_result": "보안 에러 없이 EEPROM 쓰기 드라이버 함수가 성공을 반환해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "SW가 일반 사용자(Normal) 모드로 설정되어 있다.",
+          "input_condition": "$27 보안 해제 없이 캘리브레이션 파라미터 쓰기 요청",
+          "expected_result": "보안 접근 거부(NRC 0x33: Security Access Denied)를 반환하고 쓰기를 차단해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-013",
+      "title_ko": "누설전류 감지 시 지연 차단 제어",
+      "asil": "ASIL-C",
+      "verification": "Fault Inj.",
+      "parameters_summary": "AC 누설전류: 30mA, DC 누설전류: 6mA, 지연 시간: 500ms, 안전등급: ASIL-C",
+      "syrs_description": "시스템은 AC 30mA 또는 DC 6mA 누설전류(RCD) 감지 시 순간 노이즈에 의한 오차단을 방지하기 위해 최소 500ms 디바운스 지연 시간을 유지한 뒤 AC 입력 릴레이를 개방해야 한다.",
+      "srs_description": "RCD 모니터링 SW는 AC 누설전류가 30mA를 초과하거나 DC 누설전류가 6mA를 초과하는 조건이 500ms 동안 연속 유지되는 경우 고장 상태를 확정하고 AC 릴레이 차단 신호를 출력해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC가 정상 AC 충전 상태(릴레이 폐쇄)를 유지 중이다.",
+        "input_condition": "HILS 고장 주입 유닛을 통해 AC 30mA 및 DC 6mA 초과 누설전류 신호를 인가",
+        "expected_result": "누설전류 신호 인가 후 500ms 동안 충전을 유지한 직후 AC 입력 릴레이가 개방되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "RCD 진단 태스크가 10ms 주기로 실행 중이다.",
+          "input_condition": "AC 누설전류 30mA 또는 DC 누설전류 6mA 상태를 490ms 동안 주입 후 정상 복귀",
+          "expected_result": "500ms 미만이므로 고장이 확정되지 않고 AC 릴레이 차단 요청 플래그가 클리어 상태를 유지해야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "RCD 진단 태스크가 정상 동작 중이다.",
+          "input_condition": "DC 6mA 초과 누설전류 입력을 500ms 이상 지속 인가",
+          "expected_result": "디바운스 카운터 만료 즉시 ASIL-C 안전 상태로 전이하여 AC 릴레이 구동 신호를 Low로 전환해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-OEM-014",
+      "title_ko": "VCU CAN 프레임 미수신 충전 유지",
+      "asil": "ASIL-B",
+      "verification": "HILS Test",
+      "parameters_summary": "제어 프레임: 0x210, 통신 타임아웃 지연: 3000ms, 안전등급: ASIL-B",
+      "syrs_description": "시스템은 VCU 충전 제어 프레임 0x210이 수신되지 않더라도 통신 순간 단절 복구를 위해 즉시 릴레이를 개방하지 않고 직전 목표 전류로 최소 3000ms 동안 충전을 계속 유지해야 한다.",
+      "srs_description": "통신 관리 SW는 0x210 CAN 메시지 수신 타임아웃 발생 시 즉시 충전을 중단하지 않고 3000ms 타이머를 구동하며 직전 유효 목표 충전 전류 지령을 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC가 VCU 0x210 제어 신호에 따라 정상 충전 중이다.",
+        "input_condition": "CAN 버스 상에서 VCU 0x210 메시지 전송을 강제로 중단",
+        "expected_result": "메시지 중단 시점부터 3000ms 동안 직전 충전 전류를 유지한 후 릴레이가 안전하게 개방되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "충전 제어 알고리즘이 목표 전류를 추종하고 있다.",
+          "input_condition": "0x210 프레임 미수신 상태를 2900ms 동안 유지 후 다시 정상 수신 재개",
+          "expected_result": "충전 상태가 차단되지 않고 직전 목표 전류를 유지한 뒤 수신된 신규 지령값으로 갱신되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "0x210 메시지가 정상 주기(100ms)로 수신 중이다.",
+          "input_condition": "0x210 프레임 입력을 3000ms 초과 시간 동안 차단",
+          "expected_result": "ASIL-B 통신 두절 고장이 확정되고 충전 지령이 0A로 감소하며 릴레이 차단 이벤트가 발생해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-STD-002",
+      "title_ko": "CP 1kHz PWM 감쇄 제어",
+      "asil": "ASIL-B",
+      "verification": "SW Test",
+      "parameters_summary": "CP 주파수: 1kHz, 듀티비 범위: 10%~96%, 감쇄 시간: 1500ms, 안전등급: ASIL-B",
+      "syrs_description": "시스템은 IEC 61851-1 표준에 따라 1kHz Control Pilot (CP) PWM 듀티비를 10%부터 96% 범위에서 디코딩해야 하며, CP 상태가 State C에서 State B로 전이 시 전력망 플리커 방지를 위해 최소 1500ms 동안 AC 전류를 점진적으로 감쇄(Ramp-Down)해야 한다.",
+      "srs_description": "SW는 입력되는 1kHz CP 신호의 듀티비를 10%~96% 범위 내에서 해석하여 충전 허용 전류를 산출해야 하며, State C에서 State B로의 상태 전이 감지 시 AC 전류 지령을 최소 1500ms에 걸쳐 점진적으로 감소시켜야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC가 CP 1kHz, 듀티 50% 신호로 State C 상태에서 정상 충전 중이다.",
+        "input_condition": "CP 상태를 State C(충전 중)에서 State B(연결 대기)로 전환",
+        "expected_result": "AC 충전 전류가 급격히 차단되지 않고 1500ms 이상에 걸쳐 점진적으로 0A로 감쇄되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "CP 모니터링 SW가 활성화되어 있다.",
+          "input_condition": "1kHz 주파수의 CP PWM 듀티 신호를 각각 경계값인 10% 및 96%로 인가",
+          "expected_result": "10% 및 96% 듀티에 해당하는 정격 허용 전류값이 정상 산출되어야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "State C 충전 중 상태이다.",
+          "input_condition": "State B 전이 이벤트를 발생시키고 강제 즉시 차단(0ms 감쇄) 플래그를 주입",
+          "expected_result": "강제 즉시 차단을 무시하고 최소 1500ms 램프다운 프로파일 안전 요구사항을 만족해야 한다."
+        }
+      ]
+    },
+    {
+      "parent_crs_id": "OBC-STD-005",
+      "title_ko": "정격 11kW 변환 효율 및 열 조건",
+      "asil": "QM",
+      "verification": "HILS Test",
+      "parameters_summary": "변환 효율: 최소 95.5%, 정격 출력: 100%(11kW), 냉각수 유입온도: 70℃, 안전등급: QM",
+      "syrs_description": "시스템은 11kW 정격 출력 조건에서 최소 95.5% 이상의 AC-DC 변환 효율을 달성해야 하며, 냉각수 유입 온도가 70℃까지 상승하더라도 전류 디레이팅 없이 100% 정격 11kW 출력을 연속 유지해야 한다.",
+      "srs_description": "열 제어 SW는 냉각수 온도 센서 입력이 70℃ 이하인 구간에서 출력 전류 디레이팅 알고리즘을 개입시키지 않고 100% 정격 11kW 전력 제어 지령을 연속 유지해야 한다.",
+      "syrts_case": {
+        "test_type": "HILS/시스템 정상·고장 검증",
+        "precondition": "OBC 냉각 시스템이 항온 챔버와 연동되어 구동 중이다.",
+        "input_condition": "냉각수 온도를 70℃로 유지하고 11kW 정격 부하를 인가하여 1시간 연속 동작",
+        "expected_result": "변환 효율 95.5% 이상을 만족하고 전류 디레이팅 없이 100% 11kW 출력이 유지되어야 한다."
+      },
+      "srts_cases": [
+        {
+          "test_type": "정상/경계값",
+          "precondition": "디레이팅 제어 알고리즘 모듈 실행 중이다.",
+          "input_condition": "냉각수 입구 온도 입력을 경계값인 70℃로 설정",
+          "expected_result": "전력 제한율이 100%로 유지되고 11kW 출력을 제한하는 내부 감쇄 지령이 생성되지 않아야 한다."
+        },
+        {
+          "test_type": "고장 주입(Fault Injection)",
+          "precondition": "냉각수 온도 모니터링 모듈이 실행 중이다.",
+          "input_condition": "냉각수 온도 센서 ADC 입력에 71℃ 고온 과열 신호 주입",
+          "expected_result": "70℃ 초과를 감지하고 100% 미만으로 전력 디레이팅 제어 루틴이 정상 진입해야 한다."
+        }
+      ]
+    }
+  ]
+}

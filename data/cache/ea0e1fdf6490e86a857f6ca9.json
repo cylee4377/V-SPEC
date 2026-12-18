@@ -1,0 +1,9 @@
+{
+  "results": [
+    {
+      "req_id": "OBC-OEM-007",
+      "status": "MODIFIED",
+      "change_summary": "극저온 충전 개시 시 소프트 스타트 수행 시간이 5초에서 3초로 단축되었습니다."
+    }
+  ]
+}

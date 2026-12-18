@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-003",
+      "id_b": "OBC-OEM-013",
+      "reasoning": "OBC-OEM-003은 AC 입력 과전압(275V 초과) 발생 시 50ms 이내 릴레이 차단을 요구하고, OBC-OEM-013은 누설전류(AC 30mA/DC 6mA) 감지 시 500ms 디바운스 후 릴레이 개방을 요구한다. 두 요구사항은 동일한 AC 입력 릴레이를 제어하지만 발동 조건(과전압 vs 누설전류)이 서로 독립적이므로 단일 제어기에서 병존 구현이 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "과전압 보호 차단과 누설전류 디바운스 차단은 서로 다른 결함 트리거에 대한 독립적인 보호 동작이므로 모순이 아니다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-009",
+      "id_b": "OBC-OEM-014",
+      "reasoning": "OBC-OEM-009는 OBC가 충전 상태 프레임(0x321)을 20ms 주기로 송신하는 요구사항이고, OBC-OEM-014는 VCU 제어 프레임(0x210) 미수신 시 3000ms 동안 충전을 유지하는 수신 타임아웃 처리 요구사항이다. 대상 프레임 ID, 통신 방향(송신 vs 수신), 목적이 서로 다르므로 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "상태 프레임의 주기적 송신과 제어 프레임의 미수신 타임아웃 유지는 대상 ID와 방향이 다른 독립적 요구사항이므로 모순이 아니다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

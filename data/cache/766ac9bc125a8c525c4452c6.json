@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "pair_index": 0,
+      "id_a": "OBC-OEM-014",
+      "id_b": "OBC-STD-009",
+      "reasoning": "OBC-OEM-014는 VCU로부터 수신하는 제어 프레임(0x210)의 미수신 시 3000ms 충전 유지 동작을 정의하고, OBC-STD-009는 OBC가 송신하는 상태 프레임(0x321)의 100ms 전송 주기를 정의하므로 적용 대상 프레임과 방향이 서로 달라 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "서로 다른 CAN 프레임의 수신 타임아웃 처리와 송신 주기 요구사항으로 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 1,
+      "id_a": "OBC-OEM-004",
+      "id_b": "OBC-SAF-005",
+      "reasoning": "OBC-OEM-004는 충전 종료 후 DC 링크 전압을 2500ms 이상 완만하게 60V 이하로 방전할 것을 요구하고, OBC-SAF-005는 DC 전압이 60V를 초과하거나 전류가 1A를 초과할 때 커넥터 잠금 해제를 금지하므로, 방전이 완료되어 60V 이하가 될 때까지 잠금을 유지하는 형태로 상호 보완적으로 공존 가능하다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "DC 링크 방전 절차와 60V 초과 시 커넥터 잠금 해제 금지 인터록은 상호 보완 관계로 모순이 없다.",
+      "customer_qa_draft": ""
+    },
+    {
+      "pair_index": 2,
+      "id_a": "OBC-OEM-001",
+      "id_b": "OBC-SAF-005",
+      "reasoning": "OBC-OEM-001은 커넥터 잠금 실패 시에도 미잠금 상태에서 3.3kW 저속 충전(State C) 진입을 허용하지만, OBC-SAF-005는 고전압 아킹 방지를 위해 DC 출력 전류 1A 초과 또는 DC 버스 전압 60V 초과 상태에서 커넥터 미잠금(잠금 해제)을 엄격히 금지(ASIL-C)하므로 충전 안전 인터록 정책이 정면으로 충돌한다.",
+      "is_conflict": true,
+      "conflict_type": "충전 안전 충돌",
+      "severity": "Critical",
+      "summary": "커넥터 미잠금 상태에서의 3.3kW 충전 허용 요구사항과 고전압·고전류 시 커넥터 잠금 인터록 강제 요구사항이 충돌한다.",
+      "customer_qa_draft": "OBC-OEM-001(잠금 액추에이터 고장 시 미잠금 상태 3.3kW 충전 허용)과 OBC-SAF-005(1A 또는 60V 초과 시 커넥터 잠금 해제 엄격 금지, ASIL-C) 간 안전 인터록 충돌이 확인되었습니다. 고전압 아킹 방지를 위해 잠금 실패 시 충전 진입을 금지하도록 OBC-OEM-001을 개정할지 확인 요청드립니다."
+    },
+    {
+      "pair_index": 3,
+      "id_a": "OBC-OEM-011",
+      "id_b": "OBC-STD-005",
+      "reasoning": "OBC-OEM-011은 SiC MOSFET 접합부 과온(150℃) 보호 차단 후 냉각(120℃) 시 자동 재충전 절차를 정의하고, OBC-STD-005는 정상 동작 영역인 냉각수 입구 온도 70℃ 이하에서의 정격 효율 및 출력 유지를 정의하므로 측정 대상과 동작 영역이 달라 충돌하지 않는다.",
+      "is_conflict": false,
+      "conflict_type": "없음",
+      "severity": "None",
+      "summary": "접합부 과온 보호·복구 조건과 정상 냉각수 온도 범위 내 정격 출력 성능 요구사항으로 모순이 없다.",
+      "customer_qa_draft": ""
+    }
+  ]
+}

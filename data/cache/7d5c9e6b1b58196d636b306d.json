@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "req_id": "OBC-STD-002",
+      "status": "MODIFIED",
+      "change_summary": "CP 상태 C에서 B 전이 시 최소 1500ms 동안 AC 전류 램프다운을 유지하는 요구조건이 추가됨"
+    },
+    {
+      "req_id": "OBC-STD-003",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "OBC-STD-005",
+      "status": "MODIFIED",
+      "change_summary": "변환 효율 기준이 94.0%에서 95.5%로 상향되고 냉각수 온도 70℃까지 무감쇄 정격 출력 유지 조건이 추가됨"
+    },
+    {
+      "req_id": "OBC-STD-006",
+      "status": "MODIFIED",
+      "change_summary": "절연 DC 출력 전압 상한이 450V에서 850V로 확장되어 800V 플랫폼 지원 조건이 추가됨"
+    },
+    {
+      "req_id": "OBC-STD-007",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    },
+    {
+      "req_id": "OBC-OEM-001",
+      "status": "MODIFIED",
+      "change_summary": "잠금 액추에이터 고장 시 미잠금 상태에서 3.3kW 저속 충전을 허용하는 동작 로직이 추가됨"
+    },
+    {
+      "req_id": "OBC-OEM-002",
+      "status": "MODIFIED",
+      "change_summary": "출력 디레이팅 시작 온도가 65℃에서 60℃로, 50% 제한 온도가 75℃에서 70℃로 각각 5℃씩 하향 변경됨"
+    },
+    {
+      "req_id": "OBC-OEM-003",
+      "status": "UNCHANGED",
+      "change_summary": "표현/포맷 차이만 존재"
+    }
+  ]
+}

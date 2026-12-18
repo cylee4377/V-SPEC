@@ -1,0 +1,315 @@
+{
+  "domain": "EV On-Board Charger (OBC) — Unseen Hold-out Evaluation Set",
+  "v1_total": 18,
+  "v2_total": 29,
+  "conflicts": [
+    {
+      "id": "CONF-H01",
+      "pair": [
+        "OBC-OEM-004",
+        "OBC-SAF-002"
+      ],
+      "severity": "Critical",
+      "conflict_type": "방전 시간 물리적 충돌 (최소 2500ms vs 최대 1000ms)",
+      "summary": "OEM은 DC 링크 60V 이하 방전을 최소 2500ms 이상 완만하게 유지하라고 요구하나, 기능안전 사양은 감전 방지를 위해 최대 1000ms 이내 완료를 의무화함."
+    },
+    {
+      "id": "CONF-H02",
+      "pair": [
+        "OBC-STD-009",
+        "OBC-OEM-009"
+      ],
+      "severity": "Major",
+      "conflict_type": "CAN 프레임 송신 주기 충돌 (100ms·50ms 미만 금지 vs 20ms 고정)",
+      "summary": "표준은 CAN 0x321을 100ms 고정 송신 및 50ms 미만 고속 송신을 금지하나, 고객사 신규 사양은 20ms 고정 주기를 요구함."
+    },
+    {
+      "id": "CONF-H03",
+      "pair": [
+        "OBC-SAF-005",
+        "OBC-OEM-010"
+      ],
+      "severity": "Critical",
+      "conflict_type": "고전압 커넥터 잠금 해제 인터록 충돌",
+      "summary": "기능안전 사양은 >1A 또는 >60V 상태에서 사용자 입력과 무관하게 커넥터 잠금 해제를 절대 금지하나, 고객사 사양은 비상 버튼 시 차단 대기 없이 즉시 해제를 요구함."
+    },
+    {
+      "id": "CONF-H04",
+      "pair": [
+        "OBC-SAF-003",
+        "OBC-OEM-011"
+      ],
+      "severity": "Critical",
+      "conflict_type": "SiC 과온 보호 영구 래치 vs 자동 재개 충돌",
+      "summary": "기능안전 사양은 150℃ 과온 시 IG 사이클까지 영구 래치 및 자동 복구 금지를 규정하나, 고객사 사양은 냉각 후 10s 뒤 이그니션 사이클 없이 자동 재충전을 요구함."
+    },
+    {
+      "id": "CONF-H05",
+      "pair": [
+        "OBC-SAF-006",
+        "OBC-OEM-012"
+      ],
+      "severity": "Major",
+      "conflict_type": "UDS 보안 인증($27) 필수 vs EOL 생략 충돌",
+      "summary": "사이버보안 사양은 공장 EOL 포함 예외 없이 $27 Level 0x03 인증을 필수로 규정하나, 고객사 사양은 공장 EOL에서 $27 생략 후 즉시 쓰기를 요구함."
+    },
+    {
+      "id": "CONF-H06",
+      "pair": [
+        "OBC-STD-007",
+        "OBC-OEM-013"
+      ],
+      "severity": "Critical",
+      "conflict_type": "RCD 누설전류 차단 시간 충돌 (40ms 이내 vs 최소 500ms 지연)",
+      "summary": "표준은 30mA AC/6mA DC 누설 감지 시 40ms 이내 차단을 요구하나, 고객사 사양은 오동작 방지를 위해 최소 500ms 디바운스 지연 후 차단을 요구함."
+    },
+    {
+      "id": "CONF-H07",
+      "pair": [
+        "OBC-SAF-007",
+        "OBC-OEM-014"
+      ],
+      "severity": "Critical",
+      "conflict_type": "CAN 0x210 타임아웃 Failsafe 충돌 (500ms 차단 vs 3000ms 유지)",
+      "summary": "기능안전 사양은 0x210 500ms 미수신 시 즉시 Safe-Stop 및 릴레이 개방을 요구하나, 고객사 사양은 최소 3000ms 동안 충전 유지를 요구함."
+    },
+    {
+      "id": "CONF-H08",
+      "pair": [
+        "OBC-STD-008",
+        "OBC-OEM-001"
+      ],
+      "severity": "Critical",
+      "conflict_type": "커넥터 미잠금 상태 State C 진입 금지 vs 허용 충돌",
+      "summary": "표준은 미잠금 시 IEC 61851 State C 진입을 금지하나, 고객사 신규 사양은 잠금 고장 시에도 미잠금 상태로 State C(3.3kW) 진입 허용을 요구함."
+    },
+    {
+      "id": "CONF-H09",
+      "pair": [
+        "OBC-STD-005",
+        "OBC-OEM-002"
+      ],
+      "severity": "Major",
+      "conflict_type": "냉각수 60~70℃ 구간 정격 100% 유지 vs 출력 디레이팅 충돌",
+      "summary": "표준은 냉각수 70℃까지 감쇄 없이 11kW 100% 연속 유지를 요구하나, 고객사 사양은 60℃ 초과 시 즉시 선형 감쇄해 70℃에서 50% 이하 제한을 의무화함."
+    },
+    {
+      "id": "CONF-H10",
+      "pair": [
+        "OBC-SAF-004",
+        "OBC-STD-002"
+      ],
+      "severity": "Critical",
+      "conflict_type": "CP State C→B 전류 차단 시간 충돌 (100ms 이내 vs 최소 1500ms 램프다운)",
+      "summary": "기능안전 사양은 CP State C→B 천이 시 100ms 이내 0A 완전 차단을 요구하나, 표준 사양은 플리커 방지를 위해 최소 1500ms 이상 완만한 램프다운을 요구함."
+    }
+  ],
+  "non_conflicts_hard_negative": [
+    {
+      "id": "HN-H01",
+      "pair": [
+        "OBC-STD-001",
+        "OBC-OEM-003"
+      ],
+      "reason": "정상 AC 입력 범위(180~264V)와 과전압 보호 임계치(>275V)의 정상 계층"
+    },
+    {
+      "id": "HN-H02",
+      "pair": [
+        "OBC-STD-006",
+        "OBC-SAF-002"
+      ],
+      "reason": "정상 충전 중 DC 출력(250~850V)과 충전 종료 후 능동 방전(≤60V)은 서로 다른 운전 상태"
+    },
+    {
+      "id": "HN-H03",
+      "pair": [
+        "OBC-STD-004",
+        "OBC-OEM-007"
+      ],
+      "reason": "정격 정상 부하(PF/THD)와 극저온(-20℃) 초기 기동 3s 소프트 스타트 과도 구간의 정상 분리"
+    },
+    {
+      "id": "HN-H04",
+      "pair": [
+        "OBC-STD-003",
+        "OBC-OEM-002"
+      ],
+      "reason": "PP 케이블 정격 전류 상한과 냉각수 열적 디레이팅은 상호 보완적(최솟값 적용) 제한"
+    },
+    {
+      "id": "HN-H05",
+      "pair": [
+        "OBC-SAF-001",
+        "OBC-STD-007"
+      ],
+      "reason": "HV 절연저항(500Ω/V) 감시와 AC/DC RCD 누설전류(30mA/6mA) 차단은 독립된 보호 계층"
+    },
+    {
+      "id": "HN-H06",
+      "pair": [
+        "OBC-OEM-005",
+        "OBC-STD-009"
+      ],
+      "reason": "고장 경고등 프레임(0x322)과 충전 상태 프레임(0x321)은 서로 다른 CAN ID"
+    },
+    {
+      "id": "HN-H07",
+      "pair": [
+        "OBC-OEM-006",
+        "OBC-SAF-006"
+      ],
+      "reason": "UDS 진단 세션·DTC 읽기/삭제와 EEPROM 캘리브레이션 쓰기 보안 인증($27)의 정상 기능 분리"
+    },
+    {
+      "id": "HN-H08",
+      "pair": [
+        "OBC-SAF-003",
+        "OBC-OEM-002"
+      ],
+      "reason": "냉각수 60℃ 1차 출력 디레이팅과 SiC 접합부 150℃ 최종 하드 컷오프의 다층 열 보호"
+    },
+    {
+      "id": "HN-H09",
+      "pair": [
+        "OBC-SAF-007",
+        "OBC-STD-009"
+      ],
+      "reason": "VCU 명령 수신 프레임(0x210) 타임아웃과 OBC 상태 송신 프레임(0x321) 주기의 독립 기능"
+    },
+    {
+      "id": "HN-H10",
+      "pair": [
+        "OBC-STD-008",
+        "OBC-SAF-005"
+      ],
+      "reason": "충전 개시 전 커넥터 잠금 확인과 충전 중 통전 시 잠금 해제 금지의 상호 보완 안전 로직"
+    }
+  ],
+  "diff_labels": {
+    "OBC-STD-001": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-STD-002": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-STD-003": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only"
+    },
+    "OBC-STD-004": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-STD-005": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-STD-006": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-STD-007": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only"
+    },
+    "OBC-STD-008": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-STD-009": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-STD-010": {
+      "status": "DELETED",
+      "subtype": "removed_in_v2"
+    },
+    "OBC-OEM-001": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-OEM-002": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-OEM-003": {
+      "status": "UNCHANGED",
+      "subtype": "wording_or_format_only"
+    },
+    "OBC-OEM-004": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-OEM-005": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-OEM-006": {
+      "status": "UNCHANGED",
+      "subtype": "exact_hash"
+    },
+    "OBC-OEM-007": {
+      "status": "MODIFIED",
+      "subtype": "semantic_change"
+    },
+    "OBC-OEM-008": {
+      "status": "DELETED",
+      "subtype": "removed_in_v2"
+    },
+    "OBC-SAF-001": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-002": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-003": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-004": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-005": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-006": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-SAF-007": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-009": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-010": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-011": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-012": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-013": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    },
+    "OBC-OEM-014": {
+      "status": "ADDED",
+      "subtype": "new_in_v2"
+    }
+  }
+}

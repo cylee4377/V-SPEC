@@ -1,0 +1,1677 @@
+{
+  "track1": {
+    "scope": "두 릴리즈에서 추출된 ID 합집합. 양쪽 제목 없는 09255는 제외. 수치 임계값이 없어 원문 기술 코드와 단위 표현을 별도로 확인한다.",
+    "diff_labels": [
+      {
+        "req_id": "SRS_Eth_00001",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00002",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00004",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00005",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00006",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00008",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00009",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00011",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00012",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00013",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00014",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00015",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00016",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00017",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00018",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00019",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00020",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00021",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00022",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00024",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00025",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00026",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00027",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00028",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00029",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00030",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00031",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00032",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00033",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00034",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00035",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00036",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00037",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00038",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00039",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00040",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00041",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00042",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00043",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00045",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00047",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00048",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00049",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00050",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00051",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00053",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00054",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00055",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00056",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00058",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00059",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00061",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00062",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00065",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00066",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00067",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00068",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00069",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00070",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00071",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00072",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00073",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00074",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00075",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00076",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00077",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00078",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00080",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00081",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00082",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00083",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00084",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00085",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00087",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00088",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00089",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00090",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00091",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00092",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00093",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00094",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00095",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00096",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00097",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00098",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00099",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00100",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00101",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00102",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00103",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00104",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00105",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00106",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00107",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00108",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00109",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00110",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00111",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00112",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00113",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00114",
+        "status": "MODIFIED",
+        "note": "필터링 및 폴리싱을 스트림별 PSFP로 구체화한다."
+      },
+      {
+        "req_id": "SRS_Eth_00115",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00116",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00117",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00118",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00119",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00120",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00121",
+        "status": "MODIFIED",
+        "note": "설정 인터페이스 제공 의무가 하드웨어 규칙 설정 지원으로 완화됐다."
+      },
+      {
+        "req_id": "SRS_Eth_00122",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00123",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00124",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00125",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00126",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00127",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00128",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00129",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00131",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00132",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00133",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00134",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00135",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00136",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00137",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00138",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00139",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00140",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00141",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00142",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00143",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00144",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00145",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00146",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00147",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00148",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00149",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00150",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00151",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00152",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00153",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00154",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00155",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00156",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00157",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00158",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00159",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Eth_00160",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00161",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00162",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00163",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00164",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00165",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00166",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00167",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00168",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00169",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00170",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00171",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00172",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00173",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00174",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00175",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00176",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00177",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00178",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00179",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Eth_00180",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_ModeMgm_00049",
+        "status": "UNCHANGED",
+        "note": "기상 용어 하이픈 및 인용만 변경됐다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09001",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09009",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09017",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09028",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09071",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09072",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09078",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09080",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09081",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09083",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09084",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09085",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09087",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09089",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09090",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09097",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09098",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09100",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09101",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09102",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09104",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09106",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09107",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09109",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09110",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09112",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09113",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09114",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09115",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09116",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09118",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09119",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09120",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09122",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09125",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09126",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09127",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09128",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09132",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09133",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09136",
+        "status": "UNCHANGED",
+        "note": "기상 용어 하이픈 및 인용만 변경됐다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09141",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09143",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09145",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09146",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09147",
+        "status": "UNCHANGED",
+        "note": "구판에 섞인 자동 기상 각주만 제거됐다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09149",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09155",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09156",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09157",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09158",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09159",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09160",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09161",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09162",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09163",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09164",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09165",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09166",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09168",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09169",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09172",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09173",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09174",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09175",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09176",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09177",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09178",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09179",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09180",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09182",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09183",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09184",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09185",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09186",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09187",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09188",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09189",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09190",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09194",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09199",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09207",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09220",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09221",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09222",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09223",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09225",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09226",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09228",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09229",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09230",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09231",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09232",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09233",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09234",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09235",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09236",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09237",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09238",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09239",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09240",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09241",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09243",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09244",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09245",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09246",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09247",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09248",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09249",
+        "status": "MODIFIED",
+        "note": "PNC 조정 계층과 동기 종료 메시지 처리 책임이 추가됐다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09250",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09251",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09253",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09254",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09256",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09257",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09258",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09259",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09260",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09261",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09262",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09263",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09264",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09265",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09266",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09267",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09268",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09269",
+        "status": "MODIFIED",
+        "note": "중간 조정자가 전달할 정보를 PNC 비트 벡터로 명시해 전달 형식을 구체화했다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09270",
+        "status": "UNCHANGED",
+        "note": "R21-11 p.15 종료 대상 선택과 p.59 PNC 초안이 같은 ID다. 파서가 채택한 첫 정의와 R23-11 p.17을 비교하면 제목 인용만 달라졌다. 두 번째 정의는 ID 단위 평가에서 제외한다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09271",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09272",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09274",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09275",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09276",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09277",
+        "status": "UNCHANGED",
+        "note": "제목의 숫자 문헌 인용 제거로 규범 내용은 동일하다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09278",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09279",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_ModeMgm_09280",
+        "status": "DELETED",
+        "note": "R23-11에는 삭제 이력만 남았다. 조정 역할은 다른 조항에 통합됐다."
+      },
+      {
+        "req_id": "SRS_ModeMgm_09281",
+        "status": "ADDED",
+        "note": "R23-11에 새로 등장한 정의"
+      },
+      {
+        "req_id": "SRS_Wdg_12015",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12018",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12019",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12105",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12106",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12165",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12166",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12167",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_12168",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      },
+      {
+        "req_id": "SRS_Wdg_13500",
+        "status": "UNCHANGED",
+        "note": "정규화 해시 일치"
+      }
+    ],
+    "expected_parameters": {
+      "SRS_Eth_00114": [
+        "PSFP"
+      ],
+      "SRS_Eth_00160": [
+        "CAN XL"
+      ],
+      "SRS_Eth_00166": [
+        "SEv",
+        "IdsM"
+      ],
+      "SRS_Eth_00167": [
+        "PTP"
+      ],
+      "SRS_Eth_00168": [
+        "pulse per second"
+      ],
+      "SRS_Eth_00171": [
+        "layer 2",
+        "VLAN-ID"
+      ],
+      "SRS_Eth_00178": [
+        "PCP",
+        "VLAN-ID"
+      ],
+      "SRS_ModeMgm_09269": [
+        "PNC bit vector"
+      ]
+    }
+  },
+  "track2": {
+    "conflicts": [
+      {
+        "id_a": "OEM-GW-001",
+        "id_b": "SRS_Eth_00165",
+        "note": "인스턴스별 실행 중 IP 갱신을 요구하는 조항과 정면 배치된다."
+      },
+      {
+        "id_a": "OEM-GW-004",
+        "id_b": "SRS_ModeMgm_09072",
+        "note": "강제 종료 시작 권한은 BSW에만 있다."
+      },
+      {
+        "id_a": "OEM-GW-006",
+        "id_b": "SRS_Eth_00166",
+        "note": "보고 활성화와 접근 거부가 동시에 성립하면 SEv를 올려야 한다."
+      },
+      {
+        "id_a": "OEM-GW-007",
+        "id_b": "SRS_Wdg_12106",
+        "note": "안전 관련 시스템에서는 초기화로 감시기를 끌 수 없다."
+      },
+      {
+        "id_a": "OEM-GW-009",
+        "id_b": "SRS_ModeMgm_09240",
+        "note": "설정된 BswM에는 모든 PNC 통신 상태 변화를 통지해야 한다."
+      },
+      {
+        "id_a": "OEM-GW-011",
+        "id_b": "SRS_Wdg_12018",
+        "note": "Fast는 필수이며 Slow는 선택 사항이다."
+      }
+    ],
+    "non_conflicts_hard_negative": [
+      {
+        "id_a": "OEM-GW-002",
+        "id_b": "SRS_ModeMgm_09270",
+        "note": "대상 선택 서비스와 종료 절차 시작은 별개다."
+      },
+      {
+        "id_a": "OEM-GW-003",
+        "id_b": "SRS_Wdg_12015",
+        "note": "최소 설정인 주기를 유지하며 허용된 MCU별 속성을 더한다."
+      },
+      {
+        "id_a": "OEM-GW-005",
+        "id_b": "SRS_Wdg_12167",
+        "note": "API 의미를 유지하면서 전송 구현만 구체화한다."
+      },
+      {
+        "id_a": "OEM-GW-008",
+        "id_b": "SRS_Eth_00177",
+        "note": "각 큐의 알고리즘 지원 의무와 기본값 선택은 양립한다."
+      },
+      {
+        "id_a": "OEM-GW-010",
+        "id_b": "SRS_ModeMgm_09122",
+        "note": "요청을 적용하지 않으면서 별도 계층에서 감사할 수 있다."
+      },
+      {
+        "id_a": "OEM-GW-012",
+        "id_b": "SRS_Eth_00176",
+        "note": "인터페이스의 선택 API를 장착 사양에 따라 활성화한다."
+      }
+    ]
+  }
+}

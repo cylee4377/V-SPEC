@@ -220,6 +220,56 @@ html, body, [class*="css"] {
     background: rgba(255,255,255,0.08) !important;
 }
 
+/* 사양 검토 실행 전용 헤더 */
+.vspec-hero-slim {
+    background: #111317;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    padding: 28px 24px 32px;
+    margin-bottom: 20px;
+}
+.vspec-hero-slim-inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    flex-wrap: wrap;
+}
+.vspec-hero-copy {
+    flex: 1 1 440px;
+    min-width: 0;
+    word-break: keep-all;
+}
+.vspec-hero-title {
+    font-size: 34px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0 0 12px 0;
+}
+.vspec-hero-description {
+    font-size: 17px;
+    color: #9CA3AF;
+    line-height: 1.55;
+    margin: 0;
+}
+.vspec-hero-vmodel {
+    flex: 1 1 520px;
+    max-width: 610px;
+    min-width: 0;
+    margin-left: auto;
+    /* SVG 내부의 상하 여백을 헤더 패딩과 겹쳐 도형 비율을 유지한다. */
+    margin-block: -4px;
+}
+@media (max-width: 990px) {
+    .vspec-hero-slim-inner { gap: 14px; }
+    .vspec-hero-title { font-size: 28px; }
+    .vspec-hero-vmodel { max-width: 520px; margin-inline: auto; }
+}
+
 /* ===== 2. 단정한 실무 업무 헤더 바 (전 탭 공통) ===== */
 .vspec-page-header {
     background: #FAFAFB;
@@ -714,6 +764,51 @@ def run_live_pipeline(
     }
 
 
+VMODEL_SVG = (
+    '<div style="max-width:740px; margin:0 auto;">'
+    '<svg viewBox="0 0 780 215" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; display:block;">'
+    '<line x1="150" y1="36" x2="630" y2="36" stroke="#3E6AE1" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 5"/>'
+    '<line x1="230" y1="102" x2="550" y2="102" stroke="#3E6AE1" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 5"/>'
+    '<line x1="310" y1="168" x2="470" y2="168" stroke="#3E6AE1" stroke-opacity="0.9" stroke-width="1.6"/>'
+    '<path d="M150 36 L230 102 L310 168 L390 194 L470 168 L550 102 L630 36" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2" stroke-linejoin="round"/>'
+    '<rect x="330" y="90" width="120" height="24" rx="3" fill="#111317" stroke="#3E6AE1" stroke-width="1"/>'
+    '<text x="390" y="106" text-anchor="middle" fill="#93B4FF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">RTM TRACE</text>'
+    '<circle cx="150" cy="36" r="5.5" fill="#3E6AE1" stroke="#FFFFFF" stroke-width="1.5"/>'
+    '<text x="130" y="34" text-anchor="end" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">CRS</text>'
+    '<text x="130" y="49" text-anchor="end" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">고객요구사양서</text>'
+    '<circle cx="230" cy="102" r="5" fill="#111317" stroke="#FFFFFF" stroke-width="2"/>'
+    '<text x="210" y="100" text-anchor="end" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">SyRS</text>'
+    '<text x="210" y="115" text-anchor="end" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">시스템 요구사양</text>'
+    '<circle cx="310" cy="168" r="5" fill="#111317" stroke="#FFFFFF" stroke-width="2"/>'
+    '<text x="290" y="166" text-anchor="end" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">SRS</text>'
+    '<text x="290" y="181" text-anchor="end" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">SW 요구사양</text>'
+    '<circle cx="390" cy="194" r="4" fill="#3E6AE1"/>'
+    '<circle cx="470" cy="168" r="5" fill="#111317" stroke="#3E6AE1" stroke-width="2"/>'
+    '<text x="490" y="166" text-anchor="start" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">SRTS</text>'
+    '<text x="490" y="181" text-anchor="start" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">SW 시험사양</text>'
+    '<circle cx="550" cy="102" r="5" fill="#111317" stroke="#3E6AE1" stroke-width="2"/>'
+    '<text x="570" y="100" text-anchor="start" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">SyRTS</text>'
+    '<text x="570" y="115" text-anchor="start" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">시스템 시험사양</text>'
+    '<circle cx="630" cy="36" r="5.5" fill="#3E6AE1" stroke="#FFFFFF" stroke-width="1.5"/>'
+    '<text x="650" y="34" text-anchor="start" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">Q&amp;A · RTM</text>'
+    '<text x="650" y="49" text-anchor="start" fill="#9CA3AF" font-family="Pretendard, sans-serif" font-size="11">모순 검출 · 추적성</text>'
+    '</svg></div>'
+)
+
+
+def _render_workspace_hero() -> None:
+    st.markdown(
+        '<div class="vspec-hero-slim"><div class="vspec-hero-slim-inner">'
+        '<div class="vspec-hero-copy">'
+        '<div class="vspec-hero-title" role="heading" aria-level="1">자동차 사양서, 자동으로 완성하다</div>'
+        '<div class="vspec-hero-description">한·영 CRS 모순 검출 · 변경분 추출 · V-모델 4종 사양서와 추적표를 한 번에 작성합니다.</div>'
+        '</div>'
+        f'<div class="vspec-hero-vmodel" role="img" aria-label="V-모델 요구사항과 시험 사양 간 추적 관계">{VMODEL_SVG}</div>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def _render_page_header(title: str, subtitle: str, ecu_label: Optional[str] = None) -> None:
     """전 탭 상단에 통일된 단정한 실무 헤더 바를 렌더링합니다."""
     ecu_html = f'<div class="vspec-ecu-tag">대상 제어기: {_esc(ecu_label)}</div>' if ecu_label else ""
@@ -1081,11 +1176,7 @@ active_tab = st.session_state["active_tab"]
 # =====================================================================
 if active_tab == "사양 검토 실행":
     res = st.session_state.get("pipeline_result")
-    _render_page_header(
-        "사양 검토 실행",
-        "고객요구사양서(CRS)를 선택하거나 업로드하여 모순 검출, 변경분 추출, V-모델 4종 사양서 초안을 생성합니다.",
-        ecu_label=st.session_state.get("target_ecu", "EV High-Voltage BMS"),
-    )
+    _render_workspace_hero()
 
     def _restore_bms_callback() -> None:
         """위젯 생성 전 콜백에서 안전하게 EV BMS 355건 사전 검증 결과와 제어기 이름을 복원합니다."""

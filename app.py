@@ -224,61 +224,50 @@ html, body, [class*="css"] {
 .vspec-hero-slim {
     background: #111317;
     border-bottom: 1px solid rgba(255,255,255,0.10);
-    padding: 20px 24px 22px;
-    margin-bottom: 18px;
+    padding: 28px 24px 32px;
+    margin-bottom: 20px;
 }
 .vspec-hero-slim-inner {
-    width: min(100%, calc(85vw - 1.7rem));
-    max-width: 1120px;
+    width: 100%;
+    max-width: 1240px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 28px;
+    gap: 36px;
     flex-wrap: wrap;
 }
 .vspec-hero-copy {
-    flex: 1 1 380px;
+    flex: 1 1 440px;
     min-width: 0;
     word-break: keep-all;
 }
-.vspec-hero-chip {
-    display: inline-block;
-    font-size: 11.5px;
-    color: #CBD5E1;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.14);
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
 .vspec-hero-title {
-    font-size: 26px;
+    font-size: 34px;
     font-weight: 700;
     color: #FFFFFF;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    margin: 0 0 8px 0;
+    margin: 0 0 12px 0;
 }
 .vspec-hero-description {
-    font-size: 13.5px;
+    font-size: 17px;
     color: #9CA3AF;
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
 }
 .vspec-hero-vmodel {
-    flex: 1 1 400px;
-    max-width: 470px;
+    flex: 1 1 520px;
+    max-width: 610px;
     min-width: 0;
     margin-left: auto;
     /* SVG 내부의 상하 여백을 헤더 패딩과 겹쳐 도형 비율을 유지한다. */
     margin-block: -4px;
 }
 @media (max-width: 990px) {
-    .vspec-hero-slim-inner { width: 100%; gap: 14px; }
-    .vspec-hero-vmodel { margin-inline: auto; }
+    .vspec-hero-slim-inner { gap: 14px; }
+    .vspec-hero-title { font-size: 28px; }
+    .vspec-hero-vmodel { max-width: 520px; margin-inline: auto; }
 }
 
 /* ===== 2. 단정한 실무 업무 헤더 바 (전 탭 공통) ===== */
@@ -807,11 +796,10 @@ VMODEL_SVG = (
 )
 
 
-def _render_workspace_hero(ecu_label: str) -> None:
+def _render_workspace_hero() -> None:
     st.markdown(
         '<div class="vspec-hero-slim"><div class="vspec-hero-slim-inner">'
         '<div class="vspec-hero-copy">'
-        f'<div class="vspec-hero-chip">대상 제어기: {_esc(ecu_label)}</div>'
         '<div class="vspec-hero-title" role="heading" aria-level="1">자동차 사양서, 자동으로 완성하다</div>'
         '<div class="vspec-hero-description">한·영 CRS 모순 검출 · 변경분 추출 · V-모델 4종 사양서와 추적표를 한 번에 작성합니다.</div>'
         '</div>'
@@ -1188,7 +1176,7 @@ active_tab = st.session_state["active_tab"]
 # =====================================================================
 if active_tab == "사양 검토 실행":
     res = st.session_state.get("pipeline_result")
-    _render_workspace_hero(ecu_label=st.session_state.get("target_ecu", "EV High-Voltage BMS"))
+    _render_workspace_hero()
 
     def _restore_bms_callback() -> None:
         """위젯 생성 전 콜백에서 안전하게 EV BMS 355건 사전 검증 결과와 제어기 이름을 복원합니다."""

@@ -1602,6 +1602,19 @@ elif active_tab == "4종 사양서 · 추적표":
 # TAB 5: 성능 검증 · 시간 분석 (정량 성적표 · 튜닝 이력 · 2단계 재측정 슬롯)
 # =====================================================================
 elif active_tab == "성능 검증 · 시간 분석":
+    from src.eval_charts import (
+        build_ablation_chart, build_cross_domain_chart,
+        build_holdout_before_after_chart, build_time_comparison_chart,
+    )
+
+    def _show_chart(builder, *records):
+        try:
+            chart = builder(*records)
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            st.info("평가 기록이 없거나 형식이 올바르지 않아 그래프를 표시할 수 없습니다.")
+            return
+        st.altair_chart(chart, width="stretch")
+
     _render_page_header(
         "성능 검증 · 시간 분석",
         "1차 검증 정량 성적표, 5단계 튜닝 기록, 미사용 고객 문서(Hold-out) 재측정 및 사람 검수·수정 시간 분석을 확인합니다.",
@@ -1641,6 +1654,17 @@ elif active_tab == "성능 검증 · 시간 분석":
         after = _eval_data("external_holdout_metrics.json")
         bms = _eval_data("eval_metrics.json")
         obc = _eval_data("holdout_eval_metrics.json")
+
+        tuning, external = st.columns(2)
+        with tuning:
+            st.markdown("**EV BMS · 단계별 모순 재현율**")
+            _show_chart(build_ablation_chart)
+        with external:
+            st.markdown("**Track 2 · 후보 우선순위 변경 효과 (326건)**")
+            _show_chart(build_holdout_before_after_chart, before, after)
+
+        st.markdown("**검증 세트별 모순 판별·변경 분류·추적 성능**")
+        _show_chart(build_cross_domain_chart, bms, obc, after)
 
         def _pct(value):
             if value is None:
@@ -1686,7 +1710,7 @@ elif active_tab == "성능 검증 · 시간 분석":
                 st.caption(f"모순 판별 모델 gemini-4-hydrogen · 1차 약 ₩{first:,.0f} + 추가 ₩{extra:,.0f} "
                            f"= 누적 약 ₩{first + extra:,.0f}. "
                            + ("1차는 임베딩 토큰 기록이 없어 추정액을 포함합니다." if initial_cost is None else ""))
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
             st.info("외부 평가 결과 파일이 없거나 형식이 올바르지 않아 전후 비교를 표시할 수 없습니다.")
 
         st.markdown('<div class="vspec-gap-md"></div>', unsafe_allow_html=True)
@@ -1712,6 +1736,7 @@ elif active_tab == "성능 검증 · 시간 분석":
                     })
                 st.markdown("**최근 검수 결과**")
                 _review_summary(logs[-1])
+                _show_chart(build_time_comparison_chart, logs[-1])
                 st.dataframe(pd.DataFrame(history), width="stretch", hide_index=True)
                 st.caption(f"세션별 N=1 파일럿 실측 및 문헌 기준선 비교 · 누적 {len(logs)}회. "
                            "세션 수는 참여자 수가 아닙니다. 사람 검수는 경과 시간, AI 시간은 전체 실행 시간의 건수 비례 추정치입니다. "
@@ -1722,5 +1747,5 @@ elif active_tab == "성능 검증 · 시간 분석":
                 if st.button("4종 사양서 · 추적표로 이동", key="go_review"):
                     st.session_state["active_tab"] = NAV_TABS[3]
                     st.rerun()
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
             st.warning("검수 이력을 읽을 수 없습니다. 파일 형식과 읽기 권한을 확인해 주세요.")

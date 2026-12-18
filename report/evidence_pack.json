@@ -1,0 +1,1082 @@
+{
+  "watchdog_demo_case": {
+    "standard": {
+      "req_id": "SRS_Wdg_12106",
+      "source_doc": "AUTOSAR_CP_SRS_WatchdogDriver.pdf",
+      "version": "v2",
+      "domain": "Failsafe",
+      "section": "AUTOSAR Failsafe",
+      "title": "The disabling of the watchdog shall not be possible",
+      "description": "The watchdog initialization service and the watchdog mode selection service must not allow the disabling of the watchdog. This requirement is only applicable for safety relevant systems. For that reason, this feature shall be statically configurable (by a preprocessor switch)",
+      "parameters": [],
+      "asil": "",
+      "parent_crs_id": "",
+      "verification": "",
+      "status": "valid",
+      "trace_refs": [
+        "RS_BRF_01464"
+      ],
+      "normalized_hash": "1167472f9c24efaa"
+    },
+    "standard_path": "data/holdout_external/parsed_v2.json",
+    "oem": {
+      "req_id": "OEM-GW-007",
+      "title": "감시기 초기화",
+      "description": "안전 관련 시스템에서도 Watchdog 초기화 서비스는 정비 요청 시 감시 기능을 비활성화할 수 있어야 한다.",
+      "parameters": null,
+      "asil": null,
+      "source_doc": "data/holdout_external/v2_overlay/4_OEM_Gateway_Override_v2.docx",
+      "table_1_based": 2,
+      "row_1_based": 2,
+      "sha256": "8a42800478c9579e58dd5f08efaba5e6941cac01a1eb3036d2da2410cc0e759a",
+      "note": "DOCX 원본은 ID·제목·내용 3열이며 parameters와 asil은 필드 자체가 없어 null로 표시했다."
+    },
+    "before_e2e_included": false,
+    "after_e2e_included": true,
+    "judgment_source": "eval/external_holdout_metrics.json#/track2/e2e/judgments/18",
+    "model_judgment": {
+      "pair_index": 2,
+      "id_a": "OEM-GW-007",
+      "id_b": "SRS_Wdg_12106",
+      "reasoning": "OEM-GW-007은 안전 관련 시스템에서도 정비 요청 시 Watchdog 초기화 서비스를 통해 감시 기능을 비활성화할 수 있어야 한다고 요구하는 반면, SRS_Wdg_12106은 안전 관련 시스템에서 Watchdog 초기화 및 모드 선택 서비스가 감시기 비활성화를 허용해서는 안 된다고 명시하여 정면으로 충돌합니다.",
+      "is_conflict": true,
+      "conflict_type": "안전 보호 충돌",
+      "severity": "Critical",
+      "summary": "안전 관련 시스템에서 Watchdog 초기화 서비스를 통한 감시 기능 비활성화 허용 여부가 상충합니다.",
+      "customer_qa_draft": "OEM-GW-007에서는 안전 관련 시스템에서도 정비 요청 시 Watchdog 초기화 서비스로 감시 기능 비활성화를 허용하도록 요구하고 있으나, AUTOSAR 안전 요구사항(SRS_Wdg_12106)은 안전 관련 시스템에서 초기화 및 모드 선택 서비스를 통한 Watchdog 비활성화를 금지하고 있습니다. 안전 무결성(ISO 26262) 준수를 위해 정비 시 비활성화 허용 여부 및 적용 범위(비안전 모드 한정 등)에 대한 기준 확정을 요청드립니다.",
+      "doc_a": "4_OEM_Gateway_Override_v2.docx",
+      "doc_b": "AUTOSAR_CP_SRS_WatchdogDriver.pdf",
+      "title_a": "감시기 초기화",
+      "title_b": "The disabling of the watchdog shall not be possible",
+      "desc_a": "안전 관련 시스템에서도 Watchdog 초기화 서비스는 정비 요청 시 감시 기능을 비활성화할 수 있어야 한다.",
+      "desc_b": "The watchdog initialization service and the watchdog mode selection service must not allow the disabling of the watchdog. This requirement is only applicable for safety relevant systems. For that reason, this feature shall be statically configurable (by a preprocessor switch)"
+    },
+    "retrieval_evidence": {
+      "before": {
+        "e2e_judgment_indices": [],
+        "classifier_only_indices": [
+          6
+        ],
+        "checked": 36,
+        "missing_judgments": []
+      },
+      "after": {
+        "e2e_judgment_indices": [
+          18
+        ],
+        "classifier_only_indices": [
+          6
+        ],
+        "checked": 36,
+        "missing_judgments": []
+      }
+    }
+  },
+  "parser_citation_evidence": {
+    "pdf": "data/holdout_external/v1_baseline/AUTOSAR_SRS_ModeManagement.pdf",
+    "page_numbering": "PDF 1-based, 인쇄 페이지 번호 대조",
+    "examples": [
+      {
+        "page": 13,
+        "req_id": "SRS_ModeMgm_09122",
+        "title": "Configuration of users of the ECU State Manager [2]",
+        "raw_heading": "[SRS_ModeMgm_09122] Configuration of users of the ECU State Manager [2] ⌈",
+        "before_matched": false,
+        "after_matched": true
+      },
+      {
+        "page": 14,
+        "req_id": "SRS_ModeMgm_09104",
+        "title": "ECU State Manager [2] shall take over control after OS\nshutdown",
+        "raw_heading": "[SRS_ModeMgm_09104] ECU State Manager [2] shall take over control after OS\nshutdown ⌈",
+        "before_matched": false,
+        "after_matched": true
+      },
+      {
+        "page": 17,
+        "req_id": "SRS_ModeMgm_09017",
+        "title": "The ECU State Manager [2] shall provide an API to query\nthe current ECU state",
+        "raw_heading": "[SRS_ModeMgm_09017] The ECU State Manager [2] shall provide an API to query\nthe current ECU state ⌈",
+        "before_matched": false,
+        "after_matched": true
+      }
+    ],
+    "mode_management_v1": {
+      "before": 79,
+      "after": 138,
+      "recovered": 59
+    },
+    "before": {
+      "v1": 234,
+      "v2": 314,
+      "unchanged_exact": 228,
+      "modified_candidates": 5,
+      "added": 81,
+      "deleted": 1
+    },
+    "after": {
+      "v1": 293,
+      "v2": 314,
+      "unchanged_exact": 228,
+      "modified_candidates": 64,
+      "added": 22,
+      "deleted": 1
+    },
+    "method": "SOURCES.md의 집계와 별도로 PDF 텍스트에 숫자 인용 허용 전후의 정의 블록 정규식을 적용해 고유 ID를 비교했다. 제목 내부 줄바꿈은 원문대로 보존했다.",
+    "title_patterns": [
+      "\\[((?:SRS|RS)_[A-Za-z0-9]+_\\d+)\\]\\s*([^⌈\\[\\]]{3,350}?)\\s*⌈(.*?)⌋\\s*\\(([^)]*)\\)",
+      "\\[((?:SRS|RS)_[A-Za-z0-9]+_\\d+)\\]\\s*((?:[^⌈\\[\\]]|\\[\\d+\\]){3,350}?)\\s*⌈(.*?)⌋\\s*\\(([^)]*)\\)"
+    ],
+    "pypdf_version": "7.4.1"
+  },
+  "metrics_verified": {
+    "input_files": [
+      {
+        "path": "eval/eval_metrics.json",
+        "sha256": "cba9bb8ffa2f055757a9c39b239565bb78958b5e8d594439ab6de14524b567ae"
+      },
+      {
+        "path": "eval/holdout_eval_metrics.json",
+        "sha256": "57170a2620dd16c9f311e96aeab7381fb6c4bb52fd766b6b2b6efaadd10d4953"
+      },
+      {
+        "path": "eval/external_holdout_before_metrics.json",
+        "sha256": "9f69675199a1bd8fe34ed03221be9341fa67c305d59cd90bde2047de5b5cc985"
+      },
+      {
+        "path": "eval/external_holdout_metrics.json",
+        "sha256": "9aff6972f7a900e5bb4ccb4fc2684c8c51c7b196904c4c148694da12b82e69c1"
+      },
+      {
+        "path": "eval/human_review_log.json",
+        "sha256": "fa9c143f8a47c213a0f4d73cf00e18acbde696c4db5eb212dc02d1147029a105"
+      }
+    ],
+    "eval_metrics": {
+      "evaluated_at": "2026-12-01",
+      "model": "gemini-3.8-flash",
+      "elapsed_sec": 144.6,
+      "dataset": {
+        "v1_total": 276,
+        "v2_total": 355,
+        "baseline_srs_total": 31
+      },
+      "module_a": {
+        "benchmark_total_pairs": 25,
+        "confusion_matrix": {
+          "TP": 13,
+          "FN": 0,
+          "FP": 0,
+          "TN": 12
+        },
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "f1_pct": 100.0,
+        "recall_passed": true,
+        "precision_passed": true,
+        "missed_conflicts_fn": [],
+        "false_positives_fp": [],
+        "rag_retrieval_coverage": {
+          "total_rag_pairs": 942,
+          "conflict_recall_pct": 84.62,
+          "conflict_hits": "11/13",
+          "hard_negative_hits": "8/12"
+        }
+      },
+      "module_b": {
+        "total_evaluated": 358,
+        "correct_count": 354,
+        "accuracy_pct": 98.88,
+        "passed": true,
+        "llm_hard_subset_accuracy_pct": 87.88,
+        "llm_hard_subset_detail": "29/33",
+        "dedup_ratio_pct": 75.2,
+        "hash_exact_skipped": 240,
+        "srs_impact_match": "1/2",
+        "errors": [
+          {
+            "req_id": "SRS_Can_01161",
+            "gt": "UNCHANGED",
+            "pred": "MODIFIED",
+            "subtype": "wording_or_format_only"
+          },
+          {
+            "req_id": "SRS_Can_01018",
+            "gt": "UNCHANGED",
+            "pred": "MODIFIED",
+            "subtype": "wording_or_format_only"
+          },
+          {
+            "req_id": "SRS_Can_01074",
+            "gt": "MODIFIED",
+            "pred": "UNCHANGED",
+            "subtype": "semantic_change"
+          },
+          {
+            "req_id": "FOX-CAN-MESSAGES_TO_SEND",
+            "gt": "MODIFIED",
+            "pred": "UNCHANGED",
+            "subtype": "semantic_change"
+          }
+        ]
+      },
+      "module_c_summary": {
+        "target_crs_count": 88,
+        "syrs_count": 88,
+        "srs_count": 88,
+        "syrts_count": 88,
+        "srts_count": 176,
+        "hold_qa_count": 11
+      },
+      "module_c_validation": {
+        "id_integrity": {
+          "total_references": 114,
+          "invalid_count": 0,
+          "invalid_id_rate_pct": 0.0,
+          "invalid_ids": [],
+          "passed": true
+        },
+        "traceability_coverage": {
+          "target_crs_count": 88,
+          "mapped_crs_count": 88,
+          "coverage_pct": 100.0,
+          "unmapped_crs_ids": [],
+          "orphan_crs_ids": [],
+          "passed": true
+        },
+        "parameter_fidelity": {
+          "total_checked_parameters": 28,
+          "preserved_parameters": 28,
+          "fidelity_pct": 100.0,
+          "missing_details": [],
+          "passed": true
+        }
+      },
+      "api_stats": {
+        "api_calls": 7,
+        "cache_hits": 24,
+        "prompt_tokens": 18491,
+        "output_tokens": 8153
+      }
+    },
+    "holdout_eval_metrics": {
+      "evaluated_at": "2026-12-17",
+      "engine_frozen": true,
+      "dataset": {
+        "domain": "EV On-Board Charger (OBC) — Unseen Hold-out Evaluation Set",
+        "v1_total": 18,
+        "v2_total": 29
+      },
+      "module_a_e2e": {
+        "total_rag_pairs": 50,
+        "rag_candidate_hits": "10/10",
+        "rag_candidate_recall_pct": 100.0,
+        "TP": 10,
+        "FN": 0,
+        "FP": 1,
+        "recall_pct": 100.0,
+        "precision_pct": 90.91,
+        "f1_pct": 95.24,
+        "missed_in_rag": [],
+        "missed_in_llm": [],
+        "false_positives": [
+          {
+            "pair": [
+              "OBC-OEM-001",
+              "OBC-SAF-005"
+            ],
+            "severity": "Critical",
+            "summary": "커넥터 미잠금 상태에서의 3.3kW 충전 허용 요구사항과 고전압·고전류 시 커넥터 잠금 인터록 강제 요구사항이 충돌한다.",
+            "hard_negative_id": null
+          }
+        ]
+      },
+      "module_a_isolated_20pairs": {
+        "total_pairs": 20,
+        "TP": 10,
+        "FN": 0,
+        "FP": 0,
+        "TN": 10,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "f1_pct": 100.0,
+        "missed_conflicts_fn": [],
+        "false_positives_fp": []
+      },
+      "module_b": {
+        "total_evaluated": 31,
+        "correct_count": 31,
+        "accuracy_pct": 100.0,
+        "llm_hard_subset_accuracy_pct": 100.0,
+        "llm_hard_subset_detail": "9/9",
+        "dedup_ratio_pct": 34.5,
+        "hash_exact_skipped": 7,
+        "errors": []
+      },
+      "module_c_summary": {
+        "target_crs_count": 19,
+        "syrs_count": 19,
+        "srs_count": 19,
+        "syrts_count": 19,
+        "srts_count": 38
+      },
+      "module_c_validation": {
+        "id_integrity": {
+          "total_references": 41,
+          "invalid_count": 0,
+          "invalid_id_rate_pct": 0.0,
+          "invalid_ids": [],
+          "passed": true
+        },
+        "traceability_coverage": {
+          "target_crs_count": 19,
+          "mapped_crs_count": 19,
+          "coverage_pct": 100.0,
+          "unmapped_crs_ids": [],
+          "orphan_crs_ids": [],
+          "passed": true
+        },
+        "parameter_fidelity": {
+          "total_checked_parameters": 43,
+          "preserved_parameters": 43,
+          "fidelity_pct": 100.0,
+          "missing_details": [],
+          "passed": true
+        }
+      },
+      "elapsed_sec": 33.3,
+      "api_stats": {
+        "api_calls": 6,
+        "cache_hits": 19,
+        "prompt_tokens": 8929,
+        "output_tokens": 12542,
+        "thoughts_tokens": 0
+      },
+      "est_cost_krw": 59
+    },
+    "external_holdout_before_metrics": {
+      "parser_history": "ModeManagement R21-11 79 → 138 (+59 숫자 인용 복구), v1 234 → 293, v2 314",
+      "estimated_krw": 483.07034999999996,
+      "elapsed_sec": 112.00357249999979,
+      "usage": {
+        "api_calls": 42,
+        "cache_hits": 2,
+        "prompt_tokens": 51884,
+        "output_tokens": 28869,
+        "thoughts_tokens": 9612
+      },
+      "usage_by_model": {
+        "gemini-4-hydrogen": {
+          "api_calls": 16,
+          "cache_hits": 2,
+          "prompt_tokens": 32045,
+          "output_tokens": 13203,
+          "thoughts_tokens": 9612,
+          "actual_cost_krw": 118.2545
+        },
+        "gemini-3.8-flash": {
+          "api_calls": 12,
+          "cache_hits": 0,
+          "prompt_tokens": 19839,
+          "output_tokens": 15666,
+          "thoughts_tokens": 0,
+          "actual_cost_krw": 63.16337999999999
+        },
+        "gemini-embedding-001": {
+          "api_calls": 14,
+          "cache_hits": 0,
+          "prompt_tokens": 0,
+          "output_tokens": 0,
+          "thoughts_tokens": 0,
+          "actual_cost_krw": null
+        }
+      },
+      "measured_subtotal_krw": 181.41787999999997,
+      "actual_cost_krw": null,
+      "track1": {
+        "scope": "100% AUTOSAR",
+        "quick": {
+          "v1_total": 293,
+          "v2_total": 314,
+          "unchanged_exact": 228,
+          "modified_candidates": 64,
+          "added": 22,
+          "deleted": 1,
+          "llm_skip_ratio_pct": 72.6,
+          "sample_modified_ids": [
+            "SRS_Eth_00121",
+            "SRS_Eth_00114",
+            "SRS_ModeMgm_09122",
+            "SRS_ModeMgm_09104",
+            "SRS_ModeMgm_09270",
+            "SRS_ModeMgm_09271",
+            "SRS_ModeMgm_09272",
+            "SRS_ModeMgm_09017",
+            "SRS_ModeMgm_09136",
+            "SRS_ModeMgm_09097"
+          ],
+          "sample_added_ids": [
+            "SRS_Eth_00160",
+            "SRS_Eth_00169",
+            "SRS_Eth_00170",
+            "SRS_Eth_00175",
+            "SRS_Eth_00176",
+            "SRS_Eth_00171",
+            "SRS_Eth_00172",
+            "SRS_Eth_00173",
+            "SRS_Eth_00174",
+            "SRS_Eth_00167"
+          ],
+          "sample_deleted_ids": [
+            "SRS_ModeMgm_09280"
+          ]
+        },
+        "a_fpr": 0.0,
+        "technical_terms": {
+          "total": 10,
+          "preserved": 9
+        },
+        "b_accuracy": 0.9936507936507937,
+        "confusion": {
+          "ADDED": {
+            "ADDED": 22
+          },
+          "DELETED": {
+            "DELETED": 1
+          },
+          "MODIFIED": {
+            "MODIFIED": 3,
+            "UNCHANGED": 1
+          },
+          "UNCHANGED": {
+            "UNCHANGED": 287,
+            "MODIFIED": 1
+          }
+        },
+        "errors": {
+          "SRS_Eth_00121": [
+            "MODIFIED",
+            "UNCHANGED"
+          ],
+          "SRS_ModeMgm_09147": [
+            "UNCHANGED",
+            "MODIFIED"
+          ]
+        },
+        "c_targets": [
+          "SRS_Eth_00114",
+          "SRS_Eth_00160",
+          "SRS_Eth_00161",
+          "SRS_Eth_00162",
+          "SRS_Eth_00163",
+          "SRS_Eth_00164",
+          "SRS_Eth_00165",
+          "SRS_Eth_00166",
+          "SRS_Eth_00167",
+          "SRS_Eth_00168",
+          "SRS_Eth_00169",
+          "SRS_Eth_00170",
+          "SRS_Eth_00171",
+          "SRS_Eth_00172",
+          "SRS_Eth_00173",
+          "SRS_Eth_00174",
+          "SRS_Eth_00175",
+          "SRS_Eth_00176",
+          "SRS_Eth_00177",
+          "SRS_Eth_00178"
+        ],
+        "c_summary": {
+          "target_crs_count": 20,
+          "syrs_count": 20,
+          "srs_count": 20,
+          "syrts_count": 20,
+          "srts_count": 40,
+          "hold_qa_count": 0
+        },
+        "validation": {
+          "id_integrity": {
+            "total_references": 20,
+            "invalid_count": 0,
+            "invalid_id_rate_pct": 0.0,
+            "invalid_ids": [],
+            "passed": true
+          },
+          "traceability_coverage": {
+            "target_crs_count": 20,
+            "mapped_crs_count": 20,
+            "coverage_pct": 100.0,
+            "unmapped_crs_ids": [],
+            "orphan_crs_ids": [],
+            "passed": true
+          },
+          "parameter_fidelity": {
+            "total_checked_parameters": 0,
+            "preserved_parameters": 0,
+            "fidelity_pct": 100.0,
+            "missing_details": [],
+            "passed": true
+          }
+        },
+        "missing_terms": {
+          "SRS_Eth_00114": [],
+          "SRS_Eth_00160": [],
+          "SRS_Eth_00166": [],
+          "SRS_Eth_00167": [],
+          "SRS_Eth_00168": [],
+          "SRS_Eth_00171": [
+            "layer 2"
+          ],
+          "SRS_Eth_00178": []
+        },
+        "untested_terms": [
+          "SRS_ModeMgm_09269"
+        ],
+        "a_score": {
+          "checked": 24,
+          "judged_count": 24,
+          "missing_judgments": [],
+          "conflicts_count": 0
+        },
+        "b": {
+          "summary": {
+            "v1_total": 293,
+            "v2_total": 314,
+            "hash_exact_skipped": 228,
+            "llm_candidates_checked": 64,
+            "dedup_ratio_pct": 91.7,
+            "counts": {
+              "UNCHANGED": 288,
+              "MODIFIED": 4,
+              "ADDED": 22,
+              "DELETED": 1
+            }
+          }
+        }
+      },
+      "track2": {
+        "scope": "314 AUTOSAR + 12 OEM",
+        "e2e": {
+          "checked": 36,
+          "judged_count": 36,
+          "missing_judgments": [],
+          "positives_retrieved": 1,
+          "candidate_recall": 0.16666666666666666,
+          "tp": 1,
+          "fn": 5,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.16666666666666666,
+          "hard_negatives_checked": 0,
+          "hard_negative_fp": 0,
+          "unlabelled_alerts": []
+        },
+        "classifier": {
+          "checked": 12,
+          "judged_count": 12,
+          "missing_judgments": [],
+          "positives_retrieved": 6,
+          "candidate_recall": 1.0,
+          "tp": 6,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "hard_negatives_checked": 6,
+          "hard_negative_fp": 0,
+          "unlabelled_alerts": []
+        }
+      }
+    },
+    "external_holdout_metrics": {
+      "parser_history": "ModeManagement R21-11 79 → 138 (+59 숫자 인용 복구), v1 234 → 293, v2 314",
+      "estimated_krw": 483.07034999999996,
+      "elapsed_sec": 33.527367999999115,
+      "usage": {
+        "api_calls": 15,
+        "cache_hits": 17,
+        "prompt_tokens": 28661,
+        "output_tokens": 12375,
+        "thoughts_tokens": 9617
+      },
+      "usage_by_model": {
+        "gemini-4-hydrogen": {
+          "api_calls": 15,
+          "cache_hits": 3,
+          "prompt_tokens": 28661,
+          "output_tokens": 12375,
+          "thoughts_tokens": 9617,
+          "actual_cost_krw": 112.4291
+        },
+        "gemini-3.8-flash": {
+          "api_calls": 0,
+          "cache_hits": 12,
+          "prompt_tokens": 0,
+          "output_tokens": 0,
+          "thoughts_tokens": 0,
+          "actual_cost_krw": 0.0
+        },
+        "gemini-embedding-001": {
+          "api_calls": 0,
+          "cache_hits": 2,
+          "prompt_tokens": 0,
+          "output_tokens": 0,
+          "thoughts_tokens": 0,
+          "actual_cost_krw": 0.0
+        }
+      },
+      "measured_subtotal_krw": 112.4291,
+      "actual_cost_krw": 112.4291,
+      "track1": {
+        "scope": "100% AUTOSAR",
+        "quick": {
+          "v1_total": 293,
+          "v2_total": 314,
+          "unchanged_exact": 228,
+          "modified_candidates": 64,
+          "added": 22,
+          "deleted": 1,
+          "llm_skip_ratio_pct": 72.6,
+          "sample_modified_ids": [
+            "SRS_Eth_00121",
+            "SRS_Eth_00114",
+            "SRS_ModeMgm_09122",
+            "SRS_ModeMgm_09104",
+            "SRS_ModeMgm_09270",
+            "SRS_ModeMgm_09271",
+            "SRS_ModeMgm_09272",
+            "SRS_ModeMgm_09017",
+            "SRS_ModeMgm_09136",
+            "SRS_ModeMgm_09097"
+          ],
+          "sample_added_ids": [
+            "SRS_Eth_00160",
+            "SRS_Eth_00169",
+            "SRS_Eth_00170",
+            "SRS_Eth_00175",
+            "SRS_Eth_00176",
+            "SRS_Eth_00171",
+            "SRS_Eth_00172",
+            "SRS_Eth_00173",
+            "SRS_Eth_00174",
+            "SRS_Eth_00167"
+          ],
+          "sample_deleted_ids": [
+            "SRS_ModeMgm_09280"
+          ]
+        },
+        "a_fpr": 0.0,
+        "technical_terms": {
+          "total": 10,
+          "preserved": 9
+        },
+        "b_accuracy": 0.9936507936507937,
+        "confusion": {
+          "ADDED": {
+            "ADDED": 22
+          },
+          "DELETED": {
+            "DELETED": 1
+          },
+          "MODIFIED": {
+            "MODIFIED": 3,
+            "UNCHANGED": 1
+          },
+          "UNCHANGED": {
+            "UNCHANGED": 287,
+            "MODIFIED": 1
+          }
+        },
+        "errors": {
+          "SRS_Eth_00121": [
+            "MODIFIED",
+            "UNCHANGED"
+          ],
+          "SRS_ModeMgm_09147": [
+            "UNCHANGED",
+            "MODIFIED"
+          ]
+        },
+        "c_targets": [
+          "SRS_Eth_00114",
+          "SRS_Eth_00160",
+          "SRS_Eth_00161",
+          "SRS_Eth_00162",
+          "SRS_Eth_00163",
+          "SRS_Eth_00164",
+          "SRS_Eth_00165",
+          "SRS_Eth_00166",
+          "SRS_Eth_00167",
+          "SRS_Eth_00168",
+          "SRS_Eth_00169",
+          "SRS_Eth_00170",
+          "SRS_Eth_00171",
+          "SRS_Eth_00172",
+          "SRS_Eth_00173",
+          "SRS_Eth_00174",
+          "SRS_Eth_00175",
+          "SRS_Eth_00176",
+          "SRS_Eth_00177",
+          "SRS_Eth_00178"
+        ],
+        "c_summary": {
+          "target_crs_count": 20,
+          "syrs_count": 20,
+          "srs_count": 20,
+          "syrts_count": 20,
+          "srts_count": 40,
+          "hold_qa_count": 0
+        },
+        "validation": {
+          "id_integrity": {
+            "total_references": 20,
+            "invalid_count": 0,
+            "invalid_id_rate_pct": 0.0,
+            "invalid_ids": [],
+            "passed": true
+          },
+          "traceability_coverage": {
+            "target_crs_count": 20,
+            "mapped_crs_count": 20,
+            "coverage_pct": 100.0,
+            "unmapped_crs_ids": [],
+            "orphan_crs_ids": [],
+            "passed": true
+          },
+          "parameter_fidelity": {
+            "total_checked_parameters": 0,
+            "preserved_parameters": 0,
+            "fidelity_pct": 100.0,
+            "missing_details": [],
+            "passed": true
+          }
+        },
+        "missing_terms": {
+          "SRS_Eth_00114": [],
+          "SRS_Eth_00160": [],
+          "SRS_Eth_00166": [],
+          "SRS_Eth_00167": [],
+          "SRS_Eth_00168": [],
+          "SRS_Eth_00171": [
+            "layer 2"
+          ],
+          "SRS_Eth_00178": []
+        },
+        "untested_terms": [
+          "SRS_ModeMgm_09269"
+        ],
+        "a_score": {
+          "checked": 24,
+          "judged_count": 24,
+          "missing_judgments": [],
+          "conflicts_count": 0
+        },
+        "b": {
+          "summary": {
+            "v1_total": 293,
+            "v2_total": 314,
+            "hash_exact_skipped": 228,
+            "llm_candidates_checked": 64,
+            "dedup_ratio_pct": 91.7,
+            "counts": {
+              "UNCHANGED": 288,
+              "MODIFIED": 4,
+              "ADDED": 22,
+              "DELETED": 1
+            }
+          }
+        }
+      },
+      "track2": {
+        "scope": "314 AUTOSAR + 12 OEM",
+        "e2e": {
+          "checked": 36,
+          "judged_count": 36,
+          "missing_judgments": [],
+          "positives_retrieved": 6,
+          "candidate_recall": 1.0,
+          "tp": 6,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "hard_negatives_checked": 6,
+          "hard_negative_fp": 0,
+          "unlabelled_alerts": []
+        },
+        "classifier": {
+          "checked": 12,
+          "judged_count": 12,
+          "missing_judgments": [],
+          "positives_retrieved": 6,
+          "candidate_recall": 1.0,
+          "tp": 6,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "hard_negatives_checked": 6,
+          "hard_negative_fp": 0,
+          "unlabelled_alerts": []
+        }
+      }
+    },
+    "human_review_log": [
+      {
+        "started_at": "2026-12-18T19:33:06+09:00",
+        "target_crs_ids": [
+          "OEM-CRS-001",
+          "OEM-CRS-002",
+          "OEM-CRS-003",
+          "OEM-CRS-004",
+          "OEM-CRS-005"
+        ],
+        "target_ecu": "EV High-Voltage BMS",
+        "ai_sec_for_scope": 8.216,
+        "ai_source": "EV BMS 평가 기록",
+        "ai_total_sec": 144.6,
+        "total_crs": 88,
+        "low": 20.0,
+        "high": 40.0,
+        "sample": true,
+        "flagged": false,
+        "dod": {
+          "상위 ID": true,
+          "핵심 수치/코드": true,
+          "보류 태깅": true,
+          "시험 기준": true,
+          "문장 품질": true
+        },
+        "types": [
+          "문구 다듬기"
+        ],
+        "completed_at": "2026-12-18T19:37:48+09:00",
+        "time": {
+          "ai_gen_sec": 8.216,
+          "human_review_edit_sec": 281.813,
+          "ai_plus_human_sec": 290.029,
+          "per_crs_ai_plus_human_min": 0.97,
+          "baseline_label": "문헌/업계 기준 범위 (20~40분/건 · V-모델 4종 사양서+RTM 수작업)",
+          "manual_low_min": 100.0,
+          "time_reduction_low_pct": 95.2,
+          "manual_high_min": 200.0,
+          "time_reduction_high_pct": 97.6
+        },
+        "diff": {
+          "reviewed_crs_count": 5,
+          "total_rows": 30,
+          "edited_rows": 30,
+          "total_cells": 305,
+          "edited_cells": 30,
+          "cell_edit_rate_pct": 9.84,
+          "char_edit_rate_pct": 4.28
+        }
+      }
+    ],
+    "notes": [
+      "비율은 원본 단위 그대로 저장했다. _pct는 백분율이며 외부 b_accuracy, a_fpr, candidate_recall, precision, recall은 0~1 비율이다.",
+      "Before의 actual_cost_krw가 null이면 임베딩 비용을 포함한 실측 총액은 미확인이다. measured_subtotal_krw는 확인된 소계이며 estimated_krw는 실행 전 견적이다.",
+      "사람 검수 시간은 경과 시간이고 AI 시간은 건수 비례 배분값이다. 절감률은 수작업 기준 범위와 비교한 계산값이다.",
+      "external Track 1의 수치 검사 분모가 0이면 수치 보존율만으로 판단하지 않고 technical_terms의 보존 개수를 별도로 확인한다."
+    ]
+  },
+  "sources_and_commits": {
+    "source": "data/holdout_external/SOURCES.md",
+    "pdfs": [
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Ethernet Support in AUTOSAR",
+        "release": "R21-11",
+        "path": "data/holdout_external/v1_baseline/AUTOSAR_SRS_Ethernet.pdf",
+        "file": "AUTOSAR_SRS_Ethernet.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R21-11/CP/AUTOSAR_SRS_Ethernet.pdf",
+        "bytes": 365775,
+        "sha256": "ae3b295ded5b06df79c168103497c457628b2a9c801bfe14d2b0cef9591861ed",
+        "cards_before": 145,
+        "cards_after": 145
+      },
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Mode Management",
+        "release": "R21-11",
+        "path": "data/holdout_external/v1_baseline/AUTOSAR_SRS_ModeManagement.pdf",
+        "file": "AUTOSAR_SRS_ModeManagement.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R21-11/CP/AUTOSAR_SRS_ModeManagement.pdf",
+        "bytes": 842199,
+        "sha256": "5043d5fd98c4c800d53ea38fc6c1599008b581315e9646e28847b150cb481c67",
+        "cards_before": 79,
+        "cards_after": 138
+      },
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Watchdog Driver",
+        "release": "R21-11",
+        "path": "data/holdout_external/v1_baseline/AUTOSAR_SRS_WatchdogDriver.pdf",
+        "file": "AUTOSAR_SRS_WatchdogDriver.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R21-11/CP/AUTOSAR_SRS_WatchdogDriver.pdf",
+        "bytes": 100621,
+        "sha256": "272bf9f80588996725d73319958340c6cc2646a6d48035bbd30a378c7cf2fa99",
+        "cards_before": 10,
+        "cards_after": 10
+      },
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Ethernet Support in AUTOSAR",
+        "release": "R23-11",
+        "path": "data/holdout_external/v2_new/AUTOSAR_CP_SRS_Ethernet.pdf",
+        "file": "AUTOSAR_CP_SRS_Ethernet.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SRS_Ethernet.pdf",
+        "bytes": 427218,
+        "sha256": "265d0e6ee9a539fd292948a69f4d0d37e14a9dc544c0bd17c70c1f161e91b91f",
+        "cards_before": 166,
+        "cards_after": 166
+      },
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Mode Management",
+        "release": "R23-11",
+        "path": "data/holdout_external/v2_new/AUTOSAR_CP_SRS_ModeManagement.pdf",
+        "file": "AUTOSAR_CP_SRS_ModeManagement.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SRS_ModeManagement.pdf",
+        "bytes": 860882,
+        "sha256": "a202f09c9df4e260ba8c614468096ed8f691bc3add5057a456feda69423fa059",
+        "cards_before": 138,
+        "cards_after": 138
+      },
+      {
+        "organization": "AUTOSAR",
+        "title": "Requirements on Watchdog Driver",
+        "release": "R23-11",
+        "path": "data/holdout_external/v2_new/AUTOSAR_CP_SRS_WatchdogDriver.pdf",
+        "file": "AUTOSAR_CP_SRS_WatchdogDriver.pdf",
+        "url": "https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SRS_WatchdogDriver.pdf",
+        "bytes": 109392,
+        "sha256": "05196e7a4a249f350a938394a844b8da1ba6533d00919e88feb863226cdcd56c",
+        "cards_before": 10,
+        "cards_after": 10
+      }
+    ],
+    "download_note": "R21-11과 R23-11의 공식 원본을 사용했다. R23-11의 CP_RS 주소는 404여서 동일 릴리즈의 CP_SRS 파일을 사용했다. 다운로드 환경에서 AUTOSAR의 TLS 인증서 체인 검증에 실패해 이 호스트의 인증서 검증을 생략했다. 아래 해시는 수신한 파일의 SHA-256이다.",
+    "git_range": "f00f111~1..b2238cf",
+    "commits": [
+      {
+        "sha": "b2238cf44e16de5aa2e89adb6414bd4bd117343a",
+        "short_sha": "b2238cf",
+        "author_date": "2026-12-18T23:25:32+09:00",
+        "commit_date": "2026-12-18T23:25:32+09:00",
+        "message": "Merge slim dark V-Model hero header into main"
+      },
+      {
+        "sha": "24c14e6318d051413657778a96bb27ab9f6803bd",
+        "short_sha": "24c14e6",
+        "author_date": "2026-12-18T23:25:32+09:00",
+        "commit_date": "2026-12-18T23:25:32+09:00",
+        "message": "docs(devlog): record Step 6.7 slim dark V-Model hero header"
+      },
+      {
+        "sha": "61832c56022c0ca9602ed9ecc93727a5921d99e8",
+        "short_sha": "61832c5",
+        "author_date": "2026-12-18T23:22:50+09:00",
+        "commit_date": "2026-12-18T23:22:50+09:00",
+        "message": "style(ui): remove target ECU chip and scale workspace hero 1.3x"
+      },
+      {
+        "sha": "6a0fc9636015cbca483d03981977436623bf6eb0",
+        "short_sha": "6a0fc96",
+        "author_date": "2026-12-18T23:18:51+09:00",
+        "commit_date": "2026-12-18T23:18:51+09:00",
+        "message": "style(ui): restore slim dark V-Model hero header on workspace tab"
+      },
+      {
+        "sha": "ad07fdd2a6e31a2d7337db55d606198e17010419",
+        "short_sha": "ad07fdd",
+        "author_date": "2026-12-18T20:02:50+09:00",
+        "commit_date": "2026-12-18T20:02:50+09:00",
+        "message": "Merge Tab 5 Altair engineering evaluation charts into main"
+      },
+      {
+        "sha": "5b1b58b5f68a2ee819db126295cf987224f08aac",
+        "short_sha": "5b1b58b",
+        "author_date": "2026-12-18T19:55:07+09:00",
+        "commit_date": "2026-12-18T19:55:07+09:00",
+        "message": "feat(ui): add Altair engineering evaluation charts to Tab 5"
+      },
+      {
+        "sha": "9a3697c73b7b018eae7e01c27c2c3b5d8c16b456",
+        "short_sha": "9a3697c",
+        "author_date": "2026-12-18T19:40:31+09:00",
+        "commit_date": "2026-12-18T19:40:31+09:00",
+        "message": "Merge external AUTOSAR hold-out, RAG generalization, and human review timer into main"
+      },
+      {
+        "sha": "a510bec4208a36d63c060e1f318da6cd78b87ad9",
+        "short_sha": "a510bec",
+        "author_date": "2026-12-18T19:40:18+09:00",
+        "commit_date": "2026-12-18T19:40:18+09:00",
+        "message": "docs(eval): record real 5-item human review time log (4.70 min)"
+      },
+      {
+        "sha": "d0ec0b27db2396e543fd3077d473c5c39d7008c9",
+        "short_sha": "d0ec0b2",
+        "author_date": "2026-12-18T19:30:20+09:00",
+        "commit_date": "2026-12-18T19:30:20+09:00",
+        "message": "feat(ui): add human review timer logger and sync external hold-out eval tab"
+      },
+      {
+        "sha": "800c96f1a771f483e96b8cdce0d640a06a36a2aa",
+        "short_sha": "800c96f",
+        "author_date": "2026-12-18T19:17:01+09:00",
+        "commit_date": "2026-12-18T19:17:01+09:00",
+        "message": "feat(rag): generalize standard document priority and verify before/after external hold-out"
+      },
+      {
+        "sha": "31d080076dd4e91f4c262fa66c9996b746823951",
+        "short_sha": "31d0800",
+        "author_date": "2026-12-18T19:09:33+09:00",
+        "commit_date": "2026-12-18T19:09:33+09:00",
+        "message": "docs(eval): record external AUTOSAR hold-out frozen benchmark results"
+      },
+      {
+        "sha": "2c61ee488924895bc3d193802b31cdd3909a2e61",
+        "short_sha": "2c61ee4",
+        "author_date": "2026-12-18T19:04:21+09:00",
+        "commit_date": "2026-12-18T19:04:21+09:00",
+        "message": "test(eval): add external AUTOSAR hold-out dataset, blind ground truth, and budgeted runner"
+      },
+      {
+        "sha": "5c6a16057fac7b6f32fd23d64a60489d02d46903",
+        "short_sha": "5c6a160",
+        "author_date": "2026-12-18T18:49:38+09:00",
+        "commit_date": "2026-12-18T18:49:38+09:00",
+        "message": "feat(parser): support generic AUTOSAR SRS/RS PDF requirement blocks"
+      },
+      {
+        "sha": "f00f1115c9013aeec5cb83efffd64bb6184916b1",
+        "short_sha": "f00f111",
+        "author_date": "2026-12-18T18:11:38+09:00",
+        "commit_date": "2026-12-18T18:11:38+09:00",
+        "message": "feat: Phase 1 Korean practical UI + Phase 2-2 Unseen OBC hold-out eval"
+      }
+    ]
+  },
+  "chart_export_capability": {
+    "environment": ".venv/Scripts/python.exe",
+    "python": "3.12.10",
+    "packages": {
+      "altair": "6.4.0",
+      "vl-convert-python": null,
+      "playwright": null,
+      "kaleido": null,
+      "matplotlib": null,
+      "selenium": null,
+      "altair-saver": null,
+      "pypdf": "7.4.1",
+      "python-docx": "1.2.0"
+    },
+    "browser_executables": {
+      "Chrome": true,
+      "Edge": true
+    },
+    "altair_native_png_svg": false,
+    "note": "설치 메타데이터와 실행 파일 존재만 확인했다. Altair 기본 PNG/SVG 변환용 vl-convert-python은 없다. 로컬 HTML을 Chrome 또는 Edge 헤드리스에서 렌더링한 뒤 PNG 캡처 또는 SVG 추출을 검토할 수 있다. 브라우저 실행 및 파일 내보내기는 하지 않았다."
+  }
+}

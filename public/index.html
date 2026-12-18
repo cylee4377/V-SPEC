@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-SPEC — 자동차 제어기 요구사양서 검토 워크벤치</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- 2px Top Scroll Progress Bar -->
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+    </div>
+
+    <!-- Sticky Glass Horizontal Top Navigation (68px) -->
+    <header class="topnav" role="banner">
+      <div class="topnav-inner">
+        <!-- Left: Brand Logo & Wordmark -->
+        <div class="topnav-left">
+          <button id="brand-home-btn" class="brand-btn" type="button" title="사양 검토 실행으로 이동">
+            <svg class="brand-logo" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+              <rect width="30" height="30" rx="8" fill="#EFF6FF" stroke="rgba(0,85,255,0.18)" />
+              <path d="M7.5 8.5L15 22.5L22.5 8.5" stroke="#0055FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <line x1="8" y1="15.5" x2="22" y2="15.5" stroke="#3285FF" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span class="brand-wordmark">V-SPEC</span>
+          </button>
+        </div>
+
+        <!-- Center: 5 Primary Workbench Navigation Links -->
+        <nav class="topnav-center" aria-label="주 탐색 메뉴">
+          <button class="nav-item active" data-tab="run" type="button">
+            <span class="nav-label">사양 검토 실행</span>
+          </button>
+          <button class="nav-item" data-tab="conflicts" type="button">
+            <span class="nav-label">모순 검출 · 고객 질의</span>
+            <span id="nav-badge-conflicts" class="nav-count danger">0</span>
+          </button>
+          <button class="nav-item" data-tab="diff" type="button">
+            <span class="nav-label">변경분 · 영향도</span>
+            <span id="nav-badge-diff" class="nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="specs" type="button">
+            <span class="nav-label">사양서 · 추적표</span>
+            <span id="nav-badge-specs" class="nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="eval" type="button">
+            <span class="nav-label">성능 검증 · 시간 분석</span>
+          </button>
+        </nav>
+
+        <!-- Right: About Link, Compact API Badge, Active ECU, Theme Toggle, Mobile Hamburger -->
+        <div class="topnav-right">
+          <button class="nav-item nav-about-btn" data-tab="about" type="button" title="프로젝트 소개 (단축키 6)">
+            <span class="nav-label">프로젝트 소개</span>
+            <span class="nav-ext-arrow" aria-hidden="true">↗</span>
+          </button>
+          <span class="topnav-divider" aria-hidden="true"></span>
+          <span id="api-status-pill" class="status-pill muted" title="서버 API 연결 상태">
+            <span class="dot"></span>
+            <span id="api-status-text">API 확인 중</span>
+          </span>
+          <span id="topbar-ecu-badge" class="ecu-pill" title="현재 활성 제어기">EV High-Voltage BMS</span>
+          <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="라이트 / 다크 모드 전환" aria-label="테마 전환">
+            <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span id="theme-toggle-label">다크</span>
+          </button>
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="메뉴 열기" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer & Backdrop -->
+    <div id="mobile-drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside id="mobile-drawer" class="mobile-drawer" aria-label="모바일 탐색 메뉴">
+      <div class="drawer-header">
+        <span class="brand-wordmark">V-SPEC</span>
+        <button id="mobile-drawer-close" class="icon-btn" type="button" aria-label="메뉴 닫기">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <nav class="drawer-nav">
+        <button class="drawer-item nav-item active" data-tab="run" type="button">
+          <span>사양 검토 실행</span><kbd>1</kbd>
+        </button>
+        <button class="drawer-item nav-item" data-tab="conflicts" type="button">
+          <span>모순 검출 · 고객 질의</span><span id="drawer-badge-conflicts" class="nav-count danger">0</span>
+        </button>
+        <button class="drawer-item nav-item" data-tab="diff" type="button">
+          <span>변경분 · 영향도</span><span id="drawer-badge-diff" class="nav-count">0</span>
+        </button>
+        <button class="drawer-item nav-item" data-tab="specs" type="button">
+          <span>사양서 · 추적표</span><span id="drawer-badge-specs" class="nav-count">0</span>
+        </button>
+        <button class="drawer-item nav-item" data-tab="eval" type="button">
+          <span>성능 검증 · 시간 분석</span><kbd>5</kbd>
+        </button>
+        <button class="drawer-item nav-item" data-tab="about" type="button">
+          <span>프로젝트 소개 ↗</span><kbd>6</kbd>
+        </button>
+      </nav>
+      <div class="drawer-footer">
+        <div class="drawer-meta-row">
+          <span class="drawer-meta-label">활성 제어기</span>
+          <span id="drawer-mode-pill" class="badge info">사전 스냅샷</span>
+        </div>
+        <div id="drawer-ecu-name" class="drawer-ecu-name">EV High-Voltage BMS</div>
+        <div class="drawer-shortcuts">
+          <span><kbd>1</kbd>–<kbd>6</kbd> 이동</span>
+          <span><kbd>/</kbd> 검색</span>
+          <span><kbd>J</kbd>/<kbd>K</kbd> 탐색</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Scrollable Content Canvas -->
+    <main id="main-viewport" class="main-viewport" tabindex="-1">
+      <div id="view-root" class="view-root">
+        <div class="initial-loader">
+          <div class="spinner"></div>
+          <p>V-SPEC 워크벤치 데이터를 불러오는 중입니다...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Live Analysis Overlay (Honest Observable Stages Only) -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner lg" id="loading-spinner"></div>
+      <h3 id="loading-title">실시간 AI 요구사양 검토 실행 중</h3>
+      <p id="loading-desc">입력 데이터를 구조화한 뒤 서버 API로 분석을 요청합니다.</p>
+      <ol class="loading-stages" id="loading-stages">
+        <li data-stage="1"><span class="stage-dot"></span><span>1. 입력 문서 파싱 및 구조화</span></li>
+        <li data-stage="2"><span class="stage-dot"></span><span>2. AI 분석 요청 중 <strong id="loading-elapsed" class="mono">00:00</strong></span></li>
+        <li data-stage="3"><span class="stage-dot"></span><span id="loading-stage3-label">3. 분석 완료 / 결과 반영</span></li>
+      </ol>
+      <div class="loading-meta" id="loading-meta"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Optional CDN Libraries (graceful offline fallbacks built into app.js) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script defer src="./ecu_visual.js"></script>
+  <script defer src="./req_graph.js"></script>
+  <script defer src="./rtm_flow.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

@@ -478,3 +478,20 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
 * **실제 사용자 5건 실측 완료 (`eval/human_review_log.json`)**:
   * 대상: `OEM-CRS-001`~`005` (EV BMS 5건, 4종 사양서 + RTM 총 30행 · 305셀)
   * 실측 결과: 사람 검수·수정 **4.70분** (AI 생성 비례 추정 8.2초 포함 **건당 0.97분**), 수정 셀 **30/305 (9.84%)**, 문자 편집률 **4.28%**, 문헌 기준(20~40분/건) 대비 **95.2% ~ 97.6% 단축**.
+
+
+---
+
+## [2026-12-18] Step 6.6 — `성능 검증 · 시간 분석` 탭 실무형 Altair 그래프 4종 추가
+
+### 1. 반영 내역 (`src/eval_charts.py` 신규, `app.py` Tab 5 단독 수정, API 비용 ₩0)
+* **V-SPEC 톤앤매너 Altair 차트 빌더 (`src/eval_charts.py`)**: `#171A20` 차콜 · `#3E6AE1` 블루 · `#6B7280` 슬레이트 팔레트, 한국어 툴팁, 막대/포인트 수치 라벨 적용(신규 패키지 추가 없음).
+  1. `build_ablation_chart()`: EV BMS 모듈 A 5단계 튜닝 재현율 곡선(`38.5% → 100.0%`) + 목표 `85%` 기준선.
+  2. `build_holdout_before_after_chart()`: 실제 외부 AUTOSAR 326건 Before(`16.67%`) → After(`100.0%`) RAG 포함률·E2E 재현율 비교 막대.
+  3. `build_cross_domain_chart()`: 조정 BMS(355건) · 합성 OBC(29건) · 실제 외부 AUTOSAR(314/326건) 4개 핵심 지표 그룹 막대.
+  4. `build_time_comparison_chart()`: 수작업 문헌 기준(`100~200분`) vs AI 생성(`0.14분`) + 사람 검수·수정 실측(`4.70분`) 수평 누적 막대(`eval/human_review_log.json` 실시간 연동).
+* **Tab 1~4 및 백엔드 무변경**: 첫 화면(`사양 검토 실행`)은 홍보성 없는 작업 화면 그대로 유지.
+
+### 2. 검증 결과 (`.venv\Scripts\python.exe`, API 호출 0회)
+* 4개 차트 Vega-Lite 스키마 및 실측 수치 일치 검증: **4/4 PASS**
+* `streamlit.testing.v1.AppTest` 전체 5개 탭 및 Tab 5 차트 렌더링: **예외 0건 (`PASS`)**

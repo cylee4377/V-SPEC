@@ -47,13 +47,55 @@
     }, 3200);
   }
 
-  function setLoading(visible, title = "", desc = "", meta = "") {
+  let loadingIntervalId = null;
+  let loadingStartMs = 0;
+
+  function formatMmSs(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function setLoadingStage(stageNum, stage3Text = null, isError = false) {
+    const list = document.getElementById("loading-stages");
+    if (!list) return;
+    list.querySelectorAll("li").forEach((li) => {
+      const n = Number(li.dataset.stage);
+      li.classList.remove("active", "done", "error");
+      if (n < stageNum) li.classList.add("done");
+      else if (n === stageNum) li.classList.add(isError ? "error" : stageNum === 3 ? "done" : "active");
+    });
+    if (stage3Text) {
+      const s3 = document.getElementById("loading-stage3-label");
+      if (s3) s3.textContent = stage3Text;
+    }
+    const spinner = document.getElementById("loading-spinner");
+    if (spinner) spinner.style.display = stageNum === 3 ? "none" : "";
+  }
+
+  function setLoading(visible, title = "", desc = "", meta = "", stageNum = 1) {
     const ov = document.getElementById("loading-overlay");
     if (!ov) return;
     ov.classList.toggle("hidden", !visible);
     if (title) document.getElementById("loading-title").textContent = title;
     if (desc) document.getElementById("loading-desc").textContent = desc;
     document.getElementById("loading-meta").textContent = meta || "";
+
+    if (loadingIntervalId) {
+      clearInterval(loadingIntervalId);
+      loadingIntervalId = null;
+    }
+    if (visible) {
+      loadingStartMs = Date.now();
+      const elClock = document.getElementById("loading-elapsed");
+      if (elClock) elClock.textContent = "00:00";
+      setLoadingStage(stageNum, "3. 분석 완료 / 결과 반영", false);
+      loadingIntervalId = setInterval(() => {
+        const el = document.getElementById("loading-elapsed");
+        if (el) el.textContent = formatMmSs((Date.now() - loadingStartMs) / 1000);
+      }, 500);
+    }
   }
 
   // Highlight parameters, units, ASIL, hex codes, and prohibition/condition keywords
@@ -168,12 +210,14 @@
     uploadV2Name: "",
 
     // Screen 2: Conflicts
+    conflictViewMode: "compare", // compare | graph
     conflictFilter: "all", // all | critical | unreviewed | confirmed
     conflictQuery: "",
     selectedConflictIdx: 0,
     conflictReviews: {}, // key -> { status: "미검토"|"확정"|"오탐 제외", qa: string }
 
     // Screen 3: Diff
+    diffViewMode: "redline", // redline | graph
     diffFilter: "MODIFIED", // ALL | MODIFIED | ADDED | DELETED | UNCHANGED
     diffQuery: "",
     diffSort: { key: "status", dir: "asc" },
@@ -181,10 +225,12 @@
     syncScroll: true,
 
     // Screen 4: Specs & Review Timer
+    specsViewMode: "table", // table | flow
     specDocTab: "rtm", // rtm | syrs | srs | syrts | srts
     specQuery: "",
     specHoldOnly: false,
     selectedSpecRowId: null,
+    selectedSpecCrsId: null,
     sampleGroup: "A", // A | B | C | ALL
     timer: {
       running: false,
@@ -460,31 +506,36 @@
     setLoading(
       true,
       `${targetEcu} 실시간 AI 검토 실행 중`,
-      "1단계 해시 Diff → Gemini 모순 검출·변경 요약 → V-모델 4종 사양서·추적표를 생성하고 있습니다.",
-      `모델: ${model} · 대상: v1 ${v1Cards.length}건 / v2 ${v2Cards.length}건`
+      "입력 요구사항 카드를 검증하고 서버 API로 실시간 분석을 요청합니다.",
+      `모델: ${model} · 대상: v1 ${v1Cards.length}건 / v2 ${v2Cards.length}건`,
+      1
     );
     try {
+      const payload = JSON.stringify({
+        target_ecu: targetEcu,
+        v1_cards: v1Cards,
+        v2_cards: v2Cards,
+        model,
+        max_items: Math.min(20, v2Cards.length),
+      });
+      setLoadingStage(2);
       const resp = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          target_ecu: targetEcu,
-          v1_cards: v1Cards,
-          v2_cards: v2Cards,
-          model,
-          max_items: Math.min(20, v2Cards.length),
-        }),
+        body: payload,
       });
       const json = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         throw new Error(json.error || `HTTP ${resp.status} 오류`);
       }
+      setLoadingStage(3, "3. 분석 완료 · 결과 반영 중", false);
       activateDataset(json);
       const hasConflicts = (json?.res_a?.conflicts || []).length > 0;
       window.VSPEC_ECU_VISUAL?.setAnalysisState?.(hasConflicts ? "conflict" : "complete");
       showToast(`${targetEcu} 실시간 검토 완료 (${json.elapsed_sec}초 · 약 ₩${json.est_cost_krw})`, "success");
       switchTab("conflicts");
     } catch (err) {
+      setLoadingStage(3, "3. 오류 발생", true);
       window.VSPEC_ECU_VISUAL?.setAnalysisState?.("idle");
       showToast(`실시간 분석 실패: ${err.message}`, "error");
     } finally {
@@ -1071,8 +1122,289 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. Screen 2: 모순 검출 · 고객 질의
+  // 6. Screen 2: 모순 검출 · 고객 질의 (Evidence-Verified SVG Links + Graph View)
   // ------------------------------------------------------------------------
+  let activeConflictLinkCleanup = null;
+
+  function unmountVisualModules() {
+    if (activeConflictLinkCleanup) {
+      activeConflictLinkCleanup();
+      activeConflictLinkCleanup = null;
+    }
+    try { window.VSPEC_ECU_VISUAL?.unmount?.(); } catch {}
+    try { window.VSPEC_REQ_GRAPH?.unmount?.(); } catch {}
+    try { window.VSPEC_RTM_FLOW?.unmount?.(); } catch {}
+  }
+
+  function getReviewedConflictIds() {
+    const conflicts = state.activeData?.res_a?.conflicts || [];
+    const out = [];
+    conflicts.forEach((c, idx) => {
+      if (state.conflictReviews[idx]?.status && state.conflictReviews[idx].status !== "미검토") {
+        if (c.id_a) out.push(c.id_a);
+        if (c.id_b) out.push(c.id_b);
+      }
+    });
+    return out;
+  }
+
+  function mountReqGraph(mountEl, initialMode, selectedId) {
+    if (!mountEl) return;
+    if (typeof window.VSPEC_REQ_GRAPH?.mount !== "function") {
+      mountEl.innerHTML = `
+        <div class="viz-fallback">
+          <strong>요구사항 관계도 모듈(req_graph.js)을 준비 중입니다</strong>
+          <p style="margin:0;font-size:13.5px;">목록 보기로 전환하여 모든 모순·변경분 검토 기능을 즉시 사용하실 수 있습니다.</p>
+        </div>`;
+      return;
+    }
+    window.VSPEC_REQ_GRAPH.mount(mountEl, state.activeData, {
+      initialMode,
+      selectedId,
+      reviewedIds: getReviewedConflictIds(),
+      onJumpConflict: (conflictIdxOrId) => {
+        const list = state.activeData?.res_a?.conflicts || [];
+        if (typeof conflictIdxOrId === "number" && conflictIdxOrId >= 0 && conflictIdxOrId < list.length) {
+          state.selectedConflictIdx = conflictIdxOrId;
+        } else if (typeof conflictIdxOrId === "string") {
+          const found = list.findIndex((c) => c.id_a === conflictIdxOrId || c.id_b === conflictIdxOrId);
+          if (found >= 0) state.selectedConflictIdx = found;
+        }
+        state.conflictViewMode = "compare";
+        switchTab("conflicts");
+      },
+      onJumpDiff: (reqId) => {
+        if (reqId) {
+          state.selectedDiffId = reqId;
+          state.diffFilter = "ALL";
+        }
+        state.diffViewMode = "redline";
+        switchTab("diff");
+      },
+      onJumpSpec: (crsId, docTab = "rtm") => {
+        if (crsId) state.selectedSpecCrsId = crsId;
+        if (docTab) state.specDocTab = docTab;
+        state.specsViewMode = "table";
+        switchTab("specs");
+      },
+    });
+  }
+
+  const EVIDENCE_TOKEN_REGEX =
+    /[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|us|µs|s|Hz|kHz|MHz|kbps|Mbps|KB|MB|℃|°C|Ω|%)|0x[0-9A-Fa-f]+|ISO\s*\d+(?:-\d+)?|ASIL-[ABCD]|NRC\s*0x[0-9A-Fa-f]+|\b(?:STANDBY|ERROR|HVIL|Bus-Off|SecurityAccess|Freeze-frame|debounce|contactor|fuse|interlock|ISR|queue|Flash|callback|shutoff|warning)\b|퓨즈|컨택터|디바운스|인터록|차단|경고|즉시|금지|유지|중단|감쇄|복구/gi;
+
+  function normalizeUnitFamily(token) {
+    const m = String(token || "").match(/(mV|V|mA|A|ms|us|µs|s|Hz|kHz|MHz|KB|MB|℃|°C|Ω|%)/i);
+    if (!m) return null;
+    const u = m[1].toLowerCase();
+    if (u === "mv" || u === "v") return "volt";
+    if (u === "ma" || u === "a") return "amp";
+    if (u === "ms" || u === "us" || u === "µs" || u === "s") return "time";
+    if (u === "kb" || u === "mb") return "mem";
+    if (u === "℃" || u === "°c") return "temp";
+    return u;
+  }
+
+  function findTokenSpan(text, token) {
+    if (!text || !token) return null;
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*");
+    const m = new RegExp(escaped, "i").exec(text);
+    return m ? { start: m.index, end: m.index + m[0].length, matched: m[0] } : null;
+  }
+
+  function findVerifiedConflictLinks(item, textA, textB) {
+    const evidence = `${item?.summary || ""} ${item?.reasoning || ""}`;
+    if (!evidence.trim() || !textA || !textB) return [];
+
+    const rawEvidenceTokens = evidence.match(EVIDENCE_TOKEN_REGEX) || [];
+    const uniqueEv = [];
+    const seen = new Set();
+    for (const tok of rawEvidenceTokens) {
+      const clean = tok.trim();
+      const key = clean.toLowerCase().replace(/\s+/g, "");
+      if (clean.length >= 2 && !seen.has(key)) {
+        seen.add(key);
+        uniqueEv.push(clean);
+      }
+    }
+
+    const inA = [];
+    const inB = [];
+    for (const tok of uniqueEv) {
+      const spA = findTokenSpan(textA, tok);
+      const spB = findTokenSpan(textB, tok);
+      if (spA) inA.push({ tok, span: spA, family: normalizeUnitFamily(tok), alsoOther: Boolean(spB) });
+      if (spB) inB.push({ tok, span: spB, family: normalizeUnitFamily(tok), alsoOther: Boolean(spA) });
+    }
+    if (!inA.length || !inB.length) return [];
+
+    const links = [];
+    const usedA = new Set();
+    const usedB = new Set();
+
+    const overlaps = (span, usedSpans) =>
+      usedSpans.some((u) => !(span.end <= u.start || span.start >= u.end));
+    const usedSpansA = [];
+    const usedSpansB = [];
+
+    // Pass 1: Same physical unit family with differing values (e.g., 4.20V <-> 4.25V, 20ms <-> 10ms)
+    for (const a of inA) {
+      if (!a.family || usedA.has(a.tok.toLowerCase()) || overlaps(a.span, usedSpansA)) continue;
+      const b = inB.find(
+        (cand) =>
+          cand.family === a.family &&
+          cand.tok.toLowerCase().replace(/\s+/g, "") !== a.tok.toLowerCase().replace(/\s+/g, "") &&
+          !usedB.has(cand.tok.toLowerCase()) &&
+          !overlaps(cand.span, usedSpansB)
+      );
+      if (b) {
+        links.push({ tokenA: a.tok, spanA: a.span, tokenB: b.tok, spanB: b.span });
+        usedA.add(a.tok.toLowerCase());
+        usedB.add(b.tok.toLowerCase());
+        usedSpansA.push(a.span);
+        usedSpansB.push(b.span);
+        if (links.length >= 3) return links;
+      }
+    }
+
+    // Pass 2: Distinct side-specific evidence tokens verified in AI summary/reasoning
+    const uniqA = inA.filter((x) => !x.alsoOther && !usedA.has(x.tok.toLowerCase()));
+    const uniqB = inB.filter((x) => !x.alsoOther && !usedB.has(x.tok.toLowerCase()));
+    for (const a of uniqA) {
+      if (overlaps(a.span, usedSpansA)) continue;
+      const b = uniqB.find((cand) => !usedB.has(cand.tok.toLowerCase()) && !overlaps(cand.span, usedSpansB));
+      if (b) {
+        links.push({ tokenA: a.tok, spanA: a.span, tokenB: b.tok, spanB: b.span });
+        usedA.add(a.tok.toLowerCase());
+        usedB.add(b.tok.toLowerCase());
+        usedSpansA.push(a.span);
+        usedSpansB.push(b.span);
+        if (links.length >= 3) break;
+      }
+    }
+
+    return links;
+  }
+
+  function renderLinkedText(rawText, links, side, sevClass) {
+    const text = String(rawText || "");
+    const circled = ["①", "②", "③", "④", "⑤"];
+    const spans = links
+      .map((ln, idx) => ({ idx, span: side === "A" ? ln.spanA : ln.spanB }))
+      .filter((x) => x.span)
+      .sort((a, b) => a.span.start - b.span.start);
+
+    if (!spans.length) {
+      return highlightConditions(text).html;
+    }
+
+    let out = "";
+    let cursor = 0;
+    for (const { idx, span } of spans) {
+      if (span.start < cursor) continue;
+      out += highlightConditions(text.slice(cursor, span.start)).html;
+      const num = circled[idx] || String(idx + 1);
+      out += `<mark class="conflict-link-mark ${sevClass}" data-link-id="${idx}" data-side="${side}" tabindex="0" title="연결 근거 ${idx + 1}"><span class="conflict-link-num">${num}</span>${escapeHtml(span.matched)}</mark>`;
+      cursor = span.end;
+    }
+    out += highlightConditions(text.slice(cursor)).html;
+    return out;
+  }
+
+  function wireConflictLinkOverlay(links, sevClass) {
+    const bodyEl = document.getElementById("compare-linked-body");
+    const svgEl = document.getElementById("conflict-link-svg");
+    const paneA = document.getElementById("conflict-pane-a");
+    const paneB = document.getElementById("conflict-pane-b");
+    if (!bodyEl || !svgEl || !links.length) return;
+
+    let activeLinkId = null;
+
+    const drawLines = () => {
+      if (!bodyEl.isConnected) return;
+      if (window.innerWidth <= 960) {
+        svgEl.innerHTML = "";
+        return;
+      }
+      const rootRect = bodyEl.getBoundingClientRect();
+      const paneARect = paneA ? paneA.getBoundingClientRect() : rootRect;
+      const paneBRect = paneB ? paneB.getBoundingClientRect() : rootRect;
+      const parts = [];
+
+      links.forEach((_, idx) => {
+        const mA = bodyEl.querySelector(`mark[data-link-id="${idx}"][data-side="A"]`);
+        const mB = bodyEl.querySelector(`mark[data-link-id="${idx}"][data-side="B"]`);
+        if (!mA || !mB) return;
+        const rA = mA.getBoundingClientRect();
+        const rB = mB.getBoundingClientRect();
+        // Skip if scrolled out of pane vertical viewport
+        if (rA.bottom < paneARect.top + 4 || rA.top > paneARect.bottom - 4) return;
+        if (rB.bottom < paneBRect.top + 4 || rB.top > paneBRect.bottom - 4) return;
+
+        const x1 = rA.right - rootRect.left;
+        const y1 = rA.top + rA.height / 2 - rootRect.top;
+        const x2 = rB.left - rootRect.left;
+        const y2 = rB.top + rB.height / 2 - rootRect.top;
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const cx1 = x1 + Math.max(28, (x2 - x1) * 0.36);
+        const cx2 = x2 - Math.max(28, (x2 - x1) * 0.36);
+
+        const stateCls = activeLinkId === null ? "" : activeLinkId === idx ? "active" : "dimmed";
+        parts.push(
+          `<path class="conflict-link-path ${sevClass} ${stateCls}" data-svg-link="${idx}" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${y1.toFixed(1)}, ${cx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" />`,
+          `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3" fill="${sevClass === "critical" ? "var(--critical)" : "var(--blue)"}" opacity="${activeLinkId === null || activeLinkId === idx ? "0.9" : "0.25"}" />`,
+          `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3" fill="${sevClass === "critical" ? "var(--critical)" : "var(--blue)"}" opacity="${activeLinkId === null || activeLinkId === idx ? "0.9" : "0.25"}" />`,
+          `<rect class="conflict-link-badge-bg ${sevClass}" x="${(midX - 11).toFixed(1)}" y="${(midY - 9).toFixed(1)}" width="22" height="18" rx="9" opacity="${activeLinkId === null || activeLinkId === idx ? "1" : "0.35"}" />`,
+          `<text class="conflict-link-badge-txt ${sevClass}" x="${midX.toFixed(1)}" y="${(midY + 3.5).toFixed(1)}" text-anchor="middle" opacity="${activeLinkId === null || activeLinkId === idx ? "1" : "0.35"}">↔</text>`
+        );
+      });
+      svgEl.innerHTML = parts.join("");
+    };
+
+    const setHighlight = (linkId) => {
+      activeLinkId = linkId;
+      bodyEl.querySelectorAll("mark.conflict-link-mark").forEach((m) => {
+        const id = Number(m.dataset.linkId);
+        m.classList.toggle("active", linkId !== null && id === linkId);
+        m.classList.toggle("dimmed", linkId !== null && id !== linkId);
+      });
+      drawLines();
+    };
+
+    bodyEl.querySelectorAll("mark.conflict-link-mark").forEach((m) => {
+      const id = Number(m.dataset.linkId);
+      m.addEventListener("mouseenter", () => setHighlight(id));
+      m.addEventListener("mouseleave", () => setHighlight(null));
+      m.addEventListener("focus", () => setHighlight(id));
+      m.addEventListener("blur", () => setHighlight(null));
+    });
+
+    let rafId = null;
+    const scheduleDraw = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(drawLines);
+    };
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(scheduleDraw);
+      ro.observe(bodyEl);
+    }
+    window.addEventListener("resize", scheduleDraw);
+    paneA?.addEventListener("scroll", scheduleDraw, { passive: true });
+    paneB?.addEventListener("scroll", scheduleDraw, { passive: true });
+    scheduleDraw();
+
+    activeConflictLinkCleanup = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", scheduleDraw);
+      paneA?.removeEventListener("scroll", scheduleDraw);
+      paneB?.removeEventListener("scroll", scheduleDraw);
+    };
+  }
+
   function getFilteredConflicts() {
     const list = state.activeData?.res_a?.conflicts || [];
     const q = state.conflictQuery.trim().toLowerCase();
@@ -1096,16 +1428,37 @@
     const unrevCnt = all.filter((_, i) => (state.conflictReviews[i]?.status || "미검토") === "미검토").length;
     const confCnt = all.filter((_, i) => state.conflictReviews[i]?.status === "확정").length;
 
+    const headerHtml = `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">모순 검출 · 고객 질의 (${all.length}건)</h1>
+          <p class="page-desc">문서 간 상충 요구사항을 좌우 원문 비교로 확인하고 고객 Q&A를 확정합니다. (<kbd>J</kbd>/<kbd>K</kbd>로 항목 이동)</p>
+        </div>
+        <div class="view-switch" role="tablist" aria-label="모순 보기 모드">
+          <button class="view-switch-btn ${state.conflictViewMode === "compare" ? "active" : ""}" data-cview="compare" type="button" role="tab">목록 · 비교 보기</button>
+          <button class="view-switch-btn ${state.conflictViewMode === "graph" ? "active" : ""}" data-cview="graph" type="button" role="tab">관계도 보기</button>
+        </div>
+      </div>
+    `;
+
+    if (state.conflictViewMode === "graph") {
+      return `${headerHtml}<div id="conflicts-graph-mount" class="viz-mount-frame"></div>`;
+    }
+
     const filtered = getFilteredConflicts();
     let active = filtered.find((c) => c._idx === state.selectedConflictIdx) || filtered[0] || null;
     if (active) state.selectedConflictIdx = active._idx;
 
     let detailHtml = `<div class="card"><div class="card-body"><p style="color:var(--text-secondary)">조건에 해당하는 모순 항목이 없습니다.</p></div></div>`;
     if (active) {
-      const hlA = highlightConditions(active.desc_a || active.title_a);
-      const hlB = highlightConditions(active.desc_b || active.title_b);
+      const textA = active.desc_a || active.title_a || "";
+      const textB = active.desc_b || active.title_b || "";
+      const hlA = highlightConditions(textA);
+      const hlB = highlightConditions(textB);
       const sevClass = (active.severity || "Major").toLowerCase();
-      const totalMarks = hlA.hits.length + hlB.hits.length;
+      const verifiedLinks = findVerifiedConflictLinks(active, textA, textB);
+      const linkedHtmlA = renderLinkedText(textA, verifiedLinks, "A", sevClass);
+      const linkedHtmlB = renderLinkedText(textB, verifiedLinks, "B", sevClass);
 
       detailHtml = `
         <div class="card">
@@ -1114,53 +1467,71 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="badge ${sevClass}">${escapeHtml(active.severity)}</span>
                 <span class="badge info">${escapeHtml(active.conflict_type || "요구사항 충돌")}</span>
-                <span class="badge">핵심 수치·조건 ${totalMarks}개 강조</span>
+                <span class="badge">AI 검출 후보</span>
+                ${
+                  verifiedLinks.length
+                    ? `<span class="badge ok">근거 연결 ${verifiedLinks.length}쌍 확인됨</span>`
+                    : `<span class="badge">추상 로직 상충</span>`
+                }
               </div>
-              <h3 class="card-title" style="margin-top:6px;">${escapeHtml(active.id_a)} ↔ ${escapeHtml(active.id_b)}</h3>
+              <h3 class="card-title" style="margin-top:8px;">${escapeHtml(active.id_a)} ↔ ${escapeHtml(active.id_b)}</h3>
             </div>
             <button id="btn-export-qa-xlsx" class="btn btn-sm" type="button">고객 질의서 Excel 저장</button>
           </div>
-          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
-            <!-- Draftable Compare Unified Side-by-Side Frame -->
-            <div class="compare-frame">
-              <div class="compare-header">
+          <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Verified Evidence Side-by-Side Compare Frame with SVG Bezier Link Overlay -->
+            <div class="compare-frame compare-linked-wrap">
+              <div class="compare-linked-header">
                 <div class="compare-col-head">
                   <strong class="mono">${escapeHtml(active.id_a)}</strong>
                   <span class="badge">${escapeHtml(active.doc_a || "문서 A")}</span>
                 </div>
+                <div class="compare-gutter-head" aria-hidden="true">↔</div>
                 <div class="compare-col-head">
                   <strong class="mono">${escapeHtml(active.id_b)}</strong>
                   <span class="badge">${escapeHtml(active.doc_b || "문서 B")}</span>
                 </div>
               </div>
-              <div class="compare-body">
-                <div class="compare-pane">
-                  <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(active.title_a || "")}</div>
-                  <div>${hlA.html}</div>
+              <div id="compare-linked-body" class="compare-linked-body">
+                <div id="conflict-pane-a" class="compare-pane">
+                  <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(active.title_a || "")}</div>
+                  <div>${linkedHtmlA}</div>
                   <div class="chip-row">${hlA.hits.map((h) => `<span class="chip">${escapeHtml(h)}</span>`).join("")}</div>
                 </div>
-                <div class="compare-pane">
-                  <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(active.title_b || "")}</div>
-                  <div>${hlB.html}</div>
+                <div class="compare-linked-gutter" aria-hidden="true"></div>
+                <div id="conflict-pane-b" class="compare-pane">
+                  <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(active.title_b || "")}</div>
+                  <div>${linkedHtmlB}</div>
                   <div class="chip-row">${hlB.hits.map((h) => `<span class="chip">${escapeHtml(h)}</span>`).join("")}</div>
                 </div>
+                <svg id="conflict-link-svg" class="conflict-link-svg" aria-hidden="true"></svg>
               </div>
+              ${
+                verifiedLinks.length
+                  ? `<div class="conflict-abstract-note"><span>강조된 상충 구절(①~)에 마우스를 올리거나 키보드 포커스 시 대응 구절과 연결선이 강조됩니다.</span><span class="mono">${verifiedLinks.map((l, i) => `①②③④⑤`[i] + " " + escapeHtml(l.tokenA) + " ↔ " + escapeHtml(l.tokenB)).join(" · ")}</span></div>`
+                  : `<div class="conflict-abstract-note"><span>추상 로직 상충 · 하단 AI 판단 근거 참조 (근거가 불명확한 임의 수치 연결은 생략됨)</span></div>`
+              }
             </div>
 
-            <!-- AI Reasoning Block -->
-            <div class="card" style="background:var(--bg-subtle);box-shadow:none;">
-              <div class="card-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
-                <div><strong style="font-size:12.5px;">충돌 요약</strong><p style="margin:2px 0 0;font-size:13px;">${escapeHtml(active.summary)}</p></div>
-                <div><strong style="font-size:12.5px;">기술 판단 근거 · 설계 영향</strong><p style="margin:2px 0 0;font-size:12.5px;color:var(--text-secondary);">${escapeHtml(active.reasoning || "-")}</p></div>
+            <!-- AI Reasoning Block (Clearly marked as AI Candidate) -->
+            <div class="ai-candidate-box">
+              <div class="ai-candidate-head">
+                <strong style="font-size:13.5px;">AI 판단 근거 · 설계 영향</strong>
+                <span class="badge info">AI 검출 후보 · 엔지니어 검증 필요</span>
               </div>
+              <div><strong style="font-size:13px;">충돌 요약</strong><p style="margin:3px 0 0;font-size:14px;">${escapeHtml(active.summary)}</p></div>
+              <div><strong style="font-size:13px;">기술 판단 근거</strong><p style="margin:3px 0 0;font-size:13.5px;color:var(--text-secondary);">${escapeHtml(active.reasoning || "-")}</p></div>
             </div>
 
-            <!-- Inline Customer Q&A Editor & Review Decision -->
-            <div style="display:flex;flex-direction:column;gap:8px;">
+            <!-- Engineer Final Review & Customer Q&A Editor -->
+            <div class="human-decision-box">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <label for="qa-editor" style="font-size:13px;font-weight:700;">고객사(OEM) 확인 질의 초안</label>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <select id="conflict-status-select" class="select" style="width:auto;padding:5px 10px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <label for="qa-editor" style="font-size:14.5px;font-weight:700;">엔지니어 최종 검토 · 고객사(OEM) 확인 질의 초안</label>
+                  <span class="badge ok">엔지니어 최종 판단</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <select id="conflict-status-select" class="select" style="width:auto;padding:6px 12px;">
                     <option value="미검토" ${active._rev.status === "미검토" ? "selected" : ""}>미검토</option>
                     <option value="확정" ${active._rev.status === "확정" ? "selected" : ""}>질의 확정</option>
                     <option value="오탐 제외" ${active._rev.status === "오탐 제외" ? "selected" : ""}>오탐 제외</option>
@@ -1176,13 +1547,7 @@
     }
 
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">모순 검출 · 고객 질의 (${all.length}건)</h1>
-          <p class="page-desc">문서 간 상충 요구사항을 좌우 원문 비교로 확인하고 고객 Q&A를 확정합니다. (<kbd>J</kbd>/<kbd>K</kbd>로 항목 이동)</p>
-        </div>
-      </div>
-
+      ${headerHtml}
       <div class="master-detail">
         <div class="issue-list-card">
           <div class="issue-list-controls">
@@ -1211,7 +1576,7 @@
                     <div class="issue-summary-preview">${escapeHtml(c.summary)}</div>
                   </button>`;
               })
-              .join("") || `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px;">검색 결과가 없습니다.</div>`}
+              .join("") || `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">검색 결과가 없습니다.</div>`}
           </div>
         </div>
         <div>${detailHtml}</div>
@@ -1220,6 +1585,19 @@
   }
 
   function bindScreenConflicts() {
+    document.querySelectorAll("[data-cview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.conflictViewMode = btn.dataset.cview;
+        renderActiveView();
+      });
+    });
+
+    if (state.conflictViewMode === "graph") {
+      const activeC = (state.activeData?.res_a?.conflicts || [])[state.selectedConflictIdx];
+      mountReqGraph(document.getElementById("conflicts-graph-mount"), "conflicts", activeC?.id_a || null);
+      return;
+    }
+
     document.querySelectorAll("[data-cfilter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.conflictFilter = btn.dataset.cfilter;
@@ -1254,6 +1632,14 @@
       renderActiveView();
     });
     document.getElementById("btn-export-qa-xlsx")?.addEventListener("click", exportIntegratedExcel);
+
+    // Wire verified SVG Bezier link overlay
+    const filtered = getFilteredConflicts();
+    const active = filtered.find((c) => c._idx === state.selectedConflictIdx) || filtered[0] || null;
+    if (active) {
+      const links = findVerifiedConflictLinks(active, active.desc_a || active.title_a || "", active.desc_b || active.title_b || "");
+      wireConflictLinkOverlay(links, (active.severity || "Major").toLowerCase());
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -1375,13 +1761,25 @@
     const srsImpacts = state.activeData?.res_b?.srs_impacts || [];
     const changedCnt = counts.MODIFIED + counts.ADDED + counts.DELETED;
 
-    return `
+    const headerHtml = `
       <div class="page-header">
         <div>
           <h1 class="page-title">변경분 · 영향도 분석 (비교 ${items.length}건 · 변경 ${changedCnt}건)</h1>
           <p class="page-desc">행 클릭 시 아래에서 구판(v1)↔신판(v2) Redline 비교와 하위 사양서 Suspect-Link 체인을 확인합니다.</p>
         </div>
+        <div class="view-switch" role="tablist" aria-label="변경분 보기 모드">
+          <button class="view-switch-btn ${state.diffViewMode === "redline" ? "active" : ""}" data-dview="redline" type="button" role="tab">목록 · Redline 보기</button>
+          <button class="view-switch-btn ${state.diffViewMode === "graph" ? "active" : ""}" data-dview="graph" type="button" role="tab">관계도 보기</button>
+        </div>
       </div>
+    `;
+
+    if (state.diffViewMode === "graph") {
+      return `${headerHtml}<div id="diff-graph-mount" class="viz-mount-frame"></div>`;
+    }
+
+    return `
+      ${headerHtml}
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <div class="pill-bar">
@@ -1467,6 +1865,18 @@
   }
 
   function bindScreenDiff() {
+    document.querySelectorAll("[data-dview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.diffViewMode = btn.dataset.dview;
+        renderActiveView();
+      });
+    });
+
+    if (state.diffViewMode === "graph") {
+      mountReqGraph(document.getElementById("diff-graph-mount"), "diff", state.selectedDiffId || null);
+      return;
+    }
+
     document.querySelectorAll("[data-dfilter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.diffFilter = btn.dataset.dfilter;
@@ -1603,8 +2013,11 @@
     state.timer.intervalId = setInterval(() => {
       if (!state.timer.paused) {
         state.timer.elapsedSec = (Date.now() - state.timer.startMs - state.timer.accumulatedPauseMs) / 1000;
+        const formatted = formatSec(state.timer.elapsedSec);
         const clk = document.getElementById("timer-clock-display");
-        if (clk) clk.textContent = formatSec(state.timer.elapsedSec);
+        if (clk) clk.textContent = formatted;
+        const stickyClk = document.getElementById("sticky-timer-clock");
+        if (stickyClk) stickyClk.textContent = formatted;
       }
     }, 500);
     renderActiveView();
@@ -1842,14 +2255,41 @@
       });
 
     const vNodeActive = { rtm: "RTM", syrs: "SyRS", srs: "SRS", syrts: "SyRTS", srts: "SRTS" }[state.specDocTab] || "RTM";
+    const selectedCrsLabel = state.selectedSpecCrsId ? ` · 선택 CRS: ${state.selectedSpecCrsId}` : "";
+
+    const stickyReviewBarHtml = state.timer.running
+      ? `
+        <div class="review-sticky-bar" role="status" aria-live="polite">
+          <div class="review-sticky-left">
+            <span class="review-sticky-dot ${state.timer.paused ? "paused" : ""}" aria-hidden="true"></span>
+            <strong>${state.timer.paused ? "검수 일시정지됨" : "검수 진행 중"}</strong>
+            <span class="review-sticky-sep">|</span>
+            <span id="sticky-timer-clock" class="review-sticky-clock">${formatSec(state.timer.elapsedSec)}</span>
+            <span class="review-sticky-sep">|</span>
+            <span>검수 대상 <strong>${diffStats.reviewed_crs_count}건</strong></span>
+            <span class="review-sticky-sep">|</span>
+            <span>수정 <strong>${diffStats.edited_cells}셀</strong></span>
+          </div>
+          <div class="review-sticky-actions">
+            <button id="btn-sticky-pause" class="btn btn-sm" type="button">${state.timer.paused ? "재개" : "일시정지"}</button>
+            <button id="btn-sticky-save" class="btn btn-primary btn-sm" type="button">검수 완료</button>
+          </div>
+        </div>`
+      : "";
 
     return `
+      ${stickyReviewBarHtml}
+
       <div class="page-header">
         <div>
           <h1 class="page-title">사양서 · 추적표 (V-Model 4종 + RTM)</h1>
           <p class="page-desc">셀을 직접 클릭해 인라인 편집할 수 있으며, 수정 내용은 검수 타이머의 편집률과 Excel 내보내기에 즉시 반영됩니다.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div class="view-switch" role="tablist" aria-label="사양서 보기 모드">
+            <button class="view-switch-btn ${state.specsViewMode === "table" ? "active" : ""}" data-sview="table" type="button" role="tab">표 보기</button>
+            <button class="view-switch-btn ${state.specsViewMode === "flow" ? "active" : ""}" data-sview="flow" type="button" role="tab">추적 관계 보기</button>
+          </div>
           <button id="btn-export-xlsx" class="btn btn-primary btn-sm" type="button">통합 Excel(.xlsx) 저장</button>
           <button id="btn-export-json" class="btn btn-sm" type="button">JSON 내보내기</button>
         </div>
@@ -1857,7 +2297,7 @@
 
       <!-- Collapsible Interactive V-Model Trace View -->
       <details class="accordion" style="margin-bottom:16px;">
-        <summary>인터랙티브 V-모델 추적 뷰 열기 (현재 활성 계층: ${escapeHtml(vNodeActive)})</summary>
+        <summary>인터랙티브 V-모델 추적 뷰 열기 (현재 활성 계층: ${escapeHtml(vNodeActive)}${escapeHtml(selectedCrsLabel)})</summary>
         <div class="accordion-body">
           ${renderLiveVModelSvg(vNodeActive)}
         </div>
@@ -1959,8 +2399,12 @@
         </div>
       </div>
 
+      ${
+        state.specsViewMode === "flow"
+          ? `<div id="specs-flow-mount" class="viz-mount-frame"></div>`
+          : `
       <!-- Inline Editable Data Table -->
-      <div class="table-wrap" style="max-height:500px;overflow-y:auto;">
+      <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
         <table class="data-table">
           <thead>
             <tr>${cols.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("")}</tr>
@@ -1968,27 +2412,41 @@
           <tbody>
             ${filteredRows
               .map(({ row, orig, idx }) => {
+                const cid = state.specDocTab === "rtm" ? row.crs_id : row.parent_crs_id;
+                let rowHasEdit = false;
                 const cells = cols
                   .map((col) => {
                     const rawVal = Array.isArray(row[col.key]) ? row[col.key].join(", ") : String(row[col.key] ?? "");
                     const origVal = Array.isArray(orig[col.key]) ? orig[col.key].join(", ") : String(orig[col.key] ?? "");
-                    const edited = rawVal !== origVal;
+                    const edited = rawVal.trim() !== origVal.trim();
+                    if (edited) rowHasEdit = true;
                     if (col.editable) {
-                      return `<td class="editable-cell ${edited ? "edited" : ""}" contenteditable="true" data-ridx="${idx}" data-field="${col.key}">${escapeHtml(rawVal)}</td>`;
+                      return `<td class="editable-cell ${edited ? "edited cell-edited" : ""}" contenteditable="true" data-ridx="${idx}" data-field="${col.key}">${escapeHtml(rawVal)}</td>`;
                     }
                     return `<td class="mono" style="white-space:nowrap;">${escapeHtml(rawVal)}</td>`;
                   })
                   .join("");
-                return `<tr>${cells}</tr>`;
+                const isSelected = Boolean(cid && cid === state.selectedSpecCrsId);
+                return `<tr class="${rowHasEdit ? "row-edited" : ""} ${isSelected ? "row-selected" : ""}" data-spec-crs="${escapeHtml(cid || "")}">${cells}</tr>`;
               })
               .join("") || `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--text-muted);padding:20px;">표시할 항목이 없습니다.</td></tr>`}
           </tbody>
         </table>
-      </div>
+      </div>`
+      }
     `;
   }
 
   function bindScreenSpecs() {
+    document.querySelectorAll("[data-sview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.specsViewMode = btn.dataset.sview;
+        renderActiveView();
+      });
+    });
+    document.getElementById("btn-sticky-pause")?.addEventListener("click", togglePauseTimer);
+    document.getElementById("btn-sticky-save")?.addEventListener("click", saveHumanReviewLog);
+
     document.getElementById("btn-export-xlsx")?.addEventListener("click", exportIntegratedExcel);
     document.getElementById("btn-export-json")?.addEventListener("click", () => {
       downloadBlob(JSON.stringify(state.activeData, null, 2), "VSPEC_Result.json", "application/json;charset=utf-8");
@@ -2043,19 +2501,64 @@
       }
     });
 
-    // Inline cell editing
-    document.querySelectorAll(".editable-cell").forEach((cell) => {
-      cell.addEventListener("blur", () => {
-        const ridx = Number(cell.dataset.ridx);
-        const field = cell.dataset.field;
-        const val = cell.textContent.trim();
-        const rows = state.activeData?.res_c?.[state.specDocTab];
-        if (rows && rows[ridx]) {
-          rows[ridx][field] = val;
-          renderActiveView();
+    if (state.specsViewMode === "flow") {
+      const mountEl = document.getElementById("specs-flow-mount");
+      if (mountEl) {
+        if (typeof window.VSPEC_RTM_FLOW?.mount === "function") {
+          const targetCrsIds = getSampleCrsIds(state.sampleGroup);
+          const diffStats = computeHumanEditDiff(targetCrsIds);
+          const editedCrsIds = Array.from(new Set(diffStats.changes.map((ch) => ch.crs_id).filter(Boolean)));
+          window.VSPEC_RTM_FLOW.mount(mountEl, state.activeData, {
+            targetCrsIds,
+            selectedCrsId: state.selectedSpecCrsId,
+            editedCrsIds,
+            searchQuery: state.specQuery,
+            flaggedOnly: state.specHoldOnly,
+            onSelectCrs: (crsId) => {
+              state.selectedSpecCrsId = crsId;
+            },
+            onJumpSpecTab: (docTab, crsId) => {
+              if (docTab) state.specDocTab = docTab;
+              if (crsId) state.selectedSpecCrsId = crsId;
+              state.specsViewMode = "table";
+              renderActiveView();
+            },
+          });
+        } else {
+          mountEl.innerHTML = `
+            <div class="viz-fallback">
+              <strong>RTM 추적 관계 흐름 모듈(rtm_flow.js)을 준비 중입니다</strong>
+              <p style="margin:0;font-size:13.5px;">표 보기에서 모든 사양서 인라인 편집과 검수 타이머를 바로 사용하실 수 있습니다.</p>
+            </div>`;
         }
+      }
+    } else {
+      // Row selection synced with 추적 관계 보기 & V-Model trace view
+      document.querySelectorAll("tr[data-spec-crs]").forEach((tr) => {
+        tr.addEventListener("click", (e) => {
+          if (e.target?.isContentEditable) return;
+          const cid = tr.dataset.specCrs;
+          if (cid && cid !== state.selectedSpecCrsId) {
+            state.selectedSpecCrsId = cid;
+            document.querySelectorAll("tr[data-spec-crs]").forEach((r) => r.classList.toggle("row-selected", r.dataset.specCrs === cid));
+          }
+        });
       });
-    });
+
+      // Inline cell editing (auto-clears .cell-edited when reverted to original value)
+      document.querySelectorAll(".editable-cell").forEach((cell) => {
+        cell.addEventListener("blur", () => {
+          const ridx = Number(cell.dataset.ridx);
+          const field = cell.dataset.field;
+          const val = cell.textContent.trim();
+          const rows = state.activeData?.res_c?.[state.specDocTab];
+          if (rows && rows[ridx]) {
+            rows[ridx][field] = val;
+            renderActiveView();
+          }
+        });
+      });
+    }
 
     wireVModelSvgNodes();
   }
@@ -2175,28 +2678,40 @@
   function svgTimeStacked(latestLog) {
     const manualLow = latestLog?.time?.manual_low_min || 100;
     const manualHigh = latestLog?.time?.manual_high_min || 200;
-    const aiMin = (latestLog?.time?.ai_gen_sec || 8.2) / 60;
-    const humanMin = (latestLog?.time?.human_review_edit_sec || 281.8) / 60;
+    const aiSec = latestLog?.time?.ai_gen_sec || 8.2;
+    const humanSec = latestLog?.time?.human_review_edit_sec || 281.8;
+    const aiMin = aiSec / 60;
+    const humanMin = humanSec / 60;
     const totalAiHuman = aiMin + humanMin;
     const maxVal = Math.max(manualHigh, totalAiHuman, 10);
 
-    const W = 460, H = 190, padL = 108, padR = 30;
-    const wMap = (v) => Math.max(4, (v / maxVal) * (W - padL - padR));
+    const W = 460, H = 204, padL = 122, padR = 36;
+    const wMap = (v) => Math.max(5, (v / maxVal) * (W - padL - padR));
+    const humanFormatted = formatSec(humanSec);
 
     return `
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
-        <text x="${padL - 10}" y="44" text-anchor="end" fill="var(--text-secondary)" font-size="11">수작업 하한</text>
-        <rect x="${padL}" y="28" width="${wMap(manualLow)}" height="24" rx="5" fill="#CBD5E1" class="svg-tip-target" data-tip="문헌 기준 하한(20분/건): ${manualLow}분" />
-        <text x="${padL + wMap(manualLow) + 6}" y="44" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualLow}분</text>
+        <!-- Legend -->
+        <g transform="translate(${padL}, 12)">
+          <rect x="0" y="-7" width="10" height="10" rx="2" fill="#0055FF" />
+          <text x="14" y="2" fill="var(--text-secondary)" font-size="10.5">AI 처리(추정 ${aiSec.toFixed(1)}초)</text>
+          <rect x="140" y="-7" width="10" height="10" rx="2" fill="#059669" />
+          <text x="154" y="2" fill="var(--text-secondary)" font-size="10.5">사람 검수(실측 ${escapeHtml(humanFormatted)})</text>
+        </g>
 
-        <text x="${padL - 10}" y="94" text-anchor="end" fill="var(--text-secondary)" font-size="11">수작업 상한</text>
-        <rect x="${padL}" y="78" width="${wMap(manualHigh)}" height="24" rx="5" fill="#64748B" class="svg-tip-target" data-tip="문헌 기준 상한(40분/건): ${manualHigh}분" />
-        <text x="${padL + wMap(manualHigh) + 6}" y="94" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualHigh}분</text>
+        <text x="${padL - 10}" y="58" text-anchor="end" fill="var(--text-secondary)" font-size="11">기존 수작업 (하한)</text>
+        <rect x="${padL}" y="42" width="${wMap(manualLow)}" height="24" rx="5" fill="#CBD5E1" class="svg-tip-target" data-tip="기존 수작업 문헌 가정 하한(20분/건): ${manualLow}분" />
+        <text x="${padL + wMap(manualLow) + 6}" y="58" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualLow}분</text>
 
-        <text x="${padL - 10}" y="144" text-anchor="end" fill="var(--text-primary)" font-weight="700" font-size="11">AI + 사람 검수</text>
-        <rect x="${padL}" y="128" width="${wMap(aiMin)}" height="24" rx="3" fill="#0055FF" class="svg-tip-target" data-tip="AI 초안 생성: ${(aiMin * 60).toFixed(1)}초" />
-        <rect x="${padL + wMap(aiMin)}" y="128" width="${wMap(humanMin)}" height="24" rx="4" fill="#059669" class="svg-tip-target" data-tip="사람 검수·수정 실측: ${humanMin.toFixed(1)}분" />
-        <text x="${padL + wMap(aiMin) + wMap(humanMin) + 8}" y="144" fill="var(--success)" font-weight="700" font-size="11.5" font-family="JetBrains Mono">${totalAiHuman.toFixed(1)}분</text>
+        <text x="${padL - 10}" y="108" text-anchor="end" fill="var(--text-secondary)" font-size="11">기존 수작업 (상한)</text>
+        <rect x="${padL}" y="92" width="${wMap(manualHigh)}" height="24" rx="5" fill="#64748B" class="svg-tip-target" data-tip="기존 수작업 문헌 가정 상한(40분/건): ${manualHigh}분" />
+        <text x="${padL + wMap(manualHigh) + 6}" y="108" fill="var(--text-primary)" font-size="11" font-family="JetBrains Mono">${manualHigh}분</text>
+
+        <text x="${padL - 10}" y="158" text-anchor="end" fill="var(--text-primary)" font-weight="700" font-size="11">V-SPEC (AI+사람)</text>
+        <rect x="${padL}" y="142" width="${wMap(aiMin)}" height="24" rx="3" fill="#0055FF" class="svg-tip-target" data-tip="AI 초안 처리(추정): ${aiSec.toFixed(1)}초" />
+        <rect x="${padL + wMap(aiMin)}" y="142" width="${wMap(humanMin)}" height="24" rx="4" fill="#059669" class="svg-tip-target" data-tip="사람 검수·수정(실측): ${escapeHtml(humanFormatted)} (${humanMin.toFixed(1)}분)" />
+        <text x="${padL + wMap(aiMin) + wMap(humanMin) + 8}" y="158" fill="var(--success)" font-weight="700" font-size="11.5" font-family="JetBrains Mono">${totalAiHuman.toFixed(1)}분</text>
+        <text x="${padL}" y="190" fill="var(--text-muted)" font-size="10">*문헌 가정 100~200분(20~40분/건) 대비 · 표본 5건 파일럿 실측</text>
       </svg>`;
   }
 
@@ -2282,6 +2797,58 @@
           <h3 class="card-title" style="margin-bottom:8px;">4. 투입 시간 구성 비교 (수작업 vs AI+사람)</h3>
           ${svgTimeStacked(latestLog)}
         </div>
+      </div>
+
+      <!-- Transparent Dataset Nature & Evaluation Scope Classification -->
+      <div class="section-header reveal">
+        <div>
+          <h3 class="section-title">평가 데이터 성격 분류 및 해석 유의사항</h3>
+          <p class="section-desc">개발용 조정 데이터, 외부 1차 블라인드, 일반화 재측정, 파일럿 실측을 명확히 구분해 표기합니다.</p>
+        </div>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="data-table eval-dataset-table">
+          <thead>
+            <tr>
+              <th>평가 데이터셋</th>
+              <th>데이터 성격 분류</th>
+              <th>주요 지표</th>
+              <th>해석 시 유의사항 (한계 명시)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>EV BMS (355건)</strong></td>
+              <td><span class="dataset-tag dev">개발 · 조정 데이터</span></td>
+              <td class="mono">모순 재현율 100.0% · Diff 98.88%</td>
+              <td>5단계 프롬프트·검색 튜닝에 직접 사용된 개발 기준 데이터셋</td>
+            </tr>
+            <tr>
+              <td><strong>EV OBC (29건)</strong></td>
+              <td><span class="dataset-tag synth">소규모 합성 평가</span></td>
+              <td class="mono">모순 100.0% · Diff 100.0%</td>
+              <td>직접 제작한 소규모 합성 세트로 문서 포맷 편향 한계 존재</td>
+            </tr>
+            <tr>
+              <td><strong>외부 AUTOSAR Track 1 · Track 2 Before (314/326건)</strong></td>
+              <td><span class="dataset-tag blind">외부 공식 문서 1차 블라인드</span></td>
+              <td class="mono">Diff 99.37% · E2E 모순 16.67%</td>
+              <td>개발 미사용 공식 표준 문서 1차 블라인드 측정(임베딩 검색 병목 확인)</td>
+            </tr>
+            <tr>
+              <td><strong>외부 AUTOSAR Track 2 After (326건)</strong></td>
+              <td><span class="dataset-tag retest">외부 병목 일반화 후 재측정</span></td>
+              <td class="mono">E2E 모순 100.0% (6/6 · FPR 0%)</td>
+              <td>교차 계층 검색 보강 후 동일 외부 세트 재측정 — <em>완전 미접촉 독립 평가 아님</em></td>
+            </tr>
+            <tr>
+              <td><strong>사람 검수 기록 (${state.humanLogs.length}회)</strong></td>
+              <td><span class="dataset-tag pilot">표본 5건 파일럿 실측</span></td>
+              <td class="mono">${latestMin}분 (절감률 ${latestLowRed}~${latestHighRed}%)</td>
+              <td>전체 88건 실측 아님 · 문헌 기준(20~40분/건) 가정 비교로 <em>수작업 대조군 부재</em></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- Cumulative Human Review Logs Table -->
@@ -2489,11 +3056,17 @@
     els.forEach((el) => revealObserver.observe(el));
   }
 
-  function renderActiveView() {
+  function renderActiveView(animateFade = false) {
     if (!state.activeData) return;
+    unmountVisualModules();
     const root = document.getElementById("view-root");
     const isWide = state.activeTab === "conflicts" || state.activeTab === "diff" || state.activeTab === "specs";
     root.classList.toggle("wide-view", isWide);
+    if (animateFade) {
+      root.classList.remove("view-fade-in");
+      void root.offsetWidth;
+      root.classList.add("view-fade-in");
+    }
     if (state.activeTab === "run") {
       root.innerHTML = renderScreenRun();
       bindScreenRun();
@@ -2534,7 +3107,7 @@
     const vp = document.getElementById("main-viewport");
     if (vp) vp.scrollTop = 0;
     updateScrollProgress();
-    renderActiveView();
+    renderActiveView(true);
   }
 
   function renderAll() {

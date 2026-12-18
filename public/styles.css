@@ -1789,6 +1789,401 @@ details.accordion .accordion-body { padding: 16px 18px; }
   .demo-steps-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ==========================================================================
+   Priority 1-6: View Switches, Conflict SVG Links, Sticky Review Bar,
+   Eval Transparency Table, Honest Loading Stages & Micro-Interactions
+   ========================================================================== */
+
+/* Unified Micro-Interactions */
+.btn:active:not(:disabled),
+.filter-pill:active,
+.view-switch-btn:active {
+  transform: scale(0.98);
+  transition-duration: 120ms;
+}
+.view-fade-in {
+  animation: viewFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Segmented View Mode Switcher */
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+.view-switch-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.view-switch-btn:hover { color: var(--text); }
+.view-switch-btn.active {
+  background: var(--surface);
+  color: var(--blue);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+.viz-mount-frame {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-height: 520px;
+  overflow: hidden;
+  position: relative;
+}
+.viz-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 360px;
+  padding: 32px;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+/* Priority 1: Conflict Verified Evidence SVG Bezier Link Overlay */
+.compare-linked-wrap {
+  position: relative;
+}
+.compare-linked-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.compare-linked-header .compare-col-head {
+  border-right: none;
+}
+.compare-linked-header .compare-gutter-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.compare-linked-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+}
+.compare-linked-body .compare-pane {
+  border-right: none;
+}
+.compare-linked-gutter {
+  position: relative;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: var(--bg-soft);
+  opacity: 0.65;
+}
+.conflict-link-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+.conflict-link-path {
+  fill: none;
+  stroke: var(--blue-tech);
+  stroke-width: 1.5;
+  stroke-opacity: 0.52;
+  transition: stroke 160ms ease, stroke-width 160ms ease, stroke-opacity 160ms ease;
+}
+.conflict-link-path.critical {
+  stroke: var(--critical);
+}
+.conflict-link-path.active {
+  stroke: var(--blue);
+  stroke-width: 2.3;
+  stroke-opacity: 1;
+}
+.conflict-link-path.critical.active {
+  stroke: var(--critical);
+}
+.conflict-link-path.dimmed {
+  stroke-opacity: 0.16;
+}
+.conflict-link-badge-bg {
+  fill: var(--surface);
+  stroke: var(--blue-border);
+  stroke-width: 1.2;
+}
+.conflict-link-badge-bg.critical {
+  stroke: var(--critical-border);
+}
+.conflict-link-badge-txt {
+  fill: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.conflict-link-badge-txt.critical {
+  fill: var(--critical);
+}
+
+mark.conflict-link-mark {
+  background: var(--bg-blue-tint);
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+mark.conflict-link-mark.critical {
+  background: var(--critical-bg);
+  color: var(--critical);
+  border-color: var(--critical-border);
+}
+mark.conflict-link-mark.active,
+mark.conflict-link-mark:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-soft);
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+mark.conflict-link-mark.critical.active,
+mark.conflict-link-mark.critical:focus-visible {
+  background: var(--critical);
+  color: #ffffff;
+  border-color: var(--critical);
+  box-shadow: 0 0 0 3px var(--critical-bg);
+}
+mark.conflict-link-mark.dimmed {
+  opacity: 0.45;
+}
+.conflict-link-num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-right: 3px;
+  opacity: 0.85;
+}
+.conflict-abstract-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-sub);
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+}
+
+/* AI Candidate vs Engineer Final Decision Visual Separation */
+.ai-candidate-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-candidate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.human-decision-box {
+  background: var(--surface);
+  border: 1px solid var(--blue-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Priority 2: Sticky Review Status Bar & Edited Cell Highlighting */
+.review-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  min-height: 46px;
+  padding: 6px 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--blue-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .review-sticky-bar {
+  background: rgba(18, 21, 28, 0.92);
+}
+.review-sticky-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.review-sticky-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.review-sticky-dot.paused {
+  background: var(--warning);
+  box-shadow: 0 0 0 3px var(--warning-bg);
+}
+.review-sticky-clock {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--blue);
+}
+.review-sticky-sep {
+  color: var(--border-strong);
+}
+.review-sticky-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editable-cell.cell-edited {
+  background: #eff6ff;
+  border-left: 3px solid #0055ff;
+}
+[data-theme="dark"] .editable-cell.cell-edited {
+  background: #172554;
+  border-left: 3px solid #3b82f6;
+}
+.data-table tbody tr.row-edited > td:first-child {
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+.data-table tbody tr.row-selected {
+  background: var(--bg-blue-tint);
+}
+.data-table td {
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* Priority 3: Eval Dataset Nature Classification Table */
+.dataset-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.dataset-tag.dev { background: var(--bg-blue-tint); color: var(--blue); border-color: var(--blue-border); }
+.dataset-tag.synth { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+.dataset-tag.blind { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+.dataset-tag.retest { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+.dataset-tag.pilot { background: var(--bg-soft); color: var(--text); border-color: var(--border-strong); }
+
+/* Priority 5: Honest 3-Stage Loading Overlay */
+.loading-stages {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.loading-stages li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.loading-stages li .stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+.loading-stages li.active {
+  color: var(--text);
+  border-color: var(--blue-border);
+  background: var(--bg-blue-tint);
+  font-weight: 600;
+}
+.loading-stages li.active .stage-dot { background: var(--blue); }
+.loading-stages li.done {
+  color: var(--success);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+.loading-stages li.done .stage-dot { background: var(--success); }
+.loading-stages li.error {
+  color: var(--critical);
+  border-color: var(--critical-border);
+  background: var(--critical-bg);
+}
+.loading-stages li.error .stage-dot { background: var(--critical); }
+
+@media (max-width: 960px) {
+  .compare-linked-header,
+  .compare-linked-body {
+    grid-template-columns: 1fr;
+  }
+  .compare-linked-header .compare-gutter-head,
+  .compare-linked-gutter,
+  .conflict-link-svg {
+    display: none !important;
+  }
+  .compare-linked-header .compare-col-head:first-child,
+  .compare-linked-body .compare-pane:first-child {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1797,4 +2192,5 @@ details.accordion .accordion-body { padding: 16px 18px; }
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1 !important; transform: none !important; }
+  .view-fade-in { animation: none !important; }
 }

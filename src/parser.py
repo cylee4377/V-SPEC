@@ -2,7 +2,7 @@
 통합 사양서 구조화 파서 (PDF / RST / DOCX -> 표준 요구사항 JSON 카드)
 
 지원 문서:
-1. AUTOSAR 공식 PDF (SRS_CAN, RS_Diagnostics): [SRS_Can_*] / [RS_Diag_*] 블록 파싱
+1. AUTOSAR 공식 PDF: [SRS_모듈_번호] / [RS_모듈_번호] 블록 파싱
 2. foxBMS 2 공식 RST 사양서: 모듈 및 기능 섹션 단위 파싱 (안정적 ID 부여)
 3. RIT-EVT EV BMS 공식 RST SRS: 기능·인터페이스·비기능 요구사항 섹션 파싱
 4. Word (.docx) 사양서: BMS_SRS_v1.0.docx 및 업로드형 표 기반 CRS 파싱
@@ -136,18 +136,18 @@ def infer_domain(doc_name: str, section: str = "", text: str = "", req_id: str =
 
 
 # =====================================================================
-# 3. AUTOSAR 공식 PDF 파서 (SRS_CAN, RS_Diagnostics)
+# 3. AUTOSAR 공식 PDF 파서
 # =====================================================================
 _AUTOSAR_HEADER_FOOTER_PATTERNS = [
     re.compile(r"^\d+\s+of\s+\d+\s+Document ID.*$", re.MULTILINE),
-    re.compile(r"^Requirements on (?:CAN|Diagnostics)\s*$", re.MULTILINE),
+    re.compile(r"^Requirements on [^\n]{2,120}\s*$", re.MULTILINE),
     re.compile(r"^AUTOSAR\s+(?:CP|FO)\s+R\d{2}-\d{2}\s*$", re.MULTILINE),
     re.compile(r"^[∆∇]\s*$", re.MULTILINE),
 ]
 
 # 목차(TOC)나 개정 이력의 [ID] 오탐을 막기 위해 제목 구간에 '[' 또는 '⌈'가 없고 3~350자 이내인 실제 정의 블록만 매칭
 _AUTOSAR_REQ_BLOCK_RE = re.compile(
-    r"\[((?:SRS_Can|RS_Diag|RS_BRF)_\d+)\]\s*([^⌈\[\]]{3,350}?)\s*⌈(.*?)⌋\s*\(([^)]*)\)",
+    r"\[((?:SRS|RS)_[A-Za-z0-9]+_\d+)\]\s*([^⌈\[\]]{3,350}?)\s*⌈(.*?)⌋\s*\(([^)]*)\)",
     re.DOTALL,
 )
 
@@ -169,7 +169,15 @@ def parse_autosar_pdf(file_path: str | Path, version: str = "v2") -> List[Requir
     full_text = "\n".join((page.extract_text() or "") for page in reader.pages)
     cleaned_text = _clean_autosar_text(full_text)
 
-    domain = "CAN" if "can" in path.name.lower() else "Diagnostics"
+    name = path.name.lower()
+    module_domains = {"eth": "Ethernet", "lin": "LIN", "wdg": "Failsafe",
+                      "watchdog": "Failsafe", "mode": "BSW"}
+    if "can" in name:
+        doc_domain = "CAN"
+    elif "diag" in name:
+        doc_domain = "Diagnostics"
+    else:
+        doc_domain = next((d for key, d in module_domains.items() if key in name), None)
     cards: List[RequirementCard] = []
     seen_ids = set()
 
@@ -211,6 +219,11 @@ def parse_autosar_pdf(file_path: str | Path, version: str = "v2") -> List[Requir
 
         params = extract_parameters(f"{title} {description}")
         norm_hash = compute_normalized_hash(title, description)
+
+        module = req_id.split("_")[1].lower()
+        domain = doc_domain or next((d for key, d in module_domains.items() if module.startswith(key)), None)
+        if not domain:
+            domain = infer_domain(path.name, title, description, req_id)
 
         cards.append(
             RequirementCard(

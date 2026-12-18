@@ -495,3 +495,11 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
 ### 2. 검증 결과 (`.venv\Scripts\python.exe`, API 호출 0회)
 * 4개 차트 Vega-Lite 스키마 및 실측 수치 일치 검증: **4/4 PASS**
 * `streamlit.testing.v1.AppTest` 전체 5개 탭 및 Tab 5 차트 렌더링: **예외 0건 (`PASS`)**
+
+
+---
+
+## [2026-12-18] Step 6.7 — `사양 검토 실행` 첫 화면 슬림 다크 V-모델 헤더 적용
+
+* `app.py` 1번째 탭(`사양 검토 실행`) 상단에 기존 시그니처 다크 톤(`#111317`) + `VMODEL_SVG`(`CRS → SyRS → SRS → SRTS → SyRTS → Q&A · RTM`)를 2단 슬림 헤더(타이틀 `34px` · 설명 `17px` · SVG `610px`, 중복 제어기 칩 제거, 홍보성 숫자 0개)로 복원해 작업 패널 상단 노출을 유지하면서 브랜드 완성도 강화.
+* `AppTest` 5개 탭 전환 예외 0건 검증 통과.

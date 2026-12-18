@@ -2081,13 +2081,78 @@ mark.conflict-link-mark.dimmed {
   gap: 6px;
 }
 
-.editable-cell.cell-edited {
+.editable-cell.cell-edited,
+.status-cell.cell-edited {
   background: #eff6ff;
   border-left: 3px solid #0055ff;
 }
-[data-theme="dark"] .editable-cell.cell-edited {
+[data-theme="dark"] .editable-cell.cell-edited,
+[data-theme="dark"] .status-cell.cell-edited {
   background: #172554;
   border-left: 3px solid #3b82f6;
+}
+
+/* Inline Review Status Dropdown */
+.status-cell {
+  min-width: 196px;
+  vertical-align: middle;
+}
+.status-select {
+  width: 100%;
+  min-width: 178px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.status-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.status-select.tone-hold {
+  background: var(--critical-bg);
+  border-color: var(--critical-border);
+  color: var(--critical);
+}
+.status-select.tone-warn {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+.status-select.tone-done {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+.status-select.tone-draft {
+  background: var(--bg-soft);
+  border-color: var(--border);
+  color: var(--text-sub);
+}
+.status-select option {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Spec Export Toolbar */
+.spec-export-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.spec-docx-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 .data-table tbody tr.row-edited > td:first-child {
   box-shadow: inset 3px 0 0 var(--blue);

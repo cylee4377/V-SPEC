@@ -2175,13 +2175,205 @@
   }
 
   function downloadBlob(content, filename, mime) {
-    const blob = new Blob([content], { type: mime });
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function escapeXml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  const SPEC_DOCX_META = {
+    syrs: { code: "SyRS", title: "시스템 요구사양서 (SyRS)" },
+    srs: { code: "SRS", title: "소프트웨어 요구사양서 (SRS)" },
+    syrts: { code: "SyRTS", title: "시스템 시험사양서 (SyRTS)" },
+    srts: { code: "SRTS", title: "소프트웨어 시험사양서 (SRTS)" },
+  };
+
+  const REVIEW_STATUS_OPTIONS = [
+    "초안 생성 완료",
+    "[보류 / 고객 Q&A 확인 필요]",
+    "[주의 / Q&A 검토 권장]",
+    "검토 완료",
+    "승인 완료",
+  ];
+
+  function getReviewStatusTone(val) {
+    const s = String(val || "");
+    if (s.includes("보류")) return "hold";
+    if (s.includes("주의")) return "warn";
+    if (s.includes("검토 완료") || s.includes("승인 완료")) return "done";
+    return "draft";
+  }
+
+  async function exportSpecDocx(specKey) {
+    const meta = SPEC_DOCX_META[specKey];
+    const cols = DOC_COLUMNS[specKey];
+    if (!meta || !cols) return;
+
+    const rows = state.activeData?.res_c?.[specKey] || [];
+    const ecuName = state.activeData?.target_ecu || "Automotive ECU";
+    const safeEcu = ecuName.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "VSPEC";
+    const createdAt = isoNowKst().slice(0, 19).replace("T", " ") + " KST";
+    const docTitle = `V-SPEC ${meta.title} — ${ecuName}`;
+
+    // Offline fallback if JSZip is unavailable
+    if (typeof window.JSZip === "undefined") {
+      const htmlDoc = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><style>
+        body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:10pt;color:#101114;}
+        h1{color:#1E3A5F;font-size:16pt;margin-bottom:4px;}
+        .meta{color:#525866;font-size:9.5pt;margin-bottom:14px;}
+        table{border-collapse:collapse;width:100%;}
+        th{background:#1E3A5F;color:#ffffff;font-weight:bold;border:1px solid #CBD5E1;padding:6px 8px;text-align:left;}
+        td{border:1px solid #CBD5E1;padding:6px 8px;vertical-align:top;}
+      </style></head><body>
+        <h1>${escapeHtml(docTitle)}</h1>
+        <div class="meta">생성 시각: ${escapeHtml(createdAt)} · 총 ${rows.length}건</div>
+        <table><thead><tr>${cols.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("")}</tr></thead>
+        <tbody>${
+          rows.length
+            ? rows
+                .map(
+                  (r) =>
+                    `<tr>${cols
+                      .map((c) => {
+                        const v = Array.isArray(r[c.key]) ? r[c.key].join(", ") : String(r[c.key] ?? "");
+                        return `<td>${escapeHtml(v)}</td>`;
+                      })
+                      .join("")}</tr>`
+                )
+                .join("")
+            : `<tr><td colspan="${cols.length}">데이터 없음</td></tr>`
+        }</tbody></table></body></html>`;
+      downloadBlob("\uFEFF" + htmlDoc, `${safeEcu}_${meta.code}_v2.0.doc`, "application/msword;charset=utf-8");
+      showToast(`오프라인 모드: ${meta.code} Word 호환(.doc) 파일을 다운로드했습니다.`, "info");
+      return;
+    }
+
+    const makeRuns = (text, opts = {}) => {
+      const lines = String(text ?? "").split(/\r?\n/);
+      const rPrParts = [
+        `<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" w:cs="Malgun Gothic"/>`,
+      ];
+      if (opts.bold) rPrParts.push("<w:b/>");
+      if (opts.color) rPrParts.push(`<w:color w:val="${opts.color}"/>`);
+      if (opts.sz) rPrParts.push(`<w:sz w:val="${opts.sz}"/><w:szCs w:val="${opts.sz}"/>`);
+      const rPr = `<w:rPr>${rPrParts.join("")}</w:rPr>`;
+      return lines
+        .map(
+          (line, idx) =>
+            `<w:r>${rPr}${idx > 0 ? "<w:br/>" : ""}<w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r>`
+        )
+        .join("");
+    };
+
+    const makeCell = (text, isHeader = false, shade = null) => {
+      const shd = isHeader
+        ? `<w:shd w:val="clear" w:color="auto" w:fill="1E3A5F"/>`
+        : shade
+        ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>`
+        : "";
+      const tcMar = `<w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>`;
+      return `<w:tc><w:tcPr>${shd}${tcMar}<w:vAlign w:val="top"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20" w:line="260" w:lineRule="auto"/></w:pPr>${makeRuns(
+        text,
+        isHeader ? { bold: true, color: "FFFFFF", sz: 19 } : { color: "101114", sz: 18 }
+      )}</w:p></w:tc>`;
+    };
+
+    const headerRowXml = `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${cols
+      .map((c) => makeCell(c.label, true))
+      .join("")}</w:tr>`;
+
+    const bodyRowsXml = rows.length
+      ? rows
+          .map((r, rIdx) => {
+            const shade = rIdx % 2 === 1 ? "F8FAFC" : null;
+            const cellsXml = cols
+              .map((c) => {
+                const v = Array.isArray(r[c.key]) ? r[c.key].join(", ") : String(r[c.key] ?? "");
+                return makeCell(v, false, shade);
+              })
+              .join("");
+            return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellsXml}</w:tr>`;
+          })
+          .join("")
+      : `<w:tr>${makeCell("생성된 항목이 없습니다.", false)}</w:tr>`;
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr><w:spacing w:before="0" w:after="100"/></w:pPr>
+      ${makeRuns(docTitle, { bold: true, color: "1E3A5F", sz: 32 })}
+    </w:p>
+    <w:p>
+      <w:pPr><w:spacing w:before="0" w:after="200"/></w:pPr>
+      ${makeRuns(`생성 시각: ${createdAt}   |   총 항목 수: ${rows.length}건   |   문서 버전: v2.0`, { color: "525866", sz: 19 })}
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:w="5000" w:type="pct"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+        </w:tblBorders>
+      </w:tblPr>
+      ${headerRowXml}
+      ${bodyRowsXml}
+    </w:tbl>
+    <w:sectPr>
+      <w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>
+      <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="450" w:footer="450" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+
+    try {
+      const zip = new window.JSZip();
+      zip.file("[Content_Types].xml", contentTypesXml);
+      zip.file("_rels/.rels", rootRelsXml);
+      zip.file("word/_rels/document.xml.rels", docRelsXml);
+      zip.file("word/document.xml", documentXml);
+      const blob = await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      downloadBlob(blob, `${safeEcu}_${meta.code}_v2.0.docx`);
+      showToast(`${meta.code} Word(.docx) 파일(${rows.length}건)을 다운로드했습니다.`, "success");
+    } catch (err) {
+      showToast(`${meta.code} Word 생성 중 오류: ${err.message || err}`, "error");
+    }
   }
 
   const DOC_COLUMNS = {
@@ -2285,13 +2477,19 @@
           <h1 class="page-title">사양서 · 추적표 (V-Model 4종 + RTM)</h1>
           <p class="page-desc">셀을 직접 클릭해 인라인 편집할 수 있으며, 수정 내용은 검수 타이머의 편집률과 Excel 내보내기에 즉시 반영됩니다.</p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="spec-export-bar">
           <div class="view-switch" role="tablist" aria-label="사양서 보기 모드">
             <button class="view-switch-btn ${state.specsViewMode === "table" ? "active" : ""}" data-sview="table" type="button" role="tab">표 보기</button>
             <button class="view-switch-btn ${state.specsViewMode === "flow" ? "active" : ""}" data-sview="flow" type="button" role="tab">추적 관계 보기</button>
           </div>
-          <button id="btn-export-xlsx" class="btn btn-primary btn-sm" type="button">통합 Excel(.xlsx) 저장</button>
-          <button id="btn-export-json" class="btn btn-sm" type="button">JSON 내보내기</button>
+          <button id="btn-export-xlsx" class="btn btn-primary btn-sm" type="button">통합 RTM (.xlsx)</button>
+          <div class="spec-docx-group" aria-label="4종 사양서 Word 개별 다운로드">
+            <button class="btn btn-sm" data-export-docx="syrs" type="button">SyRS (.docx)</button>
+            <button class="btn btn-sm" data-export-docx="srs" type="button">SRS (.docx)</button>
+            <button class="btn btn-sm" data-export-docx="syrts" type="button">SyRTS (.docx)</button>
+            <button class="btn btn-sm" data-export-docx="srts" type="button">SRTS (.docx)</button>
+          </div>
+          <button id="btn-export-json" class="btn btn-sm" type="button">JSON</button>
         </div>
       </div>
 
@@ -2420,6 +2618,19 @@
                     const origVal = Array.isArray(orig[col.key]) ? orig[col.key].join(", ") : String(orig[col.key] ?? "");
                     const edited = rawVal.trim() !== origVal.trim();
                     if (edited) rowHasEdit = true;
+                    if (col.key === "review_status") {
+                      const opts = REVIEW_STATUS_OPTIONS.includes(rawVal)
+                        ? REVIEW_STATUS_OPTIONS
+                        : rawVal
+                        ? [rawVal, ...REVIEW_STATUS_OPTIONS]
+                        : REVIEW_STATUS_OPTIONS;
+                      const tone = getReviewStatusTone(rawVal);
+                      return `<td class="status-cell ${edited ? "edited cell-edited" : ""}">
+                        <select class="status-select tone-${tone}" data-ridx="${idx}" data-field="review_status" aria-label="검토 상태 선택">
+                          ${opts.map((opt) => `<option value="${escapeHtml(opt)}" ${opt === rawVal ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("")}
+                        </select>
+                      </td>`;
+                    }
                     if (col.editable) {
                       return `<td class="editable-cell ${edited ? "edited cell-edited" : ""}" contenteditable="true" data-ridx="${idx}" data-field="${col.key}">${escapeHtml(rawVal)}</td>`;
                     }
@@ -2448,6 +2659,9 @@
     document.getElementById("btn-sticky-save")?.addEventListener("click", saveHumanReviewLog);
 
     document.getElementById("btn-export-xlsx")?.addEventListener("click", exportIntegratedExcel);
+    document.querySelectorAll("[data-export-docx]").forEach((btn) => {
+      btn.addEventListener("click", () => exportSpecDocx(btn.dataset.exportDocx));
+    });
     document.getElementById("btn-export-json")?.addEventListener("click", () => {
       downloadBlob(JSON.stringify(state.activeData, null, 2), "VSPEC_Result.json", "application/json;charset=utf-8");
       showToast("현재 분석 결과 JSON을 다운로드했습니다.", "success");
@@ -2541,6 +2755,20 @@
           if (cid && cid !== state.selectedSpecCrsId) {
             state.selectedSpecCrsId = cid;
             document.querySelectorAll("tr[data-spec-crs]").forEach((r) => r.classList.toggle("row-selected", r.dataset.specCrs === cid));
+          }
+        });
+      });
+
+      // Inline review_status dropdown change
+      document.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("click", (e) => e.stopPropagation());
+        sel.addEventListener("change", () => {
+          const ridx = Number(sel.dataset.ridx);
+          const field = sel.dataset.field;
+          const rows = state.activeData?.res_c?.[state.specDocTab];
+          if (rows && rows[ridx]) {
+            rows[ridx][field] = sel.value;
+            renderActiveView();
           }
         });
       });

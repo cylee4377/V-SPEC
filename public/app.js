@@ -159,7 +159,8 @@
     apiHealth: { ok: false, api_configured: false, runtime: "offline", allowed_models: ["gemini-3.8-flash", "gemini-4-hydrogen"] },
     selectedModel: "gemini-3.8-flash",
 
-    // Custom upload state
+    // Custom upload & inline start drawer state
+    activeStartDrawer: null, // null | "upload" | "vcu" | "bms"
     uploadEcu: "Custom ECU",
     uploadV1Cards: [],
     uploadV2Cards: [],
@@ -571,14 +572,149 @@
     });
   }
 
+  const NUM_UNIT_REGEX = /[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|us|µs|s|Hz|kHz|MHz|KB|MB|℃|°C|Ω|%)/gi;
+
+  function formatUnitSpacing(token) {
+    const clean = String(token || "").trim().replace(/\s+/g, " ");
+    return clean.replace(/^([-+]?\d+(?:\.\d+)?)(mV|V|mA|A|ms|us|µs|s|Hz|kHz|MHz|KB|MB|Ω)$/i, "$1 $2");
+  }
+
+  function extractDistinctNumericTokens(text) {
+    const matches = String(text || "").match(NUM_UNIT_REGEX) || [];
+    const seen = new Set();
+    const out = [];
+    for (const raw of matches) {
+      const norm = formatUnitSpacing(raw);
+      const key = norm.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(norm);
+      }
+    }
+    return out;
+  }
+
+  function selectRepresentativeConflict(conflicts) {
+    if (!Array.isArray(conflicts) || !conflicts.length) return -1;
+    // Priority 1: Critical conflict whose summary has >= 2 distinct numeric-unit values
+    const idx1 = conflicts.findIndex(
+      (c) => c.severity === "Critical" && extractDistinctNumericTokens(c.summary).length >= 2
+    );
+    if (idx1 >= 0) return idx1;
+    // Priority 2: Critical conflict whose desc_a / desc_b yield >= 2 distinct numeric-unit values
+    const idx2 = conflicts.findIndex((c) => {
+      if (c.severity !== "Critical") return false;
+      const a = extractDistinctNumericTokens(c.desc_a || c.title_a)[0];
+      const b = extractDistinctNumericTokens(c.desc_b || c.title_b)[0];
+      return Boolean(a && b && a.toLowerCase() !== b.toLowerCase());
+    });
+    if (idx2 >= 0) return idx2;
+    // Priority 3: First Critical conflict
+    const idx3 = conflicts.findIndex((c) => c.severity === "Critical");
+    if (idx3 >= 0) return idx3;
+    // Priority 4: First conflict
+    return 0;
+  }
+
   function extractConflictPairMetric(conflict) {
     if (!conflict) return "";
-    const numsA = String(conflict.desc_a || conflict.title_a || "").match(/[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|s|Hz|℃|°C|%)/i);
-    const numsB = String(conflict.desc_b || conflict.title_b || "").match(/[-+]?\d+(?:\.\d+)?\s*(?:mV|V|mA|A|ms|s|Hz|℃|°C|%)/i);
-    if (numsA && numsB && numsA[0] !== numsB[0]) {
-      return `${numsA[0]} ↔ ${numsB[0]}`;
+    const sumTokens = extractDistinctNumericTokens(conflict.summary);
+    if (sumTokens.length >= 2) {
+      return `${sumTokens[0]} ↔ ${sumTokens[1]}`;
+    }
+    const tokA = extractDistinctNumericTokens(conflict.desc_a || conflict.title_a)[0];
+    const tokB = extractDistinctNumericTokens(conflict.desc_b || conflict.title_b)[0];
+    if (tokA && tokB && tokA.toLowerCase() !== tokB.toLowerCase()) {
+      return `${tokA} ↔ ${tokB}`;
     }
     return `${conflict.id_a || ""} ↔ ${conflict.id_b || ""}`;
+  }
+
+  function formatUrgentTitle(conflict) {
+    if (!conflict) return "";
+    if (conflict.id_a === "OEM-CRS-004" && conflict.id_b === "OEM-CRS-011") {
+      return "셀 과전압 차단 기준 불일치";
+    }
+    const raw = String(conflict.summary || `${conflict.id_a} ↔ ${conflict.id_b}`)
+      .replace(/\([^)]*\)/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (raw.length <= 36) return raw;
+    const firstPart = raw.split(/[,.·]|으며|하여|되어/)[0].trim();
+    if (firstPart.length >= 10 && firstPart.length <= 38) return firstPart;
+    return `${raw.slice(0, 34).trim()}…`;
+  }
+
+  function renderInlineStartDrawer(vcuCount) {
+    const mode = state.activeStartDrawer;
+    if (!mode) return "";
+
+    let bodyHtml = "";
+    if (mode === "upload") {
+      bodyHtml = `
+        <div class="inline-drawer-info">
+          <div class="start-card-meta">커스텀 업로드 · ≤30건 · PDF · DOCX · RST · TXT</div>
+          <h3>내 요구사양서 분석</h3>
+          <p>보유 중인 구판(v1)과 신판(v2) 문서를 브라우저에서 파싱해 실시간 검토를 실행합니다.</p>
+        </div>
+        <div class="inline-drawer-controls">
+          <input id="input-upload-ecu" class="input" type="text" value="${escapeHtml(state.uploadEcu)}" placeholder="제어기명 (예: OBC, MCU, ADAS)" />
+          <div class="upload-row">
+            <label class="dropzone" id="dz-v1">
+              <input id="file-v1" type="file" accept=".pdf,.docx,.rst,.txt,.md" hidden />
+              <div>${state.uploadV1Name ? `v1: ${escapeHtml(state.uploadV1Name)} (${state.uploadV1Cards.length}건)` : "구판(v1) 선택"}</div>
+            </label>
+            <label class="dropzone" id="dz-v2">
+              <input id="file-v2" type="file" accept=".pdf,.docx,.rst,.txt,.md" hidden />
+              <div>${state.uploadV2Name ? `v2: ${escapeHtml(state.uploadV2Name)} (${state.uploadV2Cards.length}건)` : "신판(v2) 선택*"}</div>
+            </label>
+          </div>
+          <button id="btn-run-upload" class="btn btn-primary" type="button" ${state.uploadV2Cards.length ? "" : "disabled"}>업로드 문서 실시간 분석</button>
+        </div>
+      `;
+    } else if (mode === "vcu") {
+      bodyHtml = `
+        <div class="inline-drawer-info">
+          <div class="start-card-meta">실시간 AI · VCU ${vcuCount}건 · 10~20초</div>
+          <h3>실시간 AI 검토 체험 (VCU ${vcuCount}건)</h3>
+          <p>미리 준비된 VCU(차량 제어기) v1→v2 요구사항 ${vcuCount}건으로 실제 Gemini API 모순 검출·변경 분석·사양서 생성을 체험합니다.</p>
+        </div>
+        <div class="inline-drawer-controls">
+          <select id="select-live-model" class="select" aria-label="실시간 AI 모델 선택">
+            <option value="gemini-3.8-flash" ${state.selectedModel === "gemini-3.8-flash" ? "selected" : ""}>gemini-3.8-flash (빠른 응답 · 저비용)</option>
+            <option value="gemini-4-hydrogen" ${state.selectedModel === "gemini-4-hydrogen" ? "selected" : ""}>gemini-4-hydrogen (고정밀 추론)</option>
+          </select>
+          <button id="btn-run-vcu" class="btn btn-accent" type="button">VCU 실시간 AI 검토 실행</button>
+        </div>
+      `;
+    } else if (mode === "bms") {
+      bodyHtml = `
+        <div class="inline-drawer-info">
+          <div class="start-card-meta">사전 검증 완료 · 0초 · 비용 ₩0</div>
+          <h3>EV BMS 검증 예제</h3>
+          <p>AUTOSAR·foxBMS·RIT-EVT·OEM 한글 사양서 355건의 모순 13건, 전체 비교 358건 중 변경 91건(수정 6 · 신규 82 · 삭제 3), V-모델 4종 사양서 및 88건 RTM 스냅샷을 즉시 탐색합니다.</p>
+        </div>
+        <div class="inline-drawer-controls">
+          <button id="btn-load-bms" class="btn btn-dark" type="button">EV BMS 검증 예제 열기</button>
+        </div>
+      `;
+    }
+
+    return `
+      <section id="inline-start-drawer" class="inline-action-drawer" aria-label="작업 실행 패널">
+        <div class="inline-drawer-head">
+          <div class="inline-drawer-tabs" role="tablist">
+            <button class="drawer-mode-tab ${mode === "upload" ? "active" : ""}" data-drawer-mode="upload" type="button" role="tab">내 문서 분석</button>
+            <button class="drawer-mode-tab ${mode === "vcu" ? "active" : ""}" data-drawer-mode="vcu" type="button" role="tab">실시간 AI 체험</button>
+            <button class="drawer-mode-tab ${mode === "bms" ? "active" : ""}" data-drawer-mode="bms" type="button" role="tab">EV BMS 예제</button>
+          </div>
+          <button id="btn-close-start-drawer" class="inline-drawer-close" type="button" aria-label="패널 닫기">×</button>
+        </div>
+        <div class="inline-drawer-body">
+          ${bodyHtml}
+        </div>
+      </section>
+    `;
   }
 
   function renderScreenRun() {
@@ -591,10 +727,10 @@
     const rtmList = d.res_c?.rtm || [];
     const holdCount = d.res_c?.summary?.hold_qa_count ?? rtmList.filter((r) => String(r.review_status || "").includes("보류")).length;
 
-    // Representative urgent conflict for single-line highlight bar
-    const topConflictIdx = conflicts.findIndex((c) => c.severity === "Critical");
-    const urgentIdx = topConflictIdx >= 0 ? topConflictIdx : conflicts.length ? 0 : -1;
+    // Representative urgent conflict (prioritizing Critical with >=2 numeric thresholds)
+    const urgentIdx = selectRepresentativeConflict(conflicts);
     const urgentConflict = urgentIdx >= 0 ? conflicts[urgentIdx] : null;
+    const urgentTitle = formatUrgentTitle(urgentConflict);
     const urgentMetric = extractConflictPairMetric(urgentConflict);
 
     // Domain distribution from diff_items
@@ -616,25 +752,42 @@
           <h1 class="hero-title">자동차 제어기<br />요구사양서 검토</h1>
           <p class="hero-sub">한·영 고객 요구사항의 모순과 변경점을 분석하고, V-모델 기반 설계·시험 사양서와 추적표 초안을 생성합니다.</p>
           <div class="hero-cta-row">
-            <button id="btn-hero-upload" class="btn btn-primary btn-pill" type="button">내 문서 분석 ↑</button>
-            <button id="btn-hero-bms" class="btn-link" type="button">BMS 예제 열기 →</button>
-            <button id="btn-hero-vcu" class="btn-link btn-link-muted" type="button">실시간 AI 체험</button>
+            <button id="btn-hero-upload" class="btn btn-primary btn-pill ${state.activeStartDrawer === "upload" ? "btn-active-mode" : ""}" type="button" aria-expanded="${state.activeStartDrawer === "upload"}">내 문서 분석 ↑</button>
+            <button id="btn-hero-bms" class="btn-link ${state.activeStartDrawer === "bms" ? "btn-active-mode" : ""}" type="button">BMS 예제 열기 →</button>
+            <button id="btn-hero-vcu" class="btn-link btn-link-muted ${state.activeStartDrawer === "vcu" ? "btn-active-mode" : ""}" type="button" aria-expanded="${state.activeStartDrawer === "vcu"}">실시간 AI 체험</button>
           </div>
         </div>
         <div class="hero-visual-col">
           <div id="hero-ecu-mount" class="hero-ecu-mount"></div>
-          <p class="hero-visual-caption">V-모델 요구사항-사양 추적 흐름 시각화 · 실제 분석은 클라우드 AI 파이프라인에서 수행됩니다</p>
+          <div id="hero-info-wrap" class="hero-info-wrap">
+            <button id="hero-info-btn" class="hero-info-btn" type="button" aria-label="시각화 안내: V-모델 요구사항-사양 추적 흐름 시각화 · 실제 분석은 클라우드 AI 파이프라인에서 수행됩니다" aria-describedby="hero-info-popover">i</button>
+            <div id="hero-info-popover" class="hero-info-popover" role="tooltip">
+              V-모델 요구사항-사양 추적 흐름 시각화 · 실제 분석은 클라우드 AI 파이프라인에서 수행됩니다
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Single-Line Urgent Representative Conflict Bar -->
+      <!-- Single-Hub Inline Action Drawer (Shown on Demand) -->
+      ${renderInlineStartDrawer(vcuCount)}
+
+      <!-- Current Review Status Header + Urgent Representative Conflict Bar -->
+      <div class="status-header-bar">
+        <div class="status-header-left">
+          <h2 class="status-header-title">현재 검토 현황</h2>
+          <span class="status-header-sep" aria-hidden="true">|</span>
+          <span class="status-header-ecu">${escapeHtml(d.target_ecu)}</span>
+        </div>
+        <span class="badge">${d.is_snapshot ? "사전 분석 스냅샷" : `실시간 분석 (${d.elapsed_sec}초)`}</span>
+      </div>
+
       ${
         urgentConflict
           ? `
         <div class="urgent-conflict-bar" role="region" aria-label="최우선 검출 모순 요약">
           <div class="urgent-left">
             <span class="urgent-dot" aria-hidden="true"></span>
-            <span class="urgent-title">${escapeHtml(urgentConflict.summary || `${urgentConflict.id_a} ↔ ${urgentConflict.id_b}`)}</span>
+            <span class="urgent-title">${escapeHtml(urgentTitle)}</span>
             ${urgentMetric ? `<span class="urgent-sep" aria-hidden="true">|</span><span class="urgent-metric">${escapeHtml(urgentMetric)}</span>` : ""}
           </div>
           <button id="btn-urgent-conflict" class="urgent-action" data-cidx="${urgentIdx}" type="button">모순 ${conflicts.length}건 보기 →</button>
@@ -642,61 +795,8 @@
           : ""
       }
 
-      <!-- 3-Column Start Panels (Clean White/Soft-Gray Studio Section) -->
-      <section class="start-grid" aria-label="작업 시작 영역">
-        <article id="panel-start-bms" class="start-card">
-          <div class="start-card-meta">사전 검증 완료 · 0초 · 비용 ₩0</div>
-          <h3>EV BMS 검증 예제</h3>
-          <p>AUTOSAR·foxBMS·RIT-EVT·OEM 한글 사양서 355건의 모순 13건, 변경분 358건, V-모델 4종 사양서 및 88건 RTM 스냅샷을 즉시 탐색합니다.</p>
-          <div class="start-card-footer">
-            <button id="btn-load-bms" class="btn btn-dark" type="button">EV BMS 검증 예제 열기</button>
-          </div>
-        </article>
-
-        <article id="panel-start-vcu" class="start-card">
-          <div class="start-card-meta">실시간 AI · VCU ${vcuCount}건 · 10~20초</div>
-          <h3>실시간 AI 검토 체험</h3>
-          <p>미리 준비된 VCU(차량 제어기) v1→v2 요구사항 ${vcuCount}건으로 실제 Gemini API 모순 검출·변경 분석·사양서 생성을 체험합니다.</p>
-          <div class="start-card-footer">
-            <select id="select-live-model" class="select" aria-label="실시간 AI 모델 선택">
-              <option value="gemini-3.8-flash" ${state.selectedModel === "gemini-3.8-flash" ? "selected" : ""}>gemini-3.8-flash (빠른 응답 · 저비용)</option>
-              <option value="gemini-4-hydrogen" ${state.selectedModel === "gemini-4-hydrogen" ? "selected" : ""}>gemini-4-hydrogen (고정밀 추론)</option>
-            </select>
-            <button id="btn-run-vcu" class="btn btn-accent" type="button">VCU 실시간 AI 검토 실행</button>
-          </div>
-        </article>
-
-        <article id="panel-start-upload" class="start-card">
-          <div class="start-card-meta">커스텀 업로드 · ≤30건 · PDF·DOCX·RST·TXT</div>
-          <h3>내 요구사양서 분석</h3>
-          <p>보유 중인 구판(v1)과 신판(v2) 문서를 브라우저에서 파싱해 실시간 검토를 실행합니다.</p>
-          <div class="start-card-footer">
-            <input id="input-upload-ecu" class="input" type="text" value="${escapeHtml(state.uploadEcu)}" placeholder="제어기명 (예: OBC, MCU, ADAS)" />
-            <div class="upload-row">
-              <label class="dropzone" id="dz-v1">
-                <input id="file-v1" type="file" accept=".pdf,.docx,.rst,.txt,.md" hidden />
-                <div>${state.uploadV1Name ? `v1: ${escapeHtml(state.uploadV1Name)} (${state.uploadV1Cards.length}건)` : "구판(v1) 선택"}</div>
-              </label>
-              <label class="dropzone" id="dz-v2">
-                <input id="file-v2" type="file" accept=".pdf,.docx,.rst,.txt,.md" hidden />
-                <div>${state.uploadV2Name ? `v2: ${escapeHtml(state.uploadV2Name)} (${state.uploadV2Cards.length}건)` : "신판(v2) 선택*"}</div>
-              </label>
-            </div>
-            <button id="btn-run-upload" class="btn" type="button" ${state.uploadV2Cards.length ? "" : "disabled"}>업로드 문서 실시간 분석</button>
-          </div>
-        </article>
-      </section>
-
-      <!-- Current Review Status (Clean Thin-Divider Strip) -->
-      <div class="section-header reveal">
-        <div>
-          <h2 class="section-title">현재 검토 현황 — ${escapeHtml(d.target_ecu)}</h2>
-          <p class="section-desc">각 지표를 클릭하면 해당 상세 검토 화면으로 즉시 이동합니다.</p>
-        </div>
-        <span class="badge">${d.is_snapshot ? "사전 분석 스냅샷" : `실시간 분석 (${d.elapsed_sec}초)`}</span>
-      </div>
-
-      <section class="status-strip-5 reveal" aria-label="현재 검토 현황 지표">
+      <!-- 5-Column Thin-Divider Key Metrics Strip -->
+      <section class="status-strip-5" aria-label="현재 검토 현황 지표">
         <button class="status-metric" data-goto="diff" type="button">
           <div class="status-metric-label"><span>검토 요구사항 (v2)</span><span>→</span></div>
           <div class="status-metric-value">${diffSummary.v2_total ?? (d.res_b?.diff_items || []).length}건</div>
@@ -784,19 +884,6 @@
     `;
   }
 
-  function focusStartPanel(panelId, focusInputId) {
-    const panel = document.getElementById(panelId);
-    if (!panel) return;
-    panel.scrollIntoView({ behavior: "smooth", block: "center" });
-    panel.classList.remove("panel-focus-pulse");
-    void panel.offsetWidth;
-    panel.classList.add("panel-focus-pulse");
-    setTimeout(() => panel.classList.remove("panel-focus-pulse"), 1600);
-    if (focusInputId) {
-      setTimeout(() => document.getElementById(focusInputId)?.focus({ preventScroll: true }), 260);
-    }
-  }
-
   function bindScreenRun() {
     // Mount interactive ECU / V-Model visual (Worker A module with clean fallback)
     const ecuMount = document.getElementById("hero-ecu-mount");
@@ -850,19 +937,52 @@
       }
     }
 
-    // Hero CTA buttons
+    // Hero info tooltip click toggle
+    const infoWrap = document.getElementById("hero-info-wrap");
+    const infoBtn = document.getElementById("hero-info-btn");
+    infoBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      infoWrap?.classList.toggle("open");
+    });
+
+    // Hero CTA buttons (Single Control Hub)
     document.getElementById("btn-hero-upload")?.addEventListener("click", () => {
-      focusStartPanel("panel-start-upload", "input-upload-ecu");
+      state.activeStartDrawer = state.activeStartDrawer === "upload" ? null : "upload";
+      renderActiveView();
+      if (state.activeStartDrawer === "upload") {
+        setTimeout(() => document.getElementById("input-upload-ecu")?.focus({ preventScroll: true }), 80);
+      }
     });
     document.getElementById("btn-hero-bms")?.addEventListener("click", () => {
-      if (state.bundle?.bms_snapshot) {
+      if (!state.bundle?.bms_snapshot) return;
+      if (!state.activeData?.is_snapshot) {
         activateDataset(state.bundle.bms_snapshot);
-        showToast("EV BMS 사전 검증 스냅샷(355건)을 불러왔습니다.", "success");
+        state.activeStartDrawer = null;
+        showToast("EV BMS 사전 검증 스냅샷(355건 · 변경 91건)을 불러왔습니다.", "success");
+        renderAll();
+      } else {
+        showToast("EV BMS 검증 예제 모순·질의 화면으로 이동합니다.", "info");
         switchTab("conflicts");
       }
     });
     document.getElementById("btn-hero-vcu")?.addEventListener("click", () => {
-      focusStartPanel("panel-start-vcu", "select-live-model");
+      state.activeStartDrawer = state.activeStartDrawer === "vcu" ? null : "vcu";
+      renderActiveView();
+      if (state.activeStartDrawer === "vcu") {
+        setTimeout(() => document.getElementById("select-live-model")?.focus({ preventScroll: true }), 80);
+      }
+    });
+
+    // Inline drawer mode switcher & close button
+    document.querySelectorAll("[data-drawer-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeStartDrawer = btn.dataset.drawerMode;
+        renderActiveView();
+      });
+    });
+    document.getElementById("btn-close-start-drawer")?.addEventListener("click", () => {
+      state.activeStartDrawer = null;
+      renderActiveView();
     });
 
     // Urgent representative conflict bar CTA
@@ -874,7 +994,8 @@
 
     document.getElementById("btn-load-bms")?.addEventListener("click", () => {
       activateDataset(state.bundle.bms_snapshot);
-      showToast("EV BMS 사전 검증 스냅샷(355건)을 불러왔습니다.", "success");
+      state.activeStartDrawer = null;
+      showToast("EV BMS 사전 검증 스냅샷(355건 · 변경 91건)을 불러왔습니다.", "success");
       renderAll();
     });
 
@@ -1252,11 +1373,12 @@
     }
 
     const srsImpacts = state.activeData?.res_b?.srs_impacts || [];
+    const changedCnt = counts.MODIFIED + counts.ADDED + counts.DELETED;
 
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">변경분 · 영향도 분석 (${items.length}건)</h1>
+          <h1 class="page-title">변경분 · 영향도 분석 (비교 ${items.length}건 · 변경 ${changedCnt}건)</h1>
           <p class="page-desc">행 클릭 시 아래에서 구판(v1)↔신판(v2) Redline 비교와 하위 사양서 Suspect-Link 체인을 확인합니다.</p>
         </div>
       </div>
@@ -2462,8 +2584,16 @@
 
     document.getElementById("main-viewport")?.addEventListener("scroll", updateScrollProgress, { passive: true });
 
-    // Keyboard shortcuts: 1-6, /, J/K
+    // Close hero info popover on outside click or Escape
+    document.addEventListener("click", () => {
+      document.getElementById("hero-info-wrap")?.classList.remove("open");
+    });
+
+    // Keyboard shortcuts: 1-6, /, J/K, Escape
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("hero-info-wrap")?.classList.remove("open");
+      }
       const tag = (e.target?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;

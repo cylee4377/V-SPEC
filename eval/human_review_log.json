@@ -1,0 +1,295 @@
+[
+  {
+    "started_at": "2026-12-18T19:33:06+09:00",
+    "target_crs_ids": [
+      "OEM-CRS-001",
+      "OEM-CRS-002",
+      "OEM-CRS-003",
+      "OEM-CRS-004",
+      "OEM-CRS-005"
+    ],
+    "target_ecu": "EV High-Voltage BMS",
+    "ai_sec_for_scope": 8.216,
+    "ai_source": "EV BMS 평가 기록",
+    "ai_total_sec": 144.6,
+    "total_crs": 88,
+    "low": 20.0,
+    "high": 40.0,
+    "sample": true,
+    "flagged": false,
+    "dod": {
+      "상위 ID": true,
+      "핵심 수치/코드": true,
+      "보류 태깅": true,
+      "시험 기준": true,
+      "문장 품질": true
+    },
+    "types": [
+      "문구 다듬기"
+    ],
+    "memo": "",
+    "completed_at": "2026-12-18T19:37:48+09:00",
+    "diff": {
+      "reviewed_crs_count": 5,
+      "total_rows": 30,
+      "edited_rows": 30,
+      "total_cells": 305,
+      "edited_cells": 30,
+      "cell_edit_rate_pct": 9.84,
+      "char_edit_rate_pct": 4.28,
+      "changes": [
+        {
+          "table": "rtm",
+          "row_id": "OEM-CRS-001",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "rtm",
+          "row_id": "OEM-CRS-002",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "rtm",
+          "row_id": "OEM-CRS-003",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "rtm",
+          "row_id": "OEM-CRS-004",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "rtm",
+          "row_id": "OEM-CRS-005",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrs",
+          "row_id": "SyRS-FS-001",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrs",
+          "row_id": "SyRS-CAN-001",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrs",
+          "row_id": "SyRS-FS-002",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrs",
+          "row_id": "SyRS-FS-003",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrs",
+          "row_id": "SyRS-WRN-001",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srs",
+          "row_id": "SRS-FS-001",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srs",
+          "row_id": "SRS-CAN-001",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srs",
+          "row_id": "SRS-FS-002",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srs",
+          "row_id": "SRS-FS-003",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srs",
+          "row_id": "SRS-WRN-001",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrts",
+          "row_id": "SyRTS-FS-001-01",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrts",
+          "row_id": "SyRTS-CAN-001-01",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrts",
+          "row_id": "SyRTS-FS-002-01",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrts",
+          "row_id": "SyRTS-FS-003-01",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "syrts",
+          "row_id": "SyRTS-WRN-001-01",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-001-01",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-001-02",
+          "crs_id": "OEM-CRS-001",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-CAN-001-01",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-CAN-001-02",
+          "crs_id": "OEM-CRS-002",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-002-01",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-002-02",
+          "crs_id": "OEM-CRS-003",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-003-01",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-FS-003-02",
+          "crs_id": "OEM-CRS-004",
+          "field": "review_status",
+          "before": "[보류 / 고객 Q&A 확인 필요]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-WRN-001-01",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        },
+        {
+          "table": "srts",
+          "row_id": "SRTS-WRN-001-02",
+          "crs_id": "OEM-CRS-005",
+          "field": "review_status",
+          "before": "[주의 / Q&A 검토 권장]",
+          "after": "검토 완료"
+        }
+      ]
+    },
+    "time": {
+      "ai_gen_sec": 8.216,
+      "human_review_edit_sec": 281.813,
+      "ai_plus_human_sec": 290.029,
+      "per_crs_ai_plus_human_min": 0.97,
+      "baseline_label": "문헌/업계 기준 범위 (20~40분/건 · V-모델 4종 사양서+RTM 수작업)",
+      "manual_low_min": 100.0,
+      "time_reduction_low_pct": 95.2,
+      "manual_high_min": 200.0,
+      "time_reduction_high_pct": 97.6
+    }
+  }
+]

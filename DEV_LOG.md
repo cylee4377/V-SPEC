@@ -432,3 +432,24 @@ Zero-Leakage 원칙을 끝까지 유지하면서 아래 4가지 순수 엔지니
   * **End-to-End 파이프라인 (`max_pairs=36`, 동결 RAG 후보 추출)**: **RAG 양성 포함률 `1/6 (16.67%)` → E2E 재현율 `16.67%`, 정밀도 `100.0%`, 미라벨 경보 `0건`**.
   * **핵심 원인 진단 (동결 엔진의 진짜 일반화 병목 확인)**: `src/consistency_checker.py`의 `_LARGE_STD_PREFIXES`가 `("SRS_Can_", "RS_Diag_", "RS_BRF_")`로 하드코딩되어 있어, 신규 314건(`SRS_Eth_*`, `SRS_ModeMgm_*`, `SRS_Wdg_*`)이 모두 최우선 티어(0)로 몰려 36쌍 한도에서 한국어 OEM 충돌 쌍 6건 중 5건이 검색 후보에서 탈락함. (판별기 자체 성능이 아니라 **RAG 후보 선별 계층의 도메인 일반화 병목**임을 정량 분리 규명)
 * **상세 산출물**: `data/holdout_external/SOURCES.md`, `eval/external_holdout_ground_truth.json`, `eval/run_external_holdout_eval.py`, `eval/external_holdout_metrics.json`, `eval/external_holdout_report.md`
+
+
+---
+
+## [2026-12-18] Step 6.4 — 외부 문서에서 발견한 RAG 후보 우선순위 일반화 및 Before/After 재측정
+
+### 1. 개선 내용 (Zero-Leakage, 단 1줄 도메인 중립 구조 규칙)
+* Step 6.3 동결 실측(`31d0800`)에서 발견한 일반화 병목(`_LARGE_STD_PREFIXES = ("SRS_Can_", "RS_Diag_", "RS_BRF_")` 하드코딩)을 `src/consistency_checker.py`의 `generate_candidate_pairs()`에서 **도메인 중립적 구조 규칙 1줄**로 교체:
+  * `if doc_counts.get(card.get("source_doc", ""), 0) >= 50 or rid.startswith(("SRS_", "RS_")): return 3`
+* **무변경 유지**: `_SYSTEM_INSTRUCTION`, `_BILINGUAL_BMS_TERMS`, `check_consistency()`, 점수 공식·임계치 및 타 5개 백엔드 모듈 100% 무변경. 외부 도메인 키워드·정답 ID 하드코딩 0건.
+
+### 2. Before (동결 `31d0800`) vs After (일반화) 실측 결과
+* **기존 데이터셋 회귀 검증**: EV BMS 355건(50쌍) 및 EV OBC 29건(50쌍) 후보 목록 **순서 포함 100% 동일**.
+* **Track 2 (314건 외부 공식 AUTOSAR PDF + 12건 한국어 OEM = 326건 실규모, `max_pairs=36`, `gemini-4-hydrogen`)**:
+  * **RAG 양성 후보 포함률**: `1/6 (16.67%)` → **`6/6 (100.00%)`** (`+83.33%p`)
+  * **End-to-End 재현율 / 정밀도**: `16.67% / 100.00%` (`TP=1, FN=5, FP=0`) → **`100.00% / 100.00%` (`TP=6, FN=0, Hard Negative FP=0/6, 미라벨 경보=0건`)**
+  * **판별기 단독 (12쌍)**: Before/After 모두 `100.00% / 100.00%` (`TP=6, FP=0`)
+* **Track 1 (순수 외부 공식 AUTOSAR PDF 314건)**:
+  * 정상 공식 표준 오탐률 **0.00% (`0/24`)**, Diff 정확도 **99.37%**, ID 오류율 **0.0%**, 추적률 **100.0%**, 기술 코드 보존율 **90.0% (`9/10`)** 모두 유지.
+* **실행 성능 및 비용**: 소요 **33.53초**, 캐시 재사용(`gemini-3.8-flash` 12회·임베딩 2회 적중)으로 추가 실측 비용 **₩112.43** *(Before + After 누적 총비용 약 ₩314, ₩500 예산 준수)*.
+* **산출물**: `eval/external_holdout_before_metrics.json`, `eval/external_holdout_metrics.json`, `eval/external_holdout_report.md` (Before/After 비교 섹션 포함)

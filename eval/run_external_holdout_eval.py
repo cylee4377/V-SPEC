@@ -266,13 +266,72 @@ def comparison_rows(one, two):
          percent(e["recall"]), percent(e["precision"]), "—", "—"]]
 
 
+def priority_comparison(before, after):
+    rows = []
+    for key, path in (("e2e", "E2E"), ("classifier", "판별기 단독")):
+        for label, data in (("Before", before), ("After", after)):
+            score = data["track2"][key]
+            coverage = "직접 입력"
+            if key == "e2e":
+                coverage = (f"{score['positives_retrieved']}/{score['tp'] + score['fn']} "
+                            f"({percent(score['candidate_recall'])})")
+            rows.append([label, path, coverage, score["tp"], score["fn"], score["fp"],
+                         percent(score["recall"]), percent(score["precision"])])
+
+    def track1_metrics(data):
+        track = data["track1"]
+        v = track["validation"]
+        return {
+            "A 판정 쌍": {pair(r) for r in track["a_score"]["judgments"]},
+            "A 오탐률": percent(track["a_fpr"]),
+            "B 정확도": percent(track["b_accuracy"]),
+            "B 오분류 ID": set(track["errors"]),
+            "C 대상 ID": set(track["c_targets"]),
+            "C ID 오류율": f"{v['id_integrity']['invalid_id_rate_pct']}%",
+            "C 수치 보존": fraction(v["parameter_fidelity"], "preserved_parameters", "total_checked_parameters")[0],
+            "C 기술 코드 보존": fraction(track["technical_terms"], "preserved", "total")[0],
+            "C 추적률": f"{v['traceability_coverage']['coverage_pct']}%",
+        }
+
+    previous, current = track1_metrics(before), track1_metrics(after)
+    changes = []
+    for name, old in previous.items():
+        new = current[name]
+        delta = "동일" if old == new else "변경"
+        if isinstance(old, set):
+            if old != new:
+                delta = f"추가 {len(new-old)} · 제외 {len(old-new)}"
+            old, new = len(old), len(new)
+        changes.append([name, old, new, delta])
+
+    def cost(data):
+        if data["actual_cost_krw"] is None:
+            return f"총액 미확인 (확인 소계 {won(data['measured_subtotal_krw'])})"
+        return won(data["actual_cost_krw"])
+
+    return [
+        "## 6. 후보 우선순위 변경 전후 비교",
+        "Before는 동결 커밋 `31d0800`의 모듈별 접두사 목록(`_LARGE_STD_PREFIXES`)을 사용했다. "
+        "After는 출처 문서 규모와 표준 ID 형식을 기준으로 우선순위를 정한다.",
+        "### Track 2 · 검색과 판별",
+        table(["구분", "경로", "RAG 양성 포함률", "TP", "FN", "FP", "재현율", "정밀도"], rows),
+        "### Track 1 · 공식 문서 평가 변화",
+        table(["지표", "Before", "After", "변화"], changes),
+        "Track 1은 모든 카드가 티어 3이므로 기존 예외 규칙에 따라 앞 50건에서 검색을 시작한다. "
+        "판정 쌍이 달라진 경우 오탐률은 서로 다른 표본에서 측정한 값이다.",
+        "### 실행별 비용",
+        table(["항목", "사용량 환산액"], [["Before 실행", cost(before)], ["After 추가 실행", cost(after)]]),
+        "추가 비용은 캐시를 재사용한 After 실행에서 새로 발생한 비용이다.",
+    ]
+
+
 def report_md(results):
     one, two = results["track1"], results["track2"]
     clean, v = one["a_score"], one["validation"]
     classes = ("UNCHANGED", "MODIFIED", "ADDED", "DELETED")
     lines = ["# 외부 요구사항 홀드아웃 평가", "## 1. 평가 개요",
              table(["항목", "내용"], [
-                 ["평가 조건", "엔진 6개 파일 무변경 · 최대 모델 `gemini-4-hydrogen`"],
+                 ["평가 조건", "후보 우선순위만 변경 · 최대 모델 `gemini-4-hydrogen`"],
                  ["파서 보완", "1차 제목의 `[2]` 등 문헌 인용으로 59건 누락. " + HISTORY],
                  ["평가 범위", "Track 1은 공식 PDF 3쌍, Track 2는 신판 314건과 한국어 OEM 12건"]]),
              "## 2. 데이터셋별 비교",
@@ -306,9 +365,8 @@ def report_md(results):
                     for name in ["E2E" if key == "e2e" else "판별기 단독"]]),
              "### 미라벨 경보 · 검토 필요",
              alert_table([r for r in two["e2e"]["alerts"] if pair(r) in two["e2e"]["unlabelled_alerts"]]),
-             "동결된 `_LARGE_STD_PREFIXES`는 SRS_Can_, RS_Diag_, RS_BRF_만 구분한다. "
-             "Ethernet·ModeManagement·Watchdog 조항도 OEM과 같은 우선순위로 검색에 참여하므로 "
-             "36쌍 한도에서 실제 충돌 쌍이 후보에서 빠질 수 있다.",
+             "50건 이상 문서의 조항과 `SRS_` 또는 `RS_`로 시작하는 표준 ID는 티어 3으로 분류한다. "
+             "Track 2에서는 OEM 요구사항을 검색의 출발점으로 삼고 공식 문서 조항은 비교 대상으로 유지한다.",
              "### 모듈 A 판정 누락",
              table(["경로", "ID A", "ID B"], [[name, x, y] for name, score in
                    [("Track 1", clean), ("E2E", two["e2e"]), ("판별기 단독", two["classifier"])]
@@ -322,6 +380,9 @@ def report_md(results):
              "환율은 달러당 1,400원이며 사고 토큰에는 출력 단가를 적용했다. 임베딩은 100만 토큰당 $0.15로 가정했다."]
     if results["actual_cost_krw"] is None:
         lines.append(f"일부 응답의 사용량이 없어 전체 금액을 확정할 수 없다. 확인된 모델 소계는 {won(results['measured_subtotal_krw'])}이다.")
+    baseline = HERE / "external_holdout_before_metrics.json"
+    if baseline.is_file():
+        lines.extend(priority_comparison(read_json(baseline), results))
     return "\n\n".join(lines) + "\n"
 
 

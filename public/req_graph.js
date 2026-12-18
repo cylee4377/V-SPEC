@@ -1086,7 +1086,7 @@
         cam.zoom >= 1.35;
 
       if (showLabel && !dimmed) {
-        ctx.font = `${isSel ? "700" : "500"} ${Math.max(8.5, 10.5 / Math.sqrt(cam.zoom))}px JetBrains Mono, monospace`;
+        ctx.font = `${isSel ? "700" : "500"} ${Math.max(8.5, 10.5 / Math.sqrt(cam.zoom))}px "JetBrains Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", monospace`;
         ctx.fillStyle = isDark ? "#f4f4f5" : "#09090b";
         ctx.textAlign = "center";
         ctx.fillText(n.id, n.x, n.y + r + 11 / Math.sqrt(cam.zoom));

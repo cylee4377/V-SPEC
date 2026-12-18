@@ -6,7 +6,7 @@
 
 :root {
   --font-sans: "Pretendard Variable", "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Core Premium Light Palette */
   --bg: #ffffff;

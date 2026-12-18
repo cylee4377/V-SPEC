@@ -299,7 +299,7 @@
         gap: 4px;
         padding: 3px 7px;
         border-radius: 999px;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-family: "JetBrains Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", ui-monospace, monospace;
         font-size: 10px;
         font-weight: 600;
         border: 1px solid rgba(59, 130, 246, 0.32);
@@ -345,7 +345,7 @@
         gap: 6px;
         padding: 3px 10px;
         border-radius: 999px;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-family: "JetBrains Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", ui-monospace, monospace;
         font-size: 10.5px;
         font-weight: 500;
         background: rgba(15, 23, 42, 0.72);
@@ -396,7 +396,7 @@
         white-space: nowrap;
       }
       .vspec-ecu-tooltip.visible { opacity: 1; }
-      .vspec-ecu-tooltip strong { font-family: "JetBrains Mono", monospace; color: #93c5fd; }
+      .vspec-ecu-tooltip strong { font-family: "JetBrains Mono", "Pretendard Variable", "Pretendard", "Malgun Gothic", monospace; color: #93c5fd; }
 
       /* Fallback SVG if images fail */
       .vspec-ecu-fallback-svg {

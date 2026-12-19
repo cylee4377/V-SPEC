@@ -10,7 +10,7 @@
 | **기준 과제** | [인공지능이해 현업 PoC 과제 후보 15선] 15번 — 고객요구사양서(CRS) 기반 사양서 자동 검토·작성 |
 | **소속 / 학번 / 성명** | **전기공학전공 / 2022046935 / 이충연** |
 | **제출 일자** | 2026년 12월 20일 |
-| **라이브 웹 서비스** | https://v-spec.vercel.app *(단독 실행 HTML `dist/V-SPEC_Standalone.html`, `1,391,622 bytes` 및 기존 Streamlit 백엔드 https://v-spec.streamlit.app 병행)* |
+| **라이브 웹 서비스** | https://v-spec.vercel.app *(단독 실행 HTML `dist/V-SPEC_Standalone.html`, `1,391,622 bytes` 병행)* |
 | **GitHub 저장소** | https://github.com/cylee4377/V-SPEC *(웹 배포 기준 커밋: `56b0d0e`)* |
 | **전체 AI 대화 아카이브** | https://uttermost-curtain-bfc.notion.site/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044 *(Antigravity · Codex 등 로컬 개발 환경 특성상 자체 공유 링크 발급이 불가하여 Notion 공개 페이지로 통합 아카이빙)* |
 

@@ -39,13 +39,15 @@
 
 ## 7.3 전체 AI 대화 내역 공유 링크 및 사전 점검 체크리스트
 
-과제 제출 지침에 따라, 위 10개 핵심 프롬프트의 전후 맥락과 실패·수정 과정을 요약 없이 확인할 수 있도록 **프로젝트 전 기간 AI 대화 원문**을 노션 공개 아카이브로 통합 관리하고 있다.
+과제 제출 지침에 따라, 위 10개 핵심 프롬프트의 전후 맥락과 실패·수정 과정을 요약 없이 확인할 수 있도록 **프로젝트 전 기간 AI 대화 원문**을 Notion 공개 아카이브로 통합 관리하고 있다.
 
-- **전체 AI 대화 아카이브 (Notion)**: https://app.notion.com/p/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044
+> **Notion 공개 아카이브 활용 사유**: 본 프로젝트는 일반 웹 챗봇 대신 **로컬 에이전트 개발 환경(`Google Antigravity`, `Codex CLI`, `Paseo`)**에서 직접 파일 시스템과 터미널을 연동해 수행하였다. 로컬 개발 환경은 웹 채팅 서비스와 달리 대화 내역의 직접 공유 URL을 자체 발급하는 기능을 제공하지 않으므로, 모든 로컬 세션의 대화 기록을 추출·통합하여 평가자가 별도 로그인 없이 열람할 수 있도록 **Notion 공개 페이지(`notion.site`)**로 아카이빙하여 제출한다.
+
+- **전체 AI 대화 아카이브 (Notion 공개 링크)**: https://uttermost-curtain-bfc.notion.site/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044
   - 수록 범위: 1차 구현(`Gemini 4 Neon` 메인 세션) + 1차 독립 코드 감사(`Gemini 4 Carbon` 리뷰 세션) + 2차 고도화(`Gemini 4 Neon` 총괄 ↔ `Codex gpt-6.3-astra medium` 및 `Gemini 4 Neon medium` 워커 2역할 오케스트레이션 대화 기록)
 
 ### 제출 전 공유 링크 및 보안 점검 체크리스트
 
 - [x] **민감정보 패턴 점검**: 최종 보고서 원고(`report/chapters/*.md`), Vercel 정적 데이터 번들(`public/data/vspec_data.json`), 단독 HTML(`dist/V-SPEC_Standalone.html`) 대상 정규식 스캔(`AIza[0-9A-Za-z_-]{20,}`) 결과 API 키 평문 노출 **0건** 확인 *(실제 API 키는 로컬 `.env` 및 Vercel 서버 환경변수로만 격리)*.
 - [x] **라이브 웹 앱 접속 확인**: 2026-12-19 기준 `https://v-spec.vercel.app` 정상 로딩 및 우측 상단 `● 실시간 API 연결됨` 배지 확인.
-- [ ] **최종 제출 직전 사용자 확인 항목**: 웹 브라우저 **시크릿(비로그인) 창**에서 노션 공유 링크(`https://app.notion.com/p/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044`)가 별도 로그인 없이 열람 가능한지 최종 확인 후 이메일 송부.
+- [x] **노션 공개 공유 링크 전환 완료**: 로컬 에이전트(`Antigravity` · `Codex`) 대화 원문을 비로그인 열람 가능한 공개 주소(`https://uttermost-curtain-bfc.notion.site/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044`)로 발급·반영 완료.

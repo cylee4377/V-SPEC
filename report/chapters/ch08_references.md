@@ -48,6 +48,6 @@
 | **단독 실행 HTML 배포판 (오프라인 백업)** | `dist/V-SPEC_Standalone.html` (`1,391,622 bytes`) | 브라우저 더블클릭만으로 핵심 검토 화면·데이터·ECU 시각화 열람 가능 |
 | **기존 Streamlit 프로토타입 (병행 유지)** | https://v-spec.streamlit.app | 1차 배포 웹 대시보드 보존 |
 | **GitHub 소스코드 및 평가 기록 저장소** | https://github.com/cylee4377/V-SPEC | 파서·엔진·평가 스크립트·정답지·실측 로그(`eval/`) 및 개발 로그(`DEV_LOG.md`) 공개 |
-| **전체 생성형 AI 대화 아카이브** | https://app.notion.com/p/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044 | `Neon` 메인 · `Carbon` 감사 · `Paseo` 2역할 협업 전 기간 대화 수록 |
+| **전체 생성형 AI 대화 아카이브** | https://uttermost-curtain-bfc.notion.site/V-SPEC-AI-Neon-Carbon-4394e507ea49816bad2ac54f4cee5044 | 로컬 환경(`Antigravity`·`Codex`·`Paseo`)의 자체 공유 링크 미지원으로 Notion 공개 페이지에 전 기간 대화 원문 아카이빙 |
 | **제출물 ① 보고서 PDF 제출처** | `inu.fact@gmail.com` | `V-SPEC_최종_결과보고서.pdf` 이메일 송부 (기한: `2026-12-20 23:59`) |
 | **제출물 ② 바이브코딩 결과물 게시처** | https://padlet.com/kcm0728_c6df/1-s025yxp5141eq60rnyi7 | 소속(`전기공학전공`) · 학번(`2022046935`) · 성명(`이충연`) · 주제 및 라이브 URL 게시 |
